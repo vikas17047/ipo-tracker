@@ -1,0 +1,9 @@
+{
+  "_help": "Har IPO ka NSE symbol key banao aur GMP daalo.",
+  "EXAMPLESYMBOL": {
+    "gmp": 25,
+    "lotSize": 46,
+    "registrar": "KFinTech",
+    "listingDate": "23 Dec"
+  }
+}
