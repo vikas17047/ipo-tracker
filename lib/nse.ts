@@ -6,7 +6,9 @@ import type { Ipo, Status } from "./types";
 const NSE = "https://www.nseindia.com";
 const HEADERS: Record<string, string> = {
   "User-Agent":
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) " +
+    "AppleWebKit/537.36 (KHTML, like Gecko) " +
+    "Chrome/124.0 Safari/537.36",
   "Accept-Language": "en-US,en;q=0.9",
 };
 
@@ -36,7 +38,8 @@ const MANUAL = manual as unknown as Record<string, Manual>;
 type Raw = Record<string, any>;
 
 function pick(o: Raw, keys: string[]): unknown {
-  for (const k of keys) if (o[k] !== undefined && o[k] !== null && o[k] !== "") return o[k];
+  for (const k of keys)
+    if (o[k] !== undefined && o[k] !== null && o[k] !== "") return o[k];
   return undefined;
 }
 function str(o: Raw, keys: string[]): string {
@@ -48,9 +51,25 @@ function num(v: unknown): number {
   return Number.isFinite(n) ? n : 0;
 }
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
 
-/** NSE dates look like "17-Dec-2026" (sometimes "17-12-2026" or ISO). Returns UTC-midnight ms. */
+/**
+ * NSE dates look like "17-Dec-2026" (sometimes "17-12-2026" or ISO).
+ * Returns UTC-midnight ms.
+ */
 function parseDate(s: string): number | null {
   if (!s) return null;
   let m = s.match(/^(\d{1,2})[-\s/]([A-Za-z]{3})[a-z]*[-\s/,]*(\d{4})/);
@@ -112,7 +131,8 @@ function toArray(j: unknown): Raw[] {
   if (Array.isArray(j)) return j as Raw[];
   if (j && typeof j === "object") {
     const o = j as Raw;
-    for (const k of ["data", "Data", "issues", "records"]) if (Array.isArray(o[k])) return o[k];
+    for (const k of ["data", "Data", "issues", "records"])
+      if (Array.isArray(o[k])) return o[k];
   }
   return [];
 }
@@ -121,7 +141,8 @@ function toArray(j: unknown): Raw[] {
 function findBidRows(j: unknown, out: Raw[] = []): Raw[] {
   if (Array.isArray(j)) {
     for (const x of j) {
-      if (x && typeof x === "object" && "category" in x && "noOfTime" in x) out.push(x as Raw);
+      if (x && typeof x === "object" && "category" in x && "noOfTime" in x)
+        out.push(x as Raw);
       else findBidRows(x, out);
     }
   } else if (j && typeof j === "object") {
@@ -131,8 +152,14 @@ function findBidRows(j: unknown, out: Raw[] = []): Raw[] {
 }
 
 function subscriptionFromDetail(detail: unknown) {
-  let retail = 0, snii = 0, bnii = 0, nii = 0;
-  let retailSharesOffered = 0, retailSharesBid = 0, retailAppsApplied = 0, retailAppsReserved = 0;
+  let retail = 0,
+    snii = 0,
+    bnii = 0,
+    nii = 0;
+  let retailSharesOffered = 0,
+    retailSharesBid = 0,
+    retailAppsApplied = 0,
+    retailAppsReserved = 0;
 
   for (const row of findBidRows(detail)) {
     const cat = String(row.category ?? "").toLowerCase();
@@ -141,12 +168,22 @@ function subscriptionFromDetail(detail: unknown) {
     const bid = num(pick(row, ["noOfsharesBid", "noOfSharesBid"]));
 
     if (cat.includes("retail")) {
-      retail = times || (offered > 0 && bid > 0 ? Math.round((bid / offered) * 100) / 100 : 0);
+      retail =
+        times || (offered > 0 && bid > 0 ? Math.round((bid / offered) * 100) / 100 : 0);
       retailSharesOffered = offered;
       retailSharesBid = bid;
       // Some NSE responses also carry application counts. We use them when present.
-      retailAppsApplied = num(pick(row, ["noOfApplications", "totalApplications", "applications", "noOfApplication"]));
-      retailAppsReserved = num(pick(row, ["reservedApplications", "noOfApplicationsReserved"]));
+      retailAppsApplied = num(
+        pick(row, [
+          "noOfApplications",
+          "totalApplications",
+          "applications",
+          "noOfApplication",
+        ]),
+      );
+      retailAppsReserved = num(
+        pick(row, ["reservedApplications", "noOfApplicationsReserved"]),
+      );
     } else if (times && cat.includes("non") && cat.includes("institution")) {
       if (/above|more than|bnii|big/.test(cat)) bnii = times;
       else if (/small|snii|up to|upto|2\s*lakh/.test(cat)) snii = times;
@@ -190,7 +227,8 @@ function build(raw: Raw, source: "current" | "upcoming" | "past"): Ipo | null {
   if (open !== null && today < open) status = "Upcoming";
   else if (close !== null && today <= close && open !== null) status = "Live";
   else if (listingMs !== null && today >= listingMs) status = "Listed";
-  else if (source === "past" && (close === null || today - close > 7 * DAY)) status = "Listed";
+  else if (source === "past" && (close === null || today - close > 7 * DAY))
+    status = "Listed";
   else status = "Closed";
 
   const sizeRaw = num(pick(raw, ["issueSize", "totalIssueSize"]));
@@ -245,13 +283,21 @@ export async function getIpos(): Promise<{ ipos: Ipo[]; warnings: string[] }> {
 
   const fmt = (ms: number) => {
     const d = new Date(ms);
-    return `${String(d.getUTCDate()).padStart(2, "0")}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${d.getUTCFullYear()}`;
+    const dd = String(d.getUTCDate()).padStart(2, "0");
+    const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
+    return dd + "-" + mm + "-" + d.getUTCFullYear();
   };
   const t = todayIST();
+  const pastPath =
+    "/api/public-past-issues?from_date=" +
+    fmt(t - 45 * DAY) +
+    "&to_date=" +
+    fmt(t) +
+    "&security_type=all";
   const [current, upcoming, past] = await Promise.all([
     settle("current", "/api/ipo-current-issue"),
     settle("upcoming", "/api/all-upcoming-issues?category=ipo"),
-    settle("past", `/api/public-past-issues?from_date=${fmt(t - 45 * DAY)}&to_date=${fmt(t)}&security_type=all`),
+    settle("past", pastPath),
   ]);
 
   const map = new Map<string, Ipo>();
@@ -267,27 +313,34 @@ export async function getIpos(): Promise<{ ipos: Ipo[]; warnings: string[] }> {
   }
 
   // Category-wise subscription for IPOs that are open or just closed
-  const needDetail = [...map.values()].filter((i) => i.status === "Live" || i.status === "Closed");
+  const needDetail = [...map.values()].filter(
+    (i) => i.status === "Live" || i.status === "Closed",
+  );
   await Promise.all(
     needDetail.map(async (ipo) => {
       const [symbol, series] = [ipo.id.replace(/-[^-]*$/, ""), ipo.id.split("-").pop()];
       try {
         const d = await nseGet(
           `/api/ipo-detail?symbol=${encodeURIComponent(symbol)}&series=${series}`,
-          cookie
+          cookie,
         );
         const s = subscriptionFromDetail(d);
         if (s.retailSub || s.sniiSub || s.bniiSub) {
           Object.assign(ipo, s);
-          // Reserved applications = retail shares reserved / lot size (1 lot per application)
-          if (!ipo.retailAppsReserved && ipo.retailAppsApplied && s.retailSharesOffered && ipo.lotSize > 0) {
+          // Reserved applications = retail shares reserved / lot size
+          if (
+            !ipo.retailAppsReserved &&
+            ipo.retailAppsApplied &&
+            s.retailSharesOffered &&
+            ipo.lotSize > 0
+          ) {
             ipo.retailAppsReserved = Math.floor(s.retailSharesOffered / ipo.lotSize);
           }
         }
       } catch {
         /* keep the overall figure */
       }
-    })
+    }),
   );
 
   const order: Record<Status, number> = { Live: 0, Upcoming: 1, Closed: 2, Listed: 3 };
@@ -296,4 +349,4 @@ export async function getIpos(): Promise<{ ipos: Ipo[]; warnings: string[] }> {
     .sort((a, b) => order[a.status] - order[b.status]);
 
   return { ipos, warnings };
-}
+    }
