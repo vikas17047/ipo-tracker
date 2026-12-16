@@ -354,4 +354,455 @@ function RetailChanceBox({ ipo }: { ipo: Ipo }) {
         <div>
           <p
             className={`
-              text-xs
+              text-xs font-semibold text-slate-700
+            `}>Retail allotment chance</p>
+          <p className={`text-2xl font-extrabold leading-tight ${tone.text}`}>
+            {fmtPctPlain(c.pct)}
+          </p>
+        </div>
+        <div className="text-right">
+          <p className={`text-sm font-bold ${tone.text}`}>{fmtOneIn(c.oneIn)}</p>
+          <p className="text-[11px] text-slate-500">{fmtRatioX(c.ratio)} ratio</p>
+        </div>
+      </div>
+      <div className="h-1.5 rounded-full bg-white/70 overflow-hidden mt-2.5">
+        <div
+          className={`h-full rounded-full ${tone.bar}`}
+          style={{ width: `${Math.max(2, Math.min(100, c.pct))}%` }}
+        />
+      </div>
+      <p className="text-[11px] text-slate-500 mt-2">{basisText}</p>
+    </div>
+  );
+}
+
+/* =====================================================================
+   5) IPO CARD
+   ===================================================================== */
+
+function IpoCard({ ipo, onOpen }: { ipo: Ipo; onOpen: (i: Ipo) => void }) {
+  const m = getMetrics(ipo);
+  const hasGmp = ipo.gmp !== 0;
+  const gmpTone =
+    ipo.gmp > 0 ? "text-emerald-600" : ipo.gmp < 0 ? "text-rose-600" : "text-slate-500";
+
+  return (
+    <div className="rounded-3xl bg-white border border-slate-200 shadow-sm p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="text-[15px] font-bold text-slate-900 leading-snug">{ipo.name}</h3>
+          <p className="text-[11px] text-slate-500 mt-0.5">
+            {ipo.category} · {ipo.exchange}
+          </p>
+        </div>
+        <span
+          className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${STATUS_STYLE[ipo.status]}`}
+        >
+          {ipo.status}
+        </span>
+      </div>
+
+      {/* price grid */}
+      <div className="grid grid-cols-3 gap-2 mt-3">
+        <div className="rounded-xl bg-slate-50 px-3 py-2">
+          <p className="text-[10px] text-slate-500">Price band</p>
+          <p className="text-[13px] font-bold text-slate-900">
+            {ipo.priceLow === ipo.priceHigh
+              ? fmtMoney(ipo.priceHigh)
+              : `${ipo.priceLow}–${ipo.priceHigh}`}
+          </p>
+        </div>
+        <div className="rounded-xl bg-slate-50 px-3 py-2">
+          <p className="text-[10px] text-slate-500">Lot</p>
+          <p className="text-[13px] font-bold text-slate-900">
+            {ipo.lotSize > 0 ? fmtNum(ipo.lotSize) : "—"}
+          </p>
+        </div>
+        <div className="rounded-xl bg-slate-50 px-3 py-2">
+          <p className="text-[10px] text-slate-500">Min invest</p>
+          <p className="text-[13px] font-bold text-slate-900">
+            {ipo.lotSize > 0 ? fmtMoney(m.lotAmount) : "—"}
+          </p>
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between mt-3 text-[12px]">
+        <div>
+          <span className="text-slate-500">GMP </span>
+          <span className={`font-bold ${gmpTone}`}>
+            {hasGmp ? `${ipo.gmp > 0 ? "+" : ""}${fmtNum(ipo.gmp)} (${fmtPct(m.gainPct)})` : "N/A"}
+          </span>
+        </div>
+        <div className="text-slate-500">
+          {ipo.openDate} → {ipo.closeDate}
+          <span className="text-slate-400"> · List {ipo.listingDate}</span>
+        </div>
+      </div>
+
+      {(ipo.status === "Live" || ipo.status === "Closed") && (
+        <div className="mt-3 space-y-2">
+          <SubBar label="Retail" x={ipo.retailSub} />
+          <SubBar label="sNII" x={ipo.sniiSub} />
+          <SubBar label="bNII" x={ipo.bniiSub} />
+        </div>
+      )}
+
+      {ipo.status === "Listed" && ipo.listedAt ? (
+        <p className="text-[12px] text-slate-600 mt-3">
+          Listed at <b>{fmtMoney(ipo.listedAt)}</b> (
+          {fmtPct(((ipo.listedAt - ipo.priceHigh) / ipo.priceHigh) * 100)})
+        </p>
+      ) : null}
+
+      <div className="flex gap-2 mt-4">
+        <button
+          type="button"
+          onClick={() => onOpen(ipo)}
+          className={`
+            flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl
+            bg-emerald-600 text-white text-sm font-semibold py-2.5 active:scale-[0.98]
+          `}
+        >
+          <IconCalc /> Calculator
+        </button>
+        {(ipo.status === "Closed" || ipo.status === "Listed") && (
+          <a
+            href={ipo.allotmentUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`
+              flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl
+              border border-slate-300 text-slate-700 text-sm font-semibold py-2.5
+            `}
+          >
+            Allotment <IconExternal />
+          </a>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* =====================================================================
+   6) CALCULATOR SHEET
+   ===================================================================== */
+
+const RETAIL_MAX = 200000; // Retail limit: up to Rs 2 lakh
+const SNII_MAX = 1000000; // sNII: Rs 2 lakh - 10 lakh
+
+function lotLimits(ipo: Ipo, inv: Investor) {
+  const amt = Math.max(1, ipo.priceHigh * Math.max(1, ipo.lotSize));
+  const retailMax = Math.max(1, Math.floor(RETAIL_MAX / amt));
+  const sniiMin = retailMax + 1;
+  const sniiMax = Math.max(sniiMin, Math.floor(SNII_MAX / amt));
+  const bniiMin = sniiMax + 1;
+  if (inv === "Retail") return { min: 1, max: retailMax };
+  if (inv === "sNII") return { min: sniiMin, max: sniiMax };
+  return { min: bniiMin, max: bniiMin + 200 };
+}
+
+function CalculatorSheet({ ipo, onClose }: { ipo: Ipo; onClose: () => void }) {
+  const [inv, setInv] = useState<Investor>("Retail");
+  const [lots, setLots] = useState(1);
+  const m = getMetrics(ipo);
+  const lim = lotLimits(ipo, inv);
+  const safeLots = Math.min(lim.max, Math.max(lim.min, lots));
+  const shares = safeLots * ipo.lotSize;
+  const invest = shares * ipo.priceHigh;
+  const profit = shares * ipo.gmp;
+
+  const pickInv = (i: Investor) => {
+    setInv(i);
+    setLots(lotLimits(ipo, i).min);
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
+      <button
+        type="button"
+        aria-label="Close"
+        onClick={onClose}
+        className="absolute inset-0 bg-black/50"
+      />
+      <div
+        className={`
+          relative w-full sm:max-w-md max-h-[90vh] overflow-y-auto bg-white
+          rounded-t-3xl sm:rounded-3xl p-5 shadow-xl
+        `}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h3 className="text-base font-bold text-slate-900">{ipo.name}</h3>
+            <p className="text-[11px] text-slate-500">IPO profit calculator</p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1.5 rounded-full bg-slate-100 text-slate-600"
+          >
+            <IconClose className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-3 gap-1.5 mt-4 p-1 rounded-xl bg-slate-100">
+          {(["Retail", "sNII", "bNII"] as Investor[]).map((i) => (
+            <button
+              key={i}
+              type="button"
+              onClick={() => pickInv(i)}
+              className={`rounded-lg py-1.5 text-xs font-semibold ${
+                inv === i ? "bg-white text-emerald-700 shadow-sm" : "text-slate-500"
+              }`}
+            >
+              {i}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center justify-between mt-4">
+          <div>
+            <p className="text-xs font-semibold text-slate-700">Lots</p>
+            <p className="text-[11px] text-slate-500">
+              {fmtNum(ipo.lotSize)} shares / lot
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setLots(Math.max(lim.min, safeLots - 1))}
+              className="w-9 h-9 rounded-full bg-slate-100 text-lg font-bold text-slate-700"
+            >
+              −
+            </button>
+            <span className="w-10 text-center text-lg font-bold text-slate-900">
+              {safeLots}
+            </span>
+            <button
+              type="button"
+              onClick={() => setLots(Math.min(lim.max, safeLots + 1))}
+              className="w-9 h-9 rounded-full bg-slate-100 text-lg font-bold text-slate-700"
+            >
+              +
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2 mt-4">
+          <div className="rounded-xl bg-slate-50 px-3 py-2.5">
+            <p className="text-[10px] text-slate-500">Shares</p>
+            <p className="text-sm font-bold text-slate-900">{fmtNum(shares)}</p>
+          </div>
+          <div className="rounded-xl bg-slate-50 px-3 py-2.5">
+            <p className="text-[10px] text-slate-500">Investment</p>
+            <p className="text-sm font-bold text-slate-900">{fmtMoney(invest)}</p>
+          </div>
+          <div className="rounded-xl bg-slate-50 px-3 py-2.5">
+            <p className="text-[10px] text-slate-500">Est. listing price</p>
+            <p className="text-sm font-bold text-slate-900">{fmtMoney(m.listingPrice)}</p>
+          </div>
+          <div className="rounded-xl bg-slate-50 px-3 py-2.5">
+            <p className="text-[10px] text-slate-500">Est. profit (GMP)</p>
+            <p
+              className={`text-sm font-bold ${
+                profit > 0 ? "text-emerald-600" : profit < 0 ? "text-rose-600" : "text-slate-700"
+              }`}
+            >
+              {profit > 0 ? "+" : ""}
+              {fmtMoney(profit)}
+            </p>
+          </div>
+        </div>
+
+        {inv === "Retail" && (
+          <div className="mt-4">
+            <RetailChanceBox ipo={ipo} />
+          </div>
+        )}
+
+        <p className="text-[10px] text-slate-400 mt-4">
+          GMP grey market ka anumaan hai, guarantee nahi. Investment se pehle khud research karein.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/* =====================================================================
+   7) PAGE
+   ===================================================================== */
+
+const STATUS_FILTERS: Array<"All" | Status> = ["All", "Live", "Upcoming", "Closed", "Listed"];
+const CATEGORY_FILTERS: Array<"All" | Category> = ["All", "Mainboard", "SME"];
+
+export default function Home() {
+  const [ipos, setIpos] = useState<Ipo[]>(SAMPLE_IPOS);
+  const [usingSample, setUsingSample] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const [warnings, setWarnings] = useState<string[]>([]);
+  const [updatedAt, setUpdatedAt] = useState<string | null>(null);
+  const [status, setStatus] = useState<"All" | Status>("All");
+  const [category, setCategory] = useState<"All" | Category>("All");
+  const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState<Ipo | null>(null);
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/ipos", { cache: "no-store" });
+      const data = (await res.json()) as {
+        ipos?: Ipo[];
+        warnings?: string[];
+        updatedAt?: string;
+      };
+      setWarnings(data.warnings ?? []);
+      setUpdatedAt(data.updatedAt ?? null);
+      if (data.ipos && data.ipos.length > 0) {
+        setIpos(data.ipos);
+        setUsingSample(false);
+      } else {
+        setIpos(SAMPLE_IPOS);
+        setUsingSample(true);
+      }
+    } catch (e) {
+      setWarnings([(e as Error).message]);
+      setIpos(SAMPLE_IPOS);
+      setUsingSample(true);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    load();
+  }, []);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return ipos.filter(
+      (i) =>
+        (status === "All" || i.status === status) &&
+        (category === "All" || i.category === category) &&
+        (!q || i.name.toLowerCase().includes(q)),
+    );
+  }, [ipos, status, category, query]);
+
+  const liveCount = ipos.filter((i) => i.status === "Live").length;
+  const upcomingCount = ipos.filter((i) => i.status === "Upcoming").length;
+  const gmps = ipos.filter((i) => i.status === "Live" && i.gmp !== 0);
+  const bestGmp = gmps.length
+    ? gmps.reduce((a, b) => (getMetrics(b).gainPct > getMetrics(a).gainPct ? b : a))
+    : null;
+
+  return (
+    <main className="min-h-screen bg-slate-100 text-slate-900">
+      <header
+        className={`
+          bg-gradient-to-br from-emerald-600 to-teal-700 text-white px-4 pt-6 pb-5
+        `}
+      >
+        <div className="mx-auto max-w-3xl">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <IconTrend className="w-6 h-6" />
+              <h1 className="text-xl font-extrabold">IPO Tracker</h1>
+            </div>
+            <button
+              type="button"
+              onClick={load}
+              disabled={loading}
+              className="p-2 rounded-full bg-white/15 disabled:opacity-60"
+              aria-label="Refresh"
+            >
+              <IconRefresh className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
+            </button>
+          </div>
+          <p className="text-xs text-emerald-50/80 mt-1">
+            {usingSample
+              ? "Sample data dikh raha hai (NSE se data nahi aaya)"
+              : `Live NSE data${updatedAt ? ` · ${new Date(updatedAt).toLocaleTimeString("en-IN")}` : ""}`}
+          </p>
+
+          <div className="grid grid-cols-3 gap-2 mt-4">
+            <Stat label="Live now" value={String(liveCount)} />
+            <Stat label="Upcoming" value={String(upcomingCount)} />
+            <Stat
+              label="Best GMP"
+              value={bestGmp ? fmtPct(getMetrics(bestGmp).gainPct) : "—"}
+              sub={bestGmp?.name}
+            />
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-3xl px-4 py-4">
+        <div className="relative">
+          <IconSearch className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="IPO search karein..."
+            className={`
+              w-full rounded-2xl bg-white border border-slate-200 pl-10 pr-4 py-2.5
+              text-sm outline-none focus:border-emerald-500
+            `}
+          />
+        </div>
+
+        <div className="flex gap-2 overflow-x-auto mt-3 pb-1">
+          {STATUS_FILTERS.map((s) => (
+            <button
+              key={s}
+              type="button"
+              onClick={() => setStatus(s)}
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold border ${
+                status === s
+                  ? "bg-emerald-600 text-white border-emerald-600"
+                  : "bg-white text-slate-600 border-slate-200"
+              }`}
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+        <div className="flex gap-2 overflow-x-auto mt-2 pb-1">
+          {CATEGORY_FILTERS.map((c) => (
+            <button
+              key={c}
+              type="button"
+              onClick={() => setCategory(c)}
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold border ${
+                category === c
+                  ? "bg-slate-800 text-white border-slate-800"
+                  : "bg-white text-slate-600 border-slate-200"
+              }`}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+
+        {warnings.length > 0 && (
+          <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mt-3">
+            {warnings[0]}
+          </p>
+        )}
+
+        <div className="grid gap-3 mt-4 sm:grid-cols-2">
+          {filtered.map((ipo) => (
+            <IpoCard key={ipo.id} ipo={ipo} onOpen={setSelected} />
+          ))}
+        </div>
+
+        {filtered.length === 0 && (
+          <p className="text-center text-sm text-slate-500 py-10">
+            Koi IPO nahi mila.
+          </p>
+        )}
+      </div>
+
+      {selected && <CalculatorSheet ipo={selected} onClose={() => setSelected(null)} />}
+    </main>
+  );
+     }
+     
