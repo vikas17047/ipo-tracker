@@ -1,11 +1,5 @@
 "use client";
 
-// ============================================================
-// FILE: app/page.tsx
-// Indian IPO Tracker - complete app in ONE file.
-// Needs only: Next.js (App Router) + Tailwind CSS. No other packages.
-// ============================================================
-
 import { useEffect, useMemo, useState } from "react";
 
 /* ----------------------------- TYPES ----------------------------- */
@@ -37,8 +31,6 @@ interface Ipo {
 }
 
 /* ------------------------- SAMPLE DATA --------------------------- */
-// NOTE: These are illustrative sample IPOs (fictional companies) used
-// when no live API is configured.
 
 const KFIN = "https://ipostatus.kfintech.com/";
 const LINK = "https://linkintime.co.in/MIPO/Ipoallotment.html";
@@ -254,7 +246,6 @@ function getMetrics(ipo: Ipo) {
   return { listingPrice, gainPct, profitPerLot, lotAmount };
 }
 
-// Retail allotment probability = 100 / subscription multiple, capped at 100
 function retailProbability(sub: number): number {
   if (!sub || sub <= 1) return 100;
   return Math.min(100, 100 / sub);
@@ -277,7 +268,6 @@ const STATUS_STYLE: Record<Status, string> = {
 };
 
 /* ---------------------------- ICONS ------------------------------ */
-// Small inline SVG icons (no icon library needed)
 
 function IconSearch({ className = "w-5 h-5" }: { className?: string }) {
   return (
@@ -348,7 +338,6 @@ function IconAlert({ className = "w-4 h-4" }: { className?: string }) {
 function CalculatorModal({ ipo, onClose }: { ipo: Ipo; onClose: () => void }) {
   const { lotAmount } = getMetrics(ipo);
 
-  // Retail: up to Rs 2 lakh. sNII: Rs 2 lakh - Rs 10 lakh. bNII: above Rs 10 lakh.
   const limits = useMemo(() => {
     const retailMax = Math.max(1, Math.floor(200000 / lotAmount));
     const sniiMin = retailMax + 1;
@@ -387,8 +376,6 @@ function CalculatorModal({ ipo, onClose }: { ipo: Ipo; onClose: () => void }) {
   const sub =
     investor === "Retail" ? ipo.retailSub : investor === "sNII" ? ipo.sniiSub : ipo.bniiSub;
 
-  // Retail: lottery, one application = 1 chance (lots don't change the chance).
-  // NII: proportionate allotment, expected share ratio = 1 / subscription.
   const probability = retailProbability(sub);
   const expectedLots = (lots * probability) / 100;
 
@@ -441,7 +428,6 @@ function CalculatorModal({ ipo, onClose }: { ipo: Ipo; onClose: () => void }) {
         </div>
 
         <div className="px-5 py-4 space-y-5">
-          {/* Investor category */}
           <div>
             <p className="text-sm font-medium text-gray-700 mb-2">Investor category</p>
             <div className="grid grid-cols-3 gap-2">
@@ -462,7 +448,6 @@ function CalculatorModal({ ipo, onClose }: { ipo: Ipo; onClose: () => void }) {
             </div>
           </div>
 
-          {/* Lots */}
           <div>
             <div className="flex items-center justify-between mb-2">
               <p className="text-sm font-medium text-gray-700">Number of lots</p>
@@ -501,7 +486,6 @@ function CalculatorModal({ ipo, onClose }: { ipo: Ipo; onClose: () => void }) {
             </p>
           </div>
 
-          {/* Results */}
           <div className="rounded-2xl bg-gray-50 p-4 space-y-3">
             <Row
               label={investor === "Retail" ? "Allotment probability" : "Expected allotment ratio"}
@@ -586,7 +570,6 @@ function IpoCard({ ipo, onCalculate }: { ipo: Ipo; onCalculate: (ipo: Ipo) => vo
 
   return (
     <article className="bg-white rounded-2xl border border-gray-200 p-4 shadow-sm hover:shadow-md transition">
-      {/* Header */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-[15px] font-semibold text-gray-900 leading-snug">{ipo.name}</h2>
@@ -615,46 +598,213 @@ function IpoCard({ ipo, onCalculate }: { ipo: Ipo; onCalculate: (ipo: Ipo) => vo
         </div>
       </div>
 
-      {/* Key numbers */}
-      <div className="grid grid-cols-3 gap-2 mt-4">
-        <Stat label="Price band" value={`₹${ipo.priceLow}–${ipo.priceHigh}`} />
-        <Stat label="Lot size" value={`${ipo.lotSize.toLocaleString("en-IN")} sh`} />
-        <Stat label="Min. invest" value={fmtMoney(lotAmount)} />
+      <div className="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-gray-100 text-xs">
+        <div>
+          <p className="text-gray-400">Price Band</p>
+          <p className="font-semibold text-gray-900 mt-0.5">
+            ₹{ipo.priceLow}–{ipo.priceHigh}
+          </p>
+        </div>
+        <div>
+          <p className="text-gray-400">Min Lot ({ipo.lotSize})</p>
+          <p className="font-semibold text-gray-900 mt-0.5">{fmtMoney(lotAmount)}</p>
+        </div>
+        <div className="text-right">
+          <p className="text-gray-400">{ipo.listedAt ? "Listed At" : "Est. Listing"}</p>
+          <p className="font-semibold text-gray-900 mt-0.5">
+            {fmtMoney(ipo.listedAt ?? listingPrice)}
+          </p>
+        </div>
       </div>
 
-      {/* Listing estimates */}
-      <div className="mt-3 rounded-xl bg-gray-50 p-3 grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-gray-100 text-xs">
         <div>
-          <p className="text-[11px] text-gray-500">
-            {ipo.status === "Listed" && ipo.listedAt ? "Listed at" : "Est. listing"}
-          </p>
-          <p className="text-sm font-semibold text-gray-900">
-            {fmtMoney(ipo.status === "Listed" && ipo.listedAt ? ipo.listedAt : listingPrice)}
+          <p className="text-gray-400">Dates</p>
+          <p className="font-medium text-gray-700 mt-0.5">
+            {ipo.openDate} – {ipo.closeDate}
           </p>
         </div>
         <div>
-          <p className="text-[11px] text-gray-500">Exp. gain</p>
-          <p className={`text-sm font-semibold ${positive ? "text-green-600" : "text-red-600"}`}>
-            {fmtPct(gainPct)}
-          </p>
+          <p className="text-gray-400">Listing Date</p>
+          <p className="font-medium text-gray-700 mt-0.5">{ipo.listingDate}</p>
         </div>
-        <div>
-          <p className="text-[11px] text-gray-500">Profit / lot</p>
-          <p className={`text-sm font-semibold ${positive ? "text-green-600" : "text-red-600"}`}>
-            {positive ? "+" : "−"}
+        <div className="text-right">
+          <p className="text-gray-400">Est. Profit / Lot</p>
+          <p className={`font-semibold mt-0.5 ${positive ? "text-green-600" : "text-red-600"}`}>
+            {profitPerLot >= 0 ? "+" : "−"}
             {fmtMoney(Math.abs(profitPerLot))}
           </p>
         </div>
       </div>
 
-      {/* Allotment chance */}
-      <div className="mt-3 flex items-center justify-between rounded-xl border border-gray-100 px-3 py-2.5">
-        <div>
-          <p className="text-[11px] text-gray-500">Retail allotment chance</p>
-          <p className="text-sm font-semibold text-gray-900">
-            {hasSub ? `${fmtProb(prob)} • ${oneInN(ipo.retailSub)}` : "Awaiting subscription"}
-          </p>
+      <div className="mt-3 pt-3 border-t border-gray-100 flex items-center justify-between text-xs">
+        <div className="flex items-center gap-3 text-gray-600">
+          <span>
+            Retail: <strong className="text-gray-900">{hasSub ? `${ipo.retailSub}x` : "—"}</strong>
+          </span>
+          <span>
+            sNII: <strong className="text-gray-900">{hasSub ? `${ipo.sniiSub}x` : "—"}</strong>
+          </span>
+          <span>
+            bNII: <strong className="text-gray-900">{hasSub ? `${ipo.bniiSub}x` : "—"}</strong>
+          </span>
         </div>
         {hasSub && (
-          <div className="text-right">
-            <p className="text-[11px] text-gray-500">
+          <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
+            Chance: {fmtProb(prob)}
+          </span>
+        )}
+      </div>
+
+      <div className="grid grid-cols-2 gap-2 mt-4">
+        <button
+          onClick={() => onCalculate(ipo)}
+          className="h-10 rounded-xl bg-emerald-600 text-white text-xs font-semibold flex items-center justify-center gap-1.5 hover:bg-emerald-700 transition"
+        >
+          <IconCalc />
+          <span>Profit &amp; Chances</span>
+        </button>
+        <a
+          href={ipo.allotmentUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="h-10 rounded-xl border border-gray-200 text-gray-700 text-xs font-semibold flex items-center justify-center gap-1.5 hover:bg-gray-50 transition"
+        >
+          <span>Allotment ({ipo.registrar})</span>
+          <IconExternal />
+        </a>
+      </div>
+    </article>
+  );
+}
+
+/* ----------------------------- MAIN PAGE ------------------------- */
+
+export default function Home() {
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"All" | Status>("All");
+  const [catFilter, setCatFilter] = useState<"All" | Category>("All");
+  const [selectedIpo, setSelectedIpo] = useState<Ipo | null>(null);
+
+  const filteredIpos = useMemo(() => {
+    return SAMPLE_IPOS.filter((ipo) => {
+      const matchesSearch =
+        ipo.name.toLowerCase().includes(search.toLowerCase()) ||
+        ipo.registrar.toLowerCase().includes(search.toLowerCase());
+      const matchesStatus = statusFilter === "All" || ipo.status === statusFilter;
+      const matchesCat = catFilter === "All" || ipo.category === catFilter;
+      return matchesSearch && matchesStatus && matchesCat;
+    });
+  }, [search, statusFilter, catFilter]);
+
+  const statuses: ("All" | Status)[] = ["All", "Live", "Upcoming", "Closed", "Listed"];
+  const categories: ("All" | Category)[] = ["All", "Mainboard", "SME"];
+
+  return (
+    <div className="min-h-screen bg-gray-50 text-gray-900">
+      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-gray-200">
+        <div className="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+              <IconTrend />
+            </div>
+            <div>
+              <h1 className="text-base font-bold text-gray-900 leading-tight">Indian IPO Tracker</h1>
+              <p className="text-[11px] text-gray-500">Live GMP, Subscription &amp; Allotment</p>
+            </div>
+          </div>
+          <span className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+            {filteredIpos.length} IPOs
+          </span>
+        </div>
+      </header>
+
+      <main className="max-w-4xl mx-auto px-4 py-5 space-y-4">
+        <div className="flex items-center gap-2 rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-800">
+          <IconAlert className="w-4 h-4 shrink-0 text-amber-600" />
+          <span>Sample IPO data shown for preview. GMP figures are indicative only.</span>
+        </div>
+
+        <div className="relative">
+          <IconSearch className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search IPO name or registrar (KFinTech, Link Intime...)"
+            className="w-full h-11 pl-10 pr-10 rounded-xl bg-white border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          />
+          {search && (
+            <button
+              onClick={() => setSearch("")}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              aria-label="Clear search"
+            >
+              <IconClose className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+            {statuses.map((s) => (
+              <button
+                key={s}
+                onClick={() => setStatusFilter(s)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition ${
+                  statusFilter === s
+                    ? "bg-gray-900 text-white"
+                    : "bg-white border border-gray-200 text-gray-600 hover:bg-gray-50"
+                }`}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            {categories.map((c) => (
+              <button
+                key={c}
+                onClick={() => setCatFilter(c)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${
+                  catFilter === c
+                    ? "bg-emerald-600 text-white"
+                    : "bg-white border border-gray-200 text-gray-600 hover:bg-gray-50"
+                }`}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {filteredIpos.length === 0 ? (
+          <div className="bg-white rounded-2xl border border-gray-200 p-10 text-center">
+            <p className="text-sm font-medium text-gray-700">No IPOs match your filter</p>
+            <button
+              onClick={() => {
+                setSearch("");
+                setStatusFilter("All");
+                setCatFilter("All");
+              }}
+              className="mt-3 text-xs font-semibold text-emerald-600 hover:underline"
+            >
+              Reset filters
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {filteredIpos.map((ipo) => (
+              <IpoCard key={ipo.id} ipo={ipo} onCalculate={setSelectedIpo} />
+            ))}
+          </div>
+        )}
+      </main>
+
+      {selectedIpo && (
+        <CalculatorModal ipo={selectedIpo} onClose={() => setSelectedIpo(null)} />
+      )}
+    </div>
+  );
+}
