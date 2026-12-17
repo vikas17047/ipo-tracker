@@ -60,6 +60,14 @@ export function IpoProvider({ children }: { children: React.ReactNode }) {
         setAll(data.ipos);
         setUsingSample(false);
         setUpdatedAt(data.updatedAt ?? new Date().toISOString());
+        try {
+          localStorage.setItem(
+            "ipo-cache",
+            JSON.stringify({ ipos: data.ipos, updatedAt: data.updatedAt ?? null }),
+          );
+        } catch {
+          /* storage full/band ho to koi baat nahi */
+        }
       } else if (!hasReal.current) {
         setAll(SAMPLE_IPOS);
         setUsingSample(true);
@@ -80,6 +88,21 @@ export function IpoProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    // Pichli baar ka data turant dikha do (server se naya data aane tak)
+    try {
+      const raw = localStorage.getItem("ipo-cache");
+      if (raw) {
+        const c = JSON.parse(raw) as { ipos?: Ipo[]; updatedAt?: string | null };
+        if (c.ipos && c.ipos.length > 0) {
+          hasReal.current = true;
+          setAll(c.ipos);
+          setUpdatedAt(c.updatedAt ?? null);
+          setLoading(false);
+        }
+      }
+    } catch {
+      /* kharab cache ignore */
+    }
     load();
     // Tab khula ho to har AUTO_REFRESH_MS par silent refresh
     const id = setInterval(() => {
@@ -108,4 +131,4 @@ export function IpoProvider({ children }: { children: React.ReactNode }) {
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
-           }
+}
