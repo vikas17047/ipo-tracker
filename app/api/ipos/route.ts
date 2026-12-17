@@ -3,15 +3,16 @@ import { getIpos } from "@/lib/nse";
 export const dynamic = "force-dynamic";
 export const preferredRegion = "bom1";
 
-export async function GET() {
+export async function GET(req: Request) {
+  const debug = new URL(req.url).searchParams.get("debug") === "1";
   try {
-    const { ipos, warnings } = await getIpos();
+    const { ipos, warnings, debug: dbg } = await getIpos(debug);
     const ok = ipos.length > 0;
     return Response.json(
-      { ipos, warnings, updatedAt: new Date().toISOString() },
+      { ipos, warnings, updatedAt: new Date().toISOString(), ...(debug ? { debug: dbg } : {}) },
       {
         headers: {
-          "Cache-Control": ok
+          "Cache-Control": ok && !debug
             ? "public, s-maxage=300, stale-while-revalidate=600"
             : "no-store",
         },
