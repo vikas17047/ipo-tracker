@@ -1,5 +1,5 @@
 import manual from "@/data/manual.json";
-import type { Ipo, Status } from "./types";
+import type { BreakupRow, Ipo, Status } from "./types";
 
 /* ------------------------------ CONFIG ------------------------------ */
 
@@ -176,48 +176,64 @@ function subscriptionFromDetail(detail: unknown) {
     snii = 0,
     bnii = 0,
     nii = 0,
+    qib = 0,
     overall = 0;
   let retailSharesOffered = 0,
     retailSharesBid = 0,
     retailAppsApplied = 0,
     retailAppsReserved = 0;
+  const rows: Record<string, BreakupRow> = {};
 
   for (const row of findBidRows(detail)) {
     const cat = String(row.category ?? "").toLowerCase();
-    const times = num(row.noOfTime);
     const offered = num(row.noOfSharesOffered);
     const bid = num(pick(row, ["noOfsharesBid", "noOfSharesBid"]));
+    const times =
+      num(row.noOfTime) || (offered > 0 && bid > 0 ? Math.round((bid / offered) * 100) / 100 : 0);
+    const put = (label: string) => {
+      if (!rows[label]) rows[label] = { label, offered, bid, times };
+    };
 
     if (/^(total|overall)/.test(cat.trim()) || cat.includes("total subscription")) {
       if (times) overall = times;
+      put("Total");
     } else if (cat.includes("retail")) {
-      retail =
-        times || (offered > 0 && bid > 0 ? Math.round((bid / offered) * 100) / 100 : 0);
+      retail = times;
       retailSharesOffered = offered;
       retailSharesBid = bid;
-      // Some NSE responses also carry application counts. We use them when present.
+      // Kuch NSE responses me application count bhi hota hai; ho to use karte hain.
       retailAppsApplied = num(
-        pick(row, [
-          "noOfApplications",
-          "totalApplications",
-          "applications",
-          "noOfApplication",
-        ]),
+        pick(row, ["noOfApplications", "totalApplications", "applications", "noOfApplication"]),
       );
-      retailAppsReserved = num(
-        pick(row, ["reservedApplications", "noOfApplicationsReserved"]),
-      );
-    } else if (times && cat.includes("non") && cat.includes("institution")) {
-      if (/above|more than|bnii|big/.test(cat)) bnii = times;
-      else if (/small|snii|up to|upto|2\s*lakh/.test(cat)) snii = times;
-      else nii = times;
+      retailAppsReserved = num(pick(row, ["reservedApplications", "noOfApplicationsReserved"]));
+      put("Retail");
+    } else if (cat.includes("qualified") || /\bqibs?\b/.test(cat)) {
+      qib = times;
+      put("QIB");
+    } else if (cat.includes("non") && cat.includes("institution")) {
+      if (/above|more than|bnii|big/.test(cat)) {
+        bnii = times;
+        put("bNII");
+      } else if (/small|snii|up to|upto|2\s*lakh/.test(cat)) {
+        snii = times;
+        put("sNII");
+      } else {
+        nii = times;
+        put("NII");
+      }
+    } else if (cat.includes("employee")) {
+      put("Employee");
     }
   }
+  const order = ["QIB", "bNII", "sNII", "NII", "Retail", "Employee", "Total"];
+  const breakup = order.map((l) => rows[l]).filter((r): r is BreakupRow => !!r && (r.offered > 0 || r.bid > 0));
   return {
     overallSub: overall || undefined,
     retailSub: retail,
     sniiSub: snii || nii,
     bniiSub: bnii || nii,
+    qibSub: qib || undefined,
+    breakup: breakup.length ? breakup : undefined,
     retailSharesOffered: retailSharesOffered || undefined,
     retailSharesBid: retailSharesBid || undefined,
     retailAppsApplied: retailAppsApplied || undefined,
@@ -476,8 +492,12 @@ function build(
   const series = str(raw, ["series", "securityType", "Security Type"]);
   const category = /sme|^sm$/i.test(series) ? "SME" : "Mainboard";
 
-  const open = parseDate(str(raw, ["issueStartDate", "issueStartDt", "startDate"]));
-  const close = parseDate(str(raw, ["issueEndDate", "issueEndDt", "endDate"]));
+  const open = parseDate(
+    str(raw, ["issueStartDate", "issueStartDt", "startDate", "biddingStartDate", "bidStartDate", "openDate"]),
+  );
+  const close = parseDate(
+    str(raw, ["issueEndDate", "issueEndDt", "endDate", "biddingEndDate", "bidEndDate", "closeDate"]),
+  );
   const m: Manual = MANUAL[symbol] ?? {};
 
   const listingMs = parseDate(str(raw, ["listingDate", "dateOfListing"]));
@@ -504,13 +524,17 @@ function build(
         ? fmtDate(addBusinessDays(closeShow, 1))
         : "TBA");
 
-  const band = parsePriceBand(str(raw, ["issuePrice", "priceBand", "Price Band"]));
+  const band = parsePriceBand(
+    str(raw, ["issuePrice", "priceBand", "priceRange", "Price Band", "price"]),
+  );
   const lotSize = m.lotSize ?? num(pick(raw, ["lotSize", "marketLot", "minBidQuantity"]));
 
   // Status is computed from dates (IST), not trusted from the feed
   const today = todayIST();
   let status: Status;
   if (open !== null && today < open) status = "Upcoming";
+  else if (source === "upcoming" && open === null && (close === null || today <= close))
+    status = "Upcoming";
   else if (close !== null && today <= close && open !== null) status = "Live";
   else if (listingMs !== null && today >= listingMs) status = "Listed";
   else if (source === "past" && (close === null || today - close > 7 * DAY))
@@ -537,6 +561,8 @@ function build(
     openDate: fmtDate(openShow),
     closeDate: fmtDate(closeShow),
     closeTs: closeShow ?? undefined,
+    openTs: openShow ?? undefined,
+    listingTs: listingMs ?? undefined,
     listingDate,
     allotmentDate,
     priceLow: band.low,
@@ -643,6 +669,9 @@ export async function getIpos(
     settle("past", pastPath),
   ]);
 
+  dbg.feedRows = { current: current.length, upcoming: upcoming.length, past: past.length };
+  if (debug && upcoming[0]) dbg.upcomingSampleRow = upcoming[0];
+
   const map = new Map<string, Ipo>();
   const listingMsById = new Map<string, number>();
   for (const [rows, src] of [
@@ -701,7 +730,7 @@ export async function getIpos(
         );
         if (ipo.status === "Live" || ipo.status === "Closed") {
           const s = subscriptionFromDetail(d);
-          if (s.retailSub || s.sniiSub || s.bniiSub) {
+          if (s.retailSub || s.sniiSub || s.bniiSub || s.qibSub) {
             const keepOverall = ipo.overallSub;
             Object.assign(ipo, s);
             if (!s.overallSub) ipo.overallSub = keepOverall;
@@ -767,9 +796,17 @@ export async function getIpos(
   );
 
   const order: Record<Status, number> = { Live: 0, Upcoming: 1, Closed: 2, Listed: 3 };
+  const BIG = Number.MAX_SAFE_INTEGER;
   const ipos = [...map.values()]
-    .filter((i) => i.name && i.priceHigh > 0)
-    .sort((a, b) => order[a.status] - order[b.status]);
+    // Upcoming IPO ka price band aksar abhi announce nahi hota, isliye use drop nahi karte
+    .filter((i) => i.name && (i.priceHigh > 0 || i.status === "Upcoming" || i.status === "Live"))
+    .sort((a, b) => {
+      if (order[a.status] !== order[b.status]) return order[a.status] - order[b.status];
+      if (a.status === "Live") return (a.closeTs ?? BIG) - (b.closeTs ?? BIG); // jo pehle band hoga
+      if (a.status === "Upcoming") return (a.openTs ?? BIG) - (b.openTs ?? BIG); // jo pehle khulega
+      if (a.status === "Listed") return (b.listingTs ?? 0) - (a.listingTs ?? 0); // naya listing upar
+      return 0;
+    });
 
   return { ipos, warnings, debug: debug ? dbg : undefined };
 }
