@@ -368,6 +368,56 @@ function RetailChanceBox({ ipo }: { ipo: Ipo }) {
    5) IPO CARD
    ===================================================================== */
 
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const DAY_MS = 86400000;
+
+function istToday(): number {
+  const d = new Date(Date.now() + 5.5 * 3600 * 1000);
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+}
+
+function closeTsOf(ipo: Ipo): number | null {
+  if (ipo.closeTs) return ipo.closeTs;
+  const m = ipo.closeDate.match(/^(\d{1,2})\s([A-Za-z]{3})/);
+  if (!m) return null;
+  const mi = MON.findIndex((x) => x.toLowerCase() === m[2].toLowerCase());
+  if (mi < 0) return null;
+  return Date.UTC(new Date(istToday()).getUTCFullYear(), mi, +m[1]);
+}
+
+/** 0 = aaj close, 1 = kal close ... (negative = close ho chuka) */
+function daysToClose(ipo: Ipo): number | null {
+  const c = closeTsOf(ipo);
+  return c === null ? null : Math.round((c - istToday()) / DAY_MS);
+}
+
+/** Live IPO ke close hone me 3 din ya kam bache ho to chhota label */
+function closesLabel(ipo: Ipo): { text: string; tone: string } | null {
+  if (ipo.status !== "Live") return null;
+  const d = daysToClose(ipo);
+  if (d === null || d < 0 || d > 3) return null;
+  const text = d === 0 ? "Closes today" : d === 1 ? "Closes in 1 day" : `Closes in ${d} days`;
+  return { text, tone: d <= 1 ? "text-rose-600" : "text-amber-600" };
+}
+
+/** Retail allotment chance sirf last date se listing se pehle tak */
+function allotmentChanceOpen(ipo: Ipo): boolean {
+  if (ipo.status === "Closed") return true;
+  if (ipo.status === "Live") return (daysToClose(ipo) ?? 1) <= 0;
+  return false;
+}
+
+function gmpView(ipo: Ipo): { text: string; tone: string } {
+  const known = ipo.gmpKnown || ipo.gmp !== 0;
+  if (!known) return { text: "N/A", tone: "text-slate-500" };
+  const g = getMetrics(ipo);
+  const sign = ipo.gmp > 0 ? "+" : ipo.gmp < 0 ? "-" : "";
+  return {
+    text: `${sign}₹${fmtNum(Math.abs(ipo.gmp))} (${fmtPct(g.gainPct)})`,
+    tone: ipo.gmp > 0 ? "text-emerald-600" : ipo.gmp < 0 ? "text-rose-600" : "text-slate-600",
+  };
+}
+
 function InfoBox({
   label,
   value,
@@ -424,11 +474,9 @@ function ListingPriceBox({ ipo }: { ipo: Ipo }) {
 }
 
 function IpoCard({ ipo, onOpen }: { ipo: Ipo; onOpen: (i: Ipo) => void }) {
-  const m = getMetrics(ipo);
-  const hasGmp = ipo.gmp !== 0;
-  const gmpTone =
-    ipo.gmp > 0 ? "text-emerald-600" : ipo.gmp < 0 ? "text-rose-600" : "text-slate-500";
+  const gv = gmpView(ipo);
   const over = overallOf(ipo);
+  const closing = closesLabel(ipo);
 
   return (
     <div className="rounded-3xl bg-white border border-slate-200 shadow-sm p-4">
@@ -439,11 +487,16 @@ function IpoCard({ ipo, onOpen }: { ipo: Ipo; onOpen: (i: Ipo) => void }) {
             {ipo.category} · {ipo.exchange}
           </p>
         </div>
-        <span
-          className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${STATUS_STYLE[ipo.status]}`}
-        >
-          {ipo.status}
-        </span>
+        <div className="shrink-0 flex flex-col items-end gap-1">
+          <span
+            className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${STATUS_STYLE[ipo.status]}`}
+          >
+            {ipo.status}
+          </span>
+          {closing && (
+            <span className={`text-[10px] font-semibold ${closing.tone}`}>{closing.text}</span>
+          )}
+        </div>
       </div>
 
       {/* info grid */}
@@ -451,7 +504,7 @@ function IpoCard({ ipo, onOpen }: { ipo: Ipo; onOpen: (i: Ipo) => void }) {
         <InfoBox label="Allotment date" value={ipo.allotmentDate || "TBA"} />
         <InfoBox label="Listing date" value={ipo.listingDate || "TBA"} />
         <InfoBox
-          label="Over subscription"
+          label="Subscription"
           value={over > 0 ? `${fmtNum(over)}x` : "—"}
           tone={over >= 1 ? "text-emerald-600" : over > 0 ? "text-amber-600" : "text-slate-900"}
         />
@@ -475,9 +528,7 @@ function IpoCard({ ipo, onOpen }: { ipo: Ipo; onOpen: (i: Ipo) => void }) {
         {ipo.status !== "Listed" ? (
           <div>
             <span className="text-slate-500">GMP </span>
-            <span className={`font-bold ${gmpTone}`}>
-              {hasGmp ? `${ipo.gmp > 0 ? "+" : ""}${fmtNum(ipo.gmp)} (${fmtPct(m.gainPct)})` : "N/A"}
-            </span>
+            <span className={`font-bold ${gv.tone}`}>{gv.text}</span>
           </div>
         ) : (
           <span />
@@ -490,18 +541,16 @@ function IpoCard({ ipo, onOpen }: { ipo: Ipo; onOpen: (i: Ipo) => void }) {
       {ipo.status === "Listed" && <ListingPriceBox ipo={ipo} />}
 
       <div className="flex gap-2 mt-4">
-        {ipo.status !== "Listed" && (
-          <button
-            type="button"
-            onClick={() => onOpen(ipo)}
-            className={`
-              flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl
-              bg-emerald-600 text-white text-sm font-semibold py-2.5 active:scale-[0.98]
-            `}
-          >
-            View
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => onOpen(ipo)}
+          className={`
+            flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl
+            bg-emerald-600 text-white text-sm font-semibold py-2.5 active:scale-[0.98]
+          `}
+        >
+          View
+        </button>
         {(ipo.status === "Closed" || ipo.status === "Listed") && (
           <a
             href={ipo.allotmentUrl}
@@ -542,11 +591,18 @@ function DetailSheet({ ipo, onClose }: { ipo: Ipo; onClose: () => void }) {
   const [inv, setInv] = useState<Investor>("Retail");
   const [lots, setLots] = useState(1);
   const m = getMetrics(ipo);
-  const lim = lotLimits(ipo, inv);
+  const listed = ipo.status === "Listed";
+  const hasLot = ipo.lotSize > 0;
+  const lim = hasLot ? lotLimits(ipo, inv) : { min: 1, max: 1 };
   const safeLots = Math.min(lim.max, Math.max(lim.min, lots));
   const shares = safeLots * ipo.lotSize;
   const invest = shares * ipo.priceHigh;
   const profit = shares * ipo.gmp;
+  const gv = gmpView(ipo);
+  const over = overallOf(ipo);
+  const hasSub = over > 0 || ipo.retailSub > 0 || ipo.sniiSub > 0 || ipo.bniiSub > 0;
+  const chanceOpen = allotmentChanceOpen(ipo);
+  const closing = closesLabel(ipo);
 
   const pickInv = (i: Investor) => {
     setInv(i);
@@ -568,99 +624,142 @@ function DetailSheet({ ipo, onClose }: { ipo: Ipo; onClose: () => void }) {
         `}
       >
         <div className="flex items-start justify-between gap-3">
-          <div>
+          <div className="min-w-0">
             <h3 className="text-base font-bold text-slate-900">{ipo.name}</h3>
-            <p className="text-[11px] text-slate-500">IPO details &amp; calculator</p>
+            <p className="text-[11px] text-slate-500 mt-0.5">
+              {ipo.category} · {ipo.exchange} · {ipo.status}
+              {closing ? ` · ${closing.text}` : ""}
+            </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-full bg-slate-100 text-slate-600"
+            className="shrink-0 p-1.5 rounded-full bg-slate-100 text-slate-600"
           >
             <IconClose className="w-4 h-4" />
           </button>
         </div>
 
-        {/* subscription */}
-        <div className="mt-4 rounded-2xl border border-slate-200 px-4 py-3 space-y-2.5">
-          <p className="text-xs font-semibold text-slate-700">Subscription</p>
-          <SubBar label="Retail" x={ipo.retailSub} />
-          <SubBar label="sNII" x={ipo.sniiSub} />
-          <SubBar label="bNII" x={ipo.bniiSub} />
-        </div>
+        {listed && <ListingPriceBox ipo={ipo} />}
 
-        <div className="grid grid-cols-3 gap-1.5 mt-4 p-1 rounded-xl bg-slate-100">
-          {(["Retail", "sNII", "bNII"] as Investor[]).map((i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => pickInv(i)}
-              className={`rounded-lg py-1.5 text-xs font-semibold ${
-                inv === i ? "bg-white text-emerald-700 shadow-sm" : "text-slate-500"
-              }`}
-            >
-              {i}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex items-center justify-between mt-4">
-          <div>
-            <p className="text-xs font-semibold text-slate-700">Lots</p>
-            <p className="text-[11px] text-slate-500">
-              {fmtNum(ipo.lotSize)} shares / lot
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setLots(Math.max(lim.min, safeLots - 1))}
-              className="w-9 h-9 rounded-full bg-slate-100 text-lg font-bold text-slate-700"
-            >
-              −
-            </button>
-            <span className="w-10 text-center text-lg font-bold text-slate-900">
-              {safeLots}
-            </span>
-            <button
-              type="button"
-              onClick={() => setLots(Math.min(lim.max, safeLots + 1))}
-              className="w-9 h-9 rounded-full bg-slate-100 text-lg font-bold text-slate-700"
-            >
-              +
-            </button>
-          </div>
-        </div>
-
+        {/* poori detail */}
         <div className="grid grid-cols-2 gap-2 mt-4">
-          <div className="rounded-xl bg-slate-50 px-3 py-2.5">
-             <p className="text-[10px] text-slate-500">Shares</p>
-            <p className="text-sm font-bold text-slate-900">{fmtNum(shares)}</p>
-          </div>
-          <div className="rounded-xl bg-slate-50 px-3 py-2.5">
-            <p className="text-[10px] text-slate-500">Investment</p>
-            <p className="text-sm font-bold text-slate-900">{fmtMoney(invest)}</p>
-          </div>
-          <div className="rounded-xl bg-slate-50 px-3 py-2.5">
-            <p className="text-[10px] text-slate-500">Est. listing price</p>
-            <p className="text-sm font-bold text-slate-900">{fmtMoney(m.listingPrice)}</p>
-          </div>
-          <div className="rounded-xl bg-slate-50 px-3 py-2.5">
-            <p className="text-[10px] text-slate-500">Est. profit (GMP)</p>
-            <p
-              className={`text-sm font-bold ${
-                profit > 0 ? "text-emerald-600" : profit < 0 ? "text-rose-600" : "text-slate-700"
-              }`}
-            >
-              {profit > 0 ? "+" : ""}
-              {fmtMoney(profit)}
-            </p>
-          </div>
+          <InfoBox
+            label="Price band"
+            value={
+              ipo.priceLow === ipo.priceHigh
+                ? fmtMoney(ipo.priceHigh)
+                : `₹${ipo.priceLow}–${ipo.priceHigh}`
+            }
+          />
+          <InfoBox
+            label="Issue size"
+            value={ipo.issueSizeCr > 0 ? `₹${fmtNum(ipo.issueSizeCr)} Cr` : "—"}
+          />
+          <InfoBox label="Lot size" value={hasLot ? `${fmtNum(ipo.lotSize)} shares` : "—"} />
+          <InfoBox label="Min investment" value={hasLot ? fmtMoney(m.lotAmount) : "—"} />
+          <InfoBox label="Open → Close" value={`${ipo.openDate} → ${ipo.closeDate}`} />
+          <InfoBox label="Allotment date" value={ipo.allotmentDate || "TBA"} />
+          <InfoBox label="Listing date" value={ipo.listingDate || "TBA"} />
+          {!listed ? (
+            <InfoBox label="GMP" value={gv.text} tone={gv.tone} />
+          ) : (
+            <InfoBox label="Exchange" value={ipo.exchange} />
+          )}
         </div>
 
-        {inv === "Retail" && (
+        {/* subscription */}
+        {hasSub && (
+          <div className="mt-4 rounded-2xl border border-slate-200 px-4 py-3 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-semibold text-slate-700">Subscription</p>
+              {over > 0 && (
+                <p className="text-xs font-bold text-slate-800">Overall {fmtNum(over)}x</p>
+              )}
+            </div>
+            <SubBar label="Retail" x={ipo.retailSub} />
+            <SubBar label="sNII" x={ipo.sniiSub} />
+            <SubBar label="bNII" x={ipo.bniiSub} />
+          </div>
+        )}
+
+        {/* calculator (list ho chuke IPO ke liye nahi) */}
+        {!listed && hasLot && (
+          <>
+            <div className="grid grid-cols-3 gap-1.5 mt-4 p-1 rounded-xl bg-slate-100">
+              {(["Retail", "sNII", "bNII"] as Investor[]).map((i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => pickInv(i)}
+                  className={`rounded-lg py-1.5 text-xs font-semibold ${
+                    inv === i ? "bg-white text-emerald-700 shadow-sm" : "text-slate-500"
+                  }`}
+                >
+                  {i}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center justify-between mt-4">
+              <div>
+                <p className="text-xs font-semibold text-slate-700">Lots</p>
+                <p className="text-[11px] text-slate-500">
+                  {fmtNum(ipo.lotSize)} shares / lot
+                </p>
+              </div>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setLots(Math.max(lim.min, safeLots - 1))}
+                  className="w-9 h-9 rounded-full bg-slate-100 text-lg font-bold text-slate-700"
+                >
+                  −
+                </button>
+                <span className="w-10 text-center text-lg font-bold text-slate-900">
+                  {safeLots}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setLots(Math.min(lim.max, safeLots + 1))}
+                  className="w-9 h-9 rounded-full bg-slate-100 text-lg font-bold text-slate-700"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 mt-4">
+              <InfoBox label="Shares" value={fmtNum(shares)} />
+              <InfoBox label="Investment" value={fmtMoney(invest)} />
+              <InfoBox label="Est. listing price" value={fmtMoney(m.listingPrice)} />
+              <InfoBox
+                label="Est. profit (GMP)"
+                value={`${profit > 0 ? "+" : ""}${fmtMoney(profit)}`}
+                tone={profit > 0 ? "text-emerald-600" : profit < 0 ? "text-rose-600" : "text-slate-700"}
+              />
+            </div>
+          </>
+        )}
+        {!listed && !hasLot && (
+          <p className="text-[11px] text-slate-500 mt-4 rounded-xl bg-slate-50 px-3 py-2">
+            Lot size abhi available nahi hai, isliye calculator nahi dikh raha.
+          </p>
+        )}
+
+        {/* retail allotment chance: last date se listing se pehle tak */}
+        {!listed && (inv === "Retail" || !hasLot) && (
           <div className="mt-4">
-            <RetailChanceBox ipo={ipo} />
+            {chanceOpen ? (
+              <RetailChanceBox ipo={ipo} />
+            ) : (
+              <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3">
+                <p className="text-xs font-semibold text-slate-700">Retail allotment chance</p>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  Ye IPO ke last date se listing tak dikhega, jab subscription final ho jaye.
+                </p>
+              </div>
+            )}
           </div>
         )}
 
@@ -903,4 +1002,4 @@ export default function Home() {
       {selected && <DetailSheet ipo={selected} onClose={() => setSelected(null)} />}
     </main>
   );
-           }
+         }
