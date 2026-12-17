@@ -28,6 +28,7 @@ type Manual = {
   lotSize?: number;
   registrar?: string;
   listingDate?: string;
+  allotmentDate?: string;
   listedAt?: number;
 };
 const MANUAL = manual as unknown as Record<string, Manual>;
@@ -94,6 +95,24 @@ function todayIST(): number {
 }
 const DAY = 86400000;
 
+/** Add n working days (Sat/Sun skipped; exchange holidays are not known). */
+function addBusinessDays(ms: number, n: number): number {
+  let d = ms;
+  let left = n;
+  while (left > 0) {
+    d += DAY;
+    const wd = new Date(d).getUTCDay();
+    if (wd !== 0 && wd !== 6) left--;
+  }
+  return d;
+}
+function fmtDMY(ms: number): string {
+  const d = new Date(ms);
+  const dd = String(d.getUTCDate()).padStart(2, "0");
+  const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
+  return dd + "-" + mm + "-" + d.getUTCFullYear();
+}
+
 function parsePriceBand(s: string): { low: number; high: number } {
   const nums = (s.match(/\d+(?:\.\d+)?/g) ?? []).map(Number).filter((n) => n > 0);
   if (nums.length === 0) return { low: 0, high: 0 };
@@ -155,7 +174,8 @@ function subscriptionFromDetail(detail: unknown) {
   let retail = 0,
     snii = 0,
     bnii = 0,
-    nii = 0;
+    nii = 0,
+    overall = 0;
   let retailSharesOffered = 0,
     retailSharesBid = 0,
     retailAppsApplied = 0,
@@ -167,7 +187,9 @@ function subscriptionFromDetail(detail: unknown) {
     const offered = num(row.noOfSharesOffered);
     const bid = num(pick(row, ["noOfsharesBid", "noOfSharesBid"]));
 
-    if (cat.includes("retail")) {
+    if (/^(total|overall)/.test(cat.trim()) || cat.includes("total subscription")) {
+      if (times) overall = times;
+    } else if (cat.includes("retail")) {
       retail =
         times || (offered > 0 && bid > 0 ? Math.round((bid / offered) * 100) / 100 : 0);
       retailSharesOffered = offered;
@@ -191,6 +213,7 @@ function subscriptionFromDetail(detail: unknown) {
     }
   }
   return {
+    overallSub: overall || undefined,
     retailSub: retail,
     sniiSub: snii || nii,
     bniiSub: bnii || nii,
@@ -201,9 +224,100 @@ function subscriptionFromDetail(detail: unknown) {
   };
 }
 
+
+/* ------------------------------- GMP -------------------------------- */
+/**
+ * GMP (grey market premium) NSE ka data nahi hai. Yahan IPO Watch (ipowatch.in)
+ * ke public GMP page se fetch karte hain. Page ka HTML text me convert karke
+ * har IPO card ka "GMP ₹xx ... Price Band ₹yy" pattern padhte hain.
+ * data/manual.json me GMP diya ho to wo hamesha upar rehta hai.
+ */
+const GMP_URL = "https://ipowatch.in/ipo-grey-market-premium-latest-ipo-gmp/";
+
+type GmpRow = { key: string; gmp: number; priceHigh: number };
+
+function decodeEntities(t: string): string {
+  return t
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
+    .replace(/&rupee;/g, "\u20B9")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
+}
+
+function htmlToText(html: string): string {
+  const noScripts = html.replace(/<(script|style|noscript)[\s\S]*?<\/\1>/gi, " ");
+  return decodeEntities(noScripts.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+}
+
+function nameKey(s: string): string {
+  return s
+    .toLowerCase()
+    .replace(/\(.*?\)/g, " ")
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/\b(limited|ltd|pvt|private|public|the)\b/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function parseGmp(text: string): GmpRow[] {
+  const rows: GmpRow[] = [];
+  const seen = new Set<string>();
+  const re =
+    /(\d{1,2}\s[A-Za-z]{3})\s*[-\u2013]\s*(\d{1,2}\s[A-Za-z]{3})\s*(?:Mainboard|Mainline|NSE\s?Emerge|BSE\s?SME|SME)\s*(?:Open|Closed|Upcoming|Listed)?\s*GMP\s*([+\-\u2212\u2013]?)\s*\u20B9\s*([+\-\u2212\u2013]?)\s*([\d,]+(?:\.\d+)?)\s*[\u2191\u2193\u2192]?\s*Price\s*Band\s*\u20B9\s*([\d,]+(?:\.\d+)?)/gi;
+  const updated = /Last\s*Updated\s*\d{1,2}\s+[A-Za-z]{3}\s+\d{4}/gi;
+
+  let prevEnd = 0;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(text)) !== null) {
+    const before = text.slice(prevEnd, m.index);
+    const key = nameKey(before.slice(-120));
+    const neg = /[-\u2212\u2013]/.test(m[3] + m[4]);
+    const gmpAbs = num(m[5]);
+    const gmp = neg ? -gmpAbs : gmpAbs;
+    const priceHigh = num(m[6]);
+
+    // is card ke "Last Updated ..." ke baad se agla card shuru hota hai
+    updated.lastIndex = re.lastIndex;
+    const u = updated.exec(text);
+    prevEnd = u ? u.index + u[0].length : re.lastIndex;
+
+    const dedupe = key.slice(-40) + "|" + priceHigh;
+    if (!key || seen.has(dedupe)) continue;
+    seen.add(dedupe);
+    rows.push({ key, gmp, priceHigh });
+  }
+  return rows;
+}
+
+async function fetchGmp(): Promise<GmpRow[]> {
+  const r = await fetch(GMP_URL, {
+    headers: { ...HEADERS, Accept: "text/html,application/xhtml+xml" },
+    cache: "no-store",
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return parseGmp(htmlToText(await r.text()));
+}
+
+function findGmp(rows: GmpRow[], name: string, priceHigh: number): GmpRow | undefined {
+  const core = nameKey(name);
+  if (!core) return undefined;
+  const hits = rows.filter((g) => g.key === core || g.key.endsWith(" " + core));
+  return hits.find((g) => g.priceHigh === priceHigh) ?? hits[0];
+}
+
 /* ------------------------------ MAPPING ----------------------------- */
 
-function build(raw: Raw, source: "current" | "upcoming" | "past"): Ipo | null {
+function build(
+  raw: Raw,
+  source: "current" | "upcoming" | "past",
+): { ipo: Ipo; listingMs: number | null } | null {
   const symbol = str(raw, ["symbol", "Symbol"]);
   const name = str(raw, ["companyName", "company", "name", "Company Name"]);
   if (!symbol && !name) return null;
@@ -216,7 +330,22 @@ function build(raw: Raw, source: "current" | "upcoming" | "past"): Ipo | null {
   const m: Manual = MANUAL[symbol] ?? {};
 
   const listingMs = parseDate(str(raw, ["listingDate", "dateOfListing"]));
-  const listingDate = m.listingDate ?? fmtDate(listingMs);
+  // Feed ke paas listing date na ho to T+3 (close ke 3 working days baad) estimate karte hain
+  const listingDate =
+    m.listingDate ??
+    (listingMs !== null
+      ? fmtDate(listingMs)
+      : close !== null
+        ? fmtDate(addBusinessDays(close, 3))
+        : "TBA");
+  const allotMs = parseDate(str(raw, ["allotmentDate", "dateOfAllotment", "allotmentDt"]));
+  const allotmentDate =
+    m.allotmentDate ??
+    (allotMs !== null
+      ? fmtDate(allotMs)
+      : close !== null
+        ? fmtDate(addBusinessDays(close, 1))
+        : "TBA");
 
   const band = parsePriceBand(str(raw, ["issuePrice", "priceBand", "Price Band"]));
   const lotSize = m.lotSize ?? num(pick(raw, ["lotSize", "marketLot", "minBidQuantity"]));
@@ -242,7 +371,7 @@ function build(raw: Raw, source: "current" | "upcoming" | "past"): Ipo | null {
 
   const overall = num(pick(raw, ["noOfTime", "subscriptionTimes"]));
 
-  return {
+  const ipo: Ipo = {
     id: `${symbol || name}-${series || "EQ"}`,
     name,
     category,
@@ -251,6 +380,7 @@ function build(raw: Raw, source: "current" | "upcoming" | "past"): Ipo | null {
     openDate: fmtDate(open),
     closeDate: fmtDate(close),
     listingDate,
+    allotmentDate,
     priceLow: band.low,
     priceHigh: band.high,
     lotSize,
@@ -262,14 +392,71 @@ function build(raw: Raw, source: "current" | "upcoming" | "past"): Ipo | null {
     retailSub: overall,
     sniiSub: overall,
     bniiSub: overall,
+    overallSub: overall || undefined,
     listedAt: m.listedAt || undefined,
   };
+  return { ipo, listingMs };
+}
+
+/* --------------------------- LISTING PRICE -------------------------- */
+
+/**
+ * Listing price = listing din ka opening price (NSE historical data).
+ * Aaj hi list hua ho aur historical data abhi na ho to live quote ka open use hota hai.
+ */
+async function fetchListingPrice(
+  symbol: string,
+  category: "Mainboard" | "SME",
+  listingMs: number,
+  cookie: string,
+): Promise<number | undefined> {
+  const series = category === "SME" ? "SM" : "EQ";
+  const today = todayIST();
+  try {
+    const path =
+      "/api/historical/cm/equity?symbol=" +
+      encodeURIComponent(symbol) +
+      "&series=" +
+      encodeURIComponent(JSON.stringify([series])) +
+      "&from=" +
+      fmtDMY(listingMs) +
+      "&to=" +
+      fmtDMY(Math.min(today, listingMs + 7 * DAY));
+    const rows = toArray(await nseGet(path, cookie));
+    const sorted = rows
+      .map((r) => ({
+        t: parseDate(str(r, ["CH_TIMESTAMP", "mTIMESTAMP", "date"])) ?? 0,
+        open: num(pick(r, ["CH_OPENING_PRICE", "openPrice", "open"])),
+      }))
+      .filter((r) => r.open > 0)
+      .sort((a, b) => a.t - b.t);
+    if (sorted.length) return sorted[0].open;
+  } catch {
+    /* try quote below */
+  }
+  if (listingMs === today) {
+    try {
+      const q = (await nseGet(
+        `/api/quote-equity?symbol=${encodeURIComponent(symbol)}`,
+        cookie,
+      )) as Raw;
+      const open = num(q?.priceInfo?.open);
+      if (open > 0) return open;
+    } catch {
+      /* no listing price yet */
+    }
+  }
+  return undefined;
 }
 
 /* ------------------------------- MAIN ------------------------------- */
 
 export async function getIpos(): Promise<{ ipos: Ipo[]; warnings: string[] }> {
   const warnings: string[] = [];
+  const gmpPromise = fetchGmp().catch((e) => {
+    warnings.push(`GMP: ${(e as Error).message}`);
+    return [] as GmpRow[];
+  });
   const cookie = await getCookie();
 
   const settle = async (label: string, path: string) => {
@@ -281,18 +468,12 @@ export async function getIpos(): Promise<{ ipos: Ipo[]; warnings: string[] }> {
     }
   };
 
-  const fmt = (ms: number) => {
-    const d = new Date(ms);
-    const dd = String(d.getUTCDate()).padStart(2, "0");
-    const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
-    return dd + "-" + mm + "-" + d.getUTCFullYear();
-  };
   const t = todayIST();
   const pastPath =
     "/api/public-past-issues?from_date=" +
-    fmt(t - 45 * DAY) +
+    fmtDMY(t - 45 * DAY) +
     "&to_date=" +
-    fmt(t) +
+    fmtDMY(t) +
     "&security_type=all";
   const [current, upcoming, past] = await Promise.all([
     settle("current", "/api/ipo-current-issue"),
@@ -301,15 +482,30 @@ export async function getIpos(): Promise<{ ipos: Ipo[]; warnings: string[] }> {
   ]);
 
   const map = new Map<string, Ipo>();
+  const listingMsById = new Map<string, number>();
   for (const [rows, src] of [
     [past, "past"],
     [upcoming, "upcoming"],
     [current, "current"],
   ] as const) {
     for (const r of rows) {
-      const ipo = build(r, src);
-      if (ipo) map.set(ipo.id, ipo); // later sources (current) win
+      const b = build(r, src);
+      if (b) {
+        map.set(b.ipo.id, b.ipo); // later sources (current) win
+        if (b.listingMs !== null) listingMsById.set(b.ipo.id, b.listingMs);
+      }
     }
+  }
+
+  // GMP: ipowatch se (manual.json me ho to wahi chalega)
+  const gmpRows = await gmpPromise;
+  if (gmpRows.length === 0 && !warnings.some((w) => w.startsWith("GMP:")))
+    warnings.push("GMP: ipowatch page se koi GMP parse nahi hua");
+  for (const ipo of map.values()) {
+    const symbol = ipo.id.replace(/-[^-]*$/, "");
+    if (MANUAL[symbol]?.gmp !== undefined || ipo.status === "Listed") continue;
+    const hit = findGmp(gmpRows, ipo.name, ipo.priceHigh);
+    if (hit) ipo.gmp = hit.gmp;
   }
 
   // Category-wise subscription for IPOs that are open or just closed
@@ -326,7 +522,9 @@ export async function getIpos(): Promise<{ ipos: Ipo[]; warnings: string[] }> {
         );
         const s = subscriptionFromDetail(d);
         if (s.retailSub || s.sniiSub || s.bniiSub) {
+          const keepOverall = ipo.overallSub;
           Object.assign(ipo, s);
+          if (!s.overallSub) ipo.overallSub = keepOverall;
           // Reserved applications = retail shares reserved / lot size
           if (
             !ipo.retailAppsReserved &&
@@ -341,6 +539,18 @@ export async function getIpos(): Promise<{ ipos: Ipo[]; warnings: string[] }> {
         /* keep the overall figure */
       }
     }),
+  );
+
+  // Listed IPOs ka listing price (manual.json me ho to wahi chalega)
+  await Promise.all(
+    [...map.values()]
+      .filter((i) => i.status === "Listed" && !i.listedAt)
+      .map(async (ipo) => {
+        const lm = listingMsById.get(ipo.id);
+        if (!lm) return;
+        const symbol = ipo.id.replace(/-[^-]*$/, "");
+        ipo.listedAt = await fetchListingPrice(symbol, ipo.category, lm, cookie);
+      }),
   );
 
   const order: Record<Status, number> = { Live: 0, Upcoming: 1, Closed: 2, Listed: 3 };
