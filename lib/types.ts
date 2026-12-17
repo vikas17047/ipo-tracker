@@ -21,7 +21,9 @@ export interface Ipo {
   retailSub: number;
   sniiSub: number;
   bniiSub: number;
-  listedAt?: number;
+  listedAt?: number; // listing price (Rs)
+  overallSub?: number; // overall subscription (x)
+  allotmentDate?: string;
   retailAppsReserved?: number;
   retailAppsApplied?: number;
   retailSharesOffered?: number;
