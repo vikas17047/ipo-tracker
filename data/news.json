@@ -1,6 +1,33 @@
 {
-  "updatedAt": "2026-12-17T10:28:16.086Z",
+  "updatedAt": "2026-12-17T17:58:21.980Z",
   "items": [
+    {
+      "id": "dd35db90f613152e",
+      "source": "RBI",
+      "title": "Governor’s Interaction with MSMEs and Banks",
+      "description": "On the eve of the 626 th Central Board Meeting of the Reserve Bank of India, Governor Shri Sanjay Malhotra interacted with MSME entrepreneurs and senior officials of banks in Shillong to understand their perspectives on access to finance and credit delivery to the MSME sector. Deputy Governor Shri Swaminathan J and Executive Directors Shri R. Kesavan and Smt. Sonali Sen Gupta were also present. The interaction provided a forum for MSME entrepreneurs to engage directly with the Reserve Bank and share their experiences and suggestions for further improving access to finance and strengthening cre",
+      "link": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64214",
+      "date": "2026-12-17T19:00:00.000Z",
+      "summary": "Reserve Bank of India Governor Shri Sanjay Malhotra interacted with MSME entrepreneurs and bank officials in Shillong ahead of the Central Board Meeting. The discussion focused on understanding perspectives regarding access to finance and credit delivery for the MSME sector, with other senior officials also in attendance."
+    },
+    {
+      "id": "d4803c6c060eeb6d",
+      "source": "RBI",
+      "title": "RBI imposes monetary penalty on Sai Sanjivani Co-operative Bank Ltd",
+      "description": "The Reserve Bank of India (RBI) has, by an order dated December 09, 2026, imposed a monetary penalty of ₹6.00 lakh (Rupees Six Lakh only) on Sai Sanjivani Co-operative Bank Ltd. (the bank) for contravention of provisions of Sections 20(1) and 26A read with Section 56 of the Banking Regulation Act, 1949 (BR Act) and certain directions issued by RBI on &lsquo;Know Your Customer&rsquo;. This penalty has been imposed in exercise of powers conferred on RBI under the provisions of Section 47A(1)(c) read with Sections 46(4)(i) and 56 of the BR Act. The statutory inspection of the bank was conducted b",
+      "link": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64213",
+      "date": "2026-12-17T17:35:00.000Z",
+      "summary": "RBI ne Sai Sanjivani Co-operative Bank Ltd par monetary penalty impose kiya hai. Yeh penalty Banking Regulation Act ke provisions aur KYC par RBI ki directions ko follow na karne ke karan lagi hai. Inspection ke baad RBI ne yeh action liya hai."
+    },
+    {
+      "id": "f74aa393d1df8291",
+      "source": "RBI",
+      "title": "Directions under Section 35A read with Section 56 of the Banking Regulation Act, 1949 – The Gauhati Co-operative Urban Bank Ltd., Guwahati – Extension of period",
+      "description": "The Reserve Bank of India issued Directions under Section 35A read with Section 56 of the Banking Regulation Act, 1949 to The Gauhati Co-operative Urban Bank Ltd., Guwahati vide Directive No.GWH.DOS.ADM.No.S233/01-10-101/2025-2026 dated December 17, 2025 for a period of six months up to close of business on June 17, 2026, which was last extended up to close of business on December 17, 2026, vide Directive No. DOR.MON/D-36/12-29-108/2026-2027 dated September 09, 2026. The Reserve Bank of India is satisfied that in the public interest, it is necessary to further extend the period of operation of",
+      "link": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64212",
+      "date": "2026-12-17T17:00:00.000Z",
+      "summary": "The Reserve Bank of India has extended the period of operation of the directions issued to The Gauhati Co-operative Urban Bank Ltd., Guwahati. The decision was taken in the public interest under the Banking Regulation Act, 1949."
+    },
     {
       "id": "12c3403c1c7d2bab",
       "source": "RBI",
@@ -65,31 +92,76 @@
       "summary": "RBI has released the full auction results for Treasury Bills across 91-day, 182-day, and 364-day tenures. The report details the notified amounts, competitive bids received and accepted, cut-off prices, yields, partial allotment percentages, and weighted average prices for each category as per the latest auction data."
     },
     {
-      "id": "6160c427ee1b5141",
-      "source": "RBI",
-      "title": "91-Day, 182-Day and 364-Day T-Bill Auction Result: Cut-off",
-      "description": "T-Bill 91-Day 182-Day 364-Day I. Total Face Value Notified ₹8,000 Crore ₹8,000 Crore ₹7,000 Crore II. Cut-off Price (₹) and Implicit Yield at Cut-Off Price 98.4937 (YTM: 6.1342%) 96.7952 (YTM: 6.6400%) 93.7106 (YTM: 6.7300%) III. Total Face Value Accepted ₹8,000 Crore ₹8,000 Crore ₹7,000 Crore Ajit Prasad Deputy General Manager (Communications) Press Release: 2026-2027/1726",
-      "link": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64204",
-      "date": "2026-12-16T13:10:00.000Z",
-      "summary": "Results for the 91-Day, 182-Day, and 364-Day T-Bill auction have been released. The press release details the total face value notified and accepted, alongside the cut-off price and implicit yield for each tenure, as announced by Deputy General Manager Ajit Prasad."
+      "id": "cc7614300a272076",
+      "source": "SEBI",
+      "title": "Appeal No. 7189 of 2026 filed by Ajay Singh",
+      "description": "Appeal No. 7189 of 2026 filed by Ajay Singh",
+      "link": "https://www.sebi.gov.in/enforcement/orders/dec-2026/appeal-no-7189-of-2026-filed-by-ajay-singh_106348.html",
+      "date": null,
+      "summary": "Ajay Singh has filed Appeal No. 7189 of 2026. This official appeal has been registered and listed with the given case number and name."
     },
     {
-      "id": "2205cce68f992faf",
-      "source": "RBI",
-      "title": "Result of the 14-day Variable Rate Repo (VRR) auction held on December 16, 2026",
-      "description": "Tenor 14-day Notified Amount (in ₹ crore) 2,00,000 Total amount of bids received (in ₹ crore) 1,83,708 Amount allotted (in ₹ crore) 1,83,708 Cut off Rate (%) 6.01 Weighted Average Rate (%) 6.02 Partial Allotment Percentage of bids received at cut off rate (%) NA Ajit Prasad Deputy General Manager (Communications) Press Release: 2026-2027/1725",
-      "link": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64203",
-      "date": "2026-12-16T10:30:00.000Z",
-      "summary": "RBI ne December 16, 2026 ko hue 14-day Variable Rate Repo (VRR) auction ke result ki ghoshna ki hai. Is auction mein 2,00,000 crore ke notified amount ke samne total 1,83,708 crore ke bids mile aur itna hi amount allot kiya gaya, jiska cut off rate 6.01 percent raha."
+      "id": "d068347e4102842a",
+      "source": "SEBI",
+      "title": "Appeal No. 7188 of 2026 filed by Hemant Chhajer",
+      "description": "Appeal No. 7188 of 2026 filed by Hemant Chhajer",
+      "link": "https://www.sebi.gov.in/enforcement/orders/dec-2026/appeal-no-7188-of-2026-filed-by-hemant-chhajer_106347.html",
+      "date": null,
+      "summary": "Hemant Chhajer has filed Appeal No. 7188 of 2026."
     },
     {
-      "id": "87a36f75cee63a87",
-      "source": "RBI",
-      "title": "Money Market Operations as on December 15, 2026",
-      "description": "(Amount in ₹ crore, Rate in Per cent) MONEY MARKETS @ --> Money Markets @ Volume (One Leg) Weighted Average Rate Range A. Overnight Segment (I+II+III+IV) 7,42,939.55 6.07 4.75-6.75 I. Call Money 15,626.87 6.04 4.80-6.35 II. Triparty Repo 5,19,705.00 6.08 5.86-6.70 III. Market Repo 1,97,952.08 6.03 4.75-6.50 IV. Repo in Corporate Bond 9,655.60 6.13 6.00-6.75 B. Term Segment I. Notice Money ** 113.50 5.78 5.55-5.90 II. Term Money @@ 1,659.75 - 6.40-8.65 III. Triparty Repo 1,030.00 6.19 6.05-6.30 IV. Market Repo 2,050.35 6.28 6.25-6.32 V. Repo in Corporate Bond 0.00 - - RBI OPERATIONS @ --> RBI O",
-      "link": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64202",
-      "date": "2026-12-16T09:00:00.000Z",
-      "summary": "Yeh report Money Market Operations as on December 15, 2026 ke baare mein hai. Isme overnight segment aur term segment ki volume, weighted average rate aur range ki jankari di gayi hai, jisme call money, triparty repo, market repo aur corporate bond repo jaise segments shamil hain."
+      "id": "cf9472f485802995",
+      "source": "SEBI",
+      "title": "Appeal No. 7187 of 2026 filed by Akshay Naresh Sikchi",
+      "description": "Appeal No. 7187 of 2026 filed by Akshay Naresh Sikchi",
+      "link": "https://www.sebi.gov.in/enforcement/orders/dec-2026/appeal-no-7187-of-2026-filed-by-akshay-naresh-sikchi_106346.html",
+      "date": null,
+      "summary": "Appeal No. 7187 of 2026 has been filed by Akshay Naresh Sikchi."
+    },
+    {
+      "id": "d7b70e06ba447abf",
+      "source": "SEBI",
+      "title": "General Remittance dated 17.12.2026 against Pratik Rameshchandra Shah (PAN:ALWPS7673Q) [Defaulter] in the matter of Platinum Corporations Ltd. under Recovery Certificate No. 582 of 2015",
+      "description": "General Remittance dated 17.12.2026 against Pratik Rameshchandra Shah (PAN:ALWPS7673Q) [Defaulter] in the matter of Platinum Corporations Ltd. under Recovery Certificate No. 582 of 2015",
+      "link": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/general-remittance-dated-17-12-2026-against-pratik-rameshchandra-shah-pan-alwps7673q-defaulter-in-the-matter-of-platinum-corporations-ltd-under-recovery-certificate-no-582-of-2015_106337.html",
+      "date": null,
+      "summary": "General Remittance dated 17.12.2026 has been issued against Pratik Rameshchandra Shah, who is a defaulter in the matter of Platinum Corporations Ltd. This action comes under Recovery Certificate No. 582 of 2015."
+    },
+    {
+      "id": "889c1b25a4994177",
+      "source": "SEBI",
+      "title": "General Remittance Order dated December 17, 2026 against Sunitadevi Niranjan Agarwal (PAN: ADRPS3295H) in the matter of Kalahridhaan Trendz Limited under RC No. 9311 of 2026",
+      "description": "General Remittance Order dated December 17, 2026 against Sunitadevi Niranjan Agarwal (PAN: ADRPS3295H) in the matter of Kalahridhaan Trendz Limited under RC No. 9311 of 2026",
+      "link": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/general-remittance-order-dated-december-17-2026-against-sunitadevi-niranjan-agarwal-pan-adrps3295h-in-the-matter-of-kalahridhaan-trendz-limited-under-rc-no-9311-of-2026_106320.html",
+      "date": null,
+      "summary": "A General Remittance Order has been issued dated December 17, 2026, against Sunitadevi Niranjan Agarwal holding PAN ADRPS3295H in the matter of Kalahridhaan Trendz Limited under RC Number 9311 of 2026."
+    },
+    {
+      "id": "90b224e60431c413",
+      "source": "SEBI",
+      "title": "General Remittance Order dated December 17, 2026 against Aditya N Agarwal (PAN: AKTPA4024B) in the matter of Kalahridhaan Trendz Limited under RC No. 9310 of 2026",
+      "description": "General Remittance Order dated December 17, 2026 against Aditya N Agarwal (PAN: AKTPA4024B) in the matter of Kalahridhaan Trendz Limited under RC No. 9310 of 2026",
+      "link": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/general-remittance-order-dated-december-17-2026-against-aditya-n-agarwal-pan-aktpa4024b-in-the-matter-of-kalahridhaan-trendz-limited-under-rc-no-9310-of-2026_106318.html",
+      "date": null,
+      "summary": "A General Remittance Order has been issued against Aditya N Agarwal in the matter of Kalahridhaan Trendz Limited under RC No. 9310 of 2026. The order is dated December 17, 2026."
+    },
+    {
+      "id": "3b4909b6ec6d67d5",
+      "source": "SEBI",
+      "title": "Settlement order in the matter of Aavishkaar India Micro Venture Capital Fund",
+      "description": "Settlement order in the matter of Aavishkaar India Micro Venture Capital Fund",
+      "link": "https://www.sebi.gov.in/enforcement/orders/dec-2026/settlement-order-in-the-matter-of-aavishkaar-india-micro-venture-capital-fund_106335.html",
+      "date": null,
+      "summary": "A settlement order has been issued in the matter of Aavishkaar India Micro Venture Capital Fund. This order concludes the ongoing proceedings related to the case. No further details are currently available regarding the specific terms of the settlement."
+    },
+    {
+      "id": "40c1b827f35143ba",
+      "source": "SEBI",
+      "title": "Settlement order In the matter of Stakeboat Capital Trust II",
+      "description": "Settlement order In the matter of Stakeboat Capital Trust II",
+      "link": "https://www.sebi.gov.in/enforcement/orders/dec-2026/settlement-order-in-the-matter-of-stakeboat-capital-trust-ii_106334.html",
+      "date": null,
+      "summary": null
     },
     {
       "id": "b99712764d32b3ea",
@@ -106,78 +178,6 @@
       "title": "Release Order dated December 16, 2026 issued under RC No. 9319 of 2026 drawn against Investowryght Research Analytics Private Limited (AAGCI9545K) in the matter of Investowryght Research Analytics Private Limited",
       "description": "Release Order dated December 16, 2026 issued under RC No. 9319 of 2026 drawn against Investowryght Research Analytics Private Limited (AAGCI9545K) in the matter of Investowryght Research Analytics Private Limited",
       "link": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/release-order-dated-december-16-2026-issued-under-rc-no-9319-of-2026-drawn-against-investowryght-research-analytics-private-limited-aagci9545k-in-the-matter-of-investowryght-research-analytics-pri-_106307.html",
-      "date": null,
-      "summary": null
-    },
-    {
-      "id": "64a5fc6823d1e5e5",
-      "source": "SEBI",
-      "title": "Notice of Demand Issued under RC No. 9339 of 2026 drawn against- Gouri Avadhut Sathe (BIUPS6942Q) [“Defaulter”] in the matter of- Avadhut Sathe Trading Academy Private Limited",
-      "description": "Notice of Demand Issued under RC No. 9339 of 2026 drawn against- Gouri Avadhut Sathe (BIUPS6942Q) [“Defaulter”] in the matter of- Avadhut Sathe Trading Academy Private Limited",
-      "link": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/notice-of-demand-issued-under-rc-no-9339-of-2026-drawn-against-gouri-avadhut-sathe-biups6942q-defaulter-in-the-matter-of-avadhut-sathe-trading-academy-private-limited_106305.html",
-      "date": null,
-      "summary": null
-    },
-    {
-      "id": "666f50cd370cac49",
-      "source": "SEBI",
-      "title": "Release Order dated December 16, 2026 issued under RC No. 9321 of 2026 drawn against Natasha Sinha (AAUPS3146B) in the matter of Mideast Integrated Steel Limited (MISL)",
-      "description": "Release Order dated December 16, 2026 issued under RC No. 9321 of 2026 drawn against Natasha Sinha (AAUPS3146B) in the matter of Mideast Integrated Steel Limited (MISL)",
-      "link": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/release-order-dated-december-16-2026-issued-under-rc-no-9321-of-2026-drawn-against-natasha-sinha-aaups3146b-in-the-matter-of-mideast-integrated-steel-limited-misl-_106303.html",
-      "date": null,
-      "summary": null
-    },
-    {
-      "id": "eb803a63c85b110a",
-      "source": "SEBI",
-      "title": "Review of Periodic Reporting format for Credit Rating Agencies",
-      "description": "Review of Periodic Reporting format for Credit Rating Agencies",
-      "link": "https://www.sebi.gov.in/legal/circulars/dec-2026/review-of-periodic-reporting-format-for-credit-rating-agencies_106293.html",
-      "date": null,
-      "summary": null
-    },
-    {
-      "id": "3a19f9834c87be74",
-      "source": "SEBI",
-      "title": "Rationalisation and harmonisation of disclosures relating to executive remuneration by AMCs",
-      "description": "Rationalisation and harmonisation of disclosures relating to executive remuneration by AMCs",
-      "link": "https://www.sebi.gov.in/legal/circulars/dec-2026/rationalisation-and-harmonisation-of-disclosures-relating-to-executive-remuneration-by-amcs_106292.html",
-      "date": null,
-      "summary": null
-    },
-    {
-      "id": "7cb6d69f10e5a1cf",
-      "source": "SEBI",
-      "title": "Notice of Demand Issued under RC No. 9338 of 2026 drawn against- Avadhut Dinkar Sathe (BCSPS7915K) [“Defaulter”] in the matter of- Avadhut Sathe Trading Academy Private Limited",
-      "description": "Notice of Demand Issued under RC No. 9338 of 2026 drawn against- Avadhut Dinkar Sathe (BCSPS7915K) [“Defaulter”] in the matter of- Avadhut Sathe Trading Academy Private Limited",
-      "link": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/notice-of-demand-issued-under-rc-no-9338-of-2026-drawn-against-avadhut-dinkar-sathe-bcsps7915k-defaulter-in-the-matter-of-avadhut-sathe-trading-academy-private-limited_106291.html",
-      "date": null,
-      "summary": null
-    },
-    {
-      "id": "294e925c0fd03f07",
-      "source": "SEBI",
-      "title": "Notice of Demand Issued under RC No. 9337 of 2026 drawn against- Avadhut Sathe Trading Academy Private Limited (AATCA1675K) [“Defaulter”] in the matter of- Avadhut Sathe Trading Academy Private Limited",
-      "description": "Notice of Demand Issued under RC No. 9337 of 2026 drawn against- Avadhut Sathe Trading Academy Private Limited (AATCA1675K) [“Defaulter”] in the matter of- Avadhut Sathe Trading Academy Private Limited",
-      "link": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/notice-of-demand-issued-under-rc-no-9337-of-2026-drawn-against-avadhut-sathe-trading-academy-private-limited-aatca1675k-defaulter-in-the-matter-of-avadhut-sathe-trading-academy-private-limite-_106289.html",
-      "date": null,
-      "summary": null
-    },
-    {
-      "id": "1ef7211e4322be2e",
-      "source": "SEBI",
-      "title": "Settlement Order in the matter of Axis Securities Limited",
-      "description": "Settlement Order in the matter of Axis Securities Limited",
-      "link": "https://www.sebi.gov.in/enforcement/orders/dec-2026/settlement-order-in-the-matter-of-axis-securities-limited_106279.html",
-      "date": null,
-      "summary": null
-    },
-    {
-      "id": "a601e9c06de75bf1",
-      "source": "SEBI",
-      "title": "Appeal No. 7186 of 2026 filed by Keshav",
-      "description": "Appeal No. 7186 of 2026 filed by Keshav",
-      "link": "https://www.sebi.gov.in/enforcement/orders/dec-2026/appeal-no-7186-of-2026-filed-by-keshav_106273.html",
       "date": null,
       "summary": null
     }
