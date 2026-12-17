@@ -2,6 +2,7 @@ import { getIpos } from "@/lib/nse";
 
 export const dynamic = "force-dynamic";
 export const preferredRegion = "bom1";
+export const maxDuration = 30;
 
 export async function GET(req: Request) {
   const debug = new URL(req.url).searchParams.get("debug") === "1";
@@ -13,7 +14,7 @@ export async function GET(req: Request) {
       {
         headers: {
           "Cache-Control": ok && !debug
-            ? "public, s-maxage=300, stale-while-revalidate=600"
+            ? "public, s-maxage=60, stale-while-revalidate=60"
             : "no-store",
         },
       }
