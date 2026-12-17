@@ -24,6 +24,8 @@ export interface Ipo {
   listedAt?: number; // listing price (Rs)
   overallSub?: number; // overall subscription (x)
   allotmentDate?: string;
+  closeTs?: number; // issue close date (UTC midnight ms)
+  gmpKnown?: boolean; // true = GMP source se mila (0 bhi ho sakta hai)
   retailAppsReserved?: number;
   retailAppsApplied?: number;
   retailSharesOffered?: number;
