@@ -1,5 +1,5 @@
 {
-  "_help": "Har IPO ka NSE symbol key banao aur GMP daalo.",
+  "_help": "GMP ab ipowatch.in se auto aata hai. Yahan kisi IPO ka NSE symbol key banao to uska GMP/lotSize/registrar/listingDate/allotmentDate manual override ho jayega.",
   "EXAMPLESYMBOL": {
     "gmp": 25,
     "lotSize": 46,
