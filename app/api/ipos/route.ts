@@ -14,7 +14,7 @@ export async function GET(req: Request) {
       {
         headers: {
           "Cache-Control": ok && !debug
-            ? "public, s-maxage=60, stale-while-revalidate=60"
+            ? "public, s-maxage=60, stale-while-revalidate=300"
             : "no-store",
         },
       }
