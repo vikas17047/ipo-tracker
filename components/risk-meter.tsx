@@ -10,8 +10,8 @@ export function RiskMeter({ score, reasons }: { score: number; reasons: string[]
   return (
     <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 mt-4">
       <div className="flex items-end justify-between">
-        <p className="text-[13px] font-bold text-slate-900">Risk meter</p>
-        <p className={`text-sm font-extrabold ${level.color}`}>
+        <p className="text-base font-bold text-slate-900">Risk meter</p>
+        <p className={`text-base font-extrabold ${level.color}`}>
           {level.label} · {score}/100
         </p>
       </div>
@@ -23,13 +23,13 @@ export function RiskMeter({ score, reasons }: { score: number; reasons: string[]
           style={{ left: `calc(${score}% - 3px)` }}
         />
       </div>
-      <div className="flex justify-between text-[10px] text-slate-500">
-        <span>Green (kam risk)</span>
-        <span>Red (zyada risk)</span>
+      <div className="flex justify-between text-xs text-slate-500">
+        <span>Green (low risk)</span>
+        <span>Red (high risk)</span>
       </div>
 
       {reasons.length > 0 && (
-        <ul className="mt-3 space-y-1.5 text-[13px] text-slate-700 list-disc pl-5">
+        <ul className="mt-3 space-y-2 text-base leading-7 text-slate-700 list-disc pl-5">
           {reasons.map((r) => (
             <li key={r}>{r}</li>
           ))}
