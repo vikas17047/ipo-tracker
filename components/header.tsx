@@ -32,7 +32,9 @@ export function Header() {
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <IconTrend className="w-5 h-5" />
-              <h1 className="text-lg font-extrabold leading-none">IPO Tracker</h1>
+              <Link href="/" className="text-lg font-extrabold leading-none">
+                IPO Tracker
+              </Link>
             </div>
             <p className="text-[11px] text-emerald-50/80 mt-1 truncate">
               {usingSample
