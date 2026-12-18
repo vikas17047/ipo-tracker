@@ -10,7 +10,6 @@ import { execFileSync } from "node:child_process";
 
 const INBOX = "rhp-inbox";
 const OUT_DIR = "data/reviews";
-const PDF_DIR = "public/rhp";
 const BASE = process.env.GEMINI_BASE || "https://generativelanguage.googleapis.com";
 const MODELS = process.env.GEMINI_MODEL
   ? [process.env.GEMINI_MODEL]
@@ -189,20 +188,20 @@ async function callGemini(apiKey, text) {
     let r;
     try {
       r = await fetch(`${BASE}/v1beta/models/${model}:generateContent`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM }] },
-        contents: [{ role: "user", parts: [{ text: `RHP TEXT:\n\n${text}` }] }],
-        generationConfig: {
-          temperature: 0.2,
-          maxOutputTokens: 8192,
-          responseMimeType: "application/json",
-          responseSchema: SCHEMA,
-        },
-      }),
-      signal: AbortSignal.timeout(GEMINI_TIMEOUT),
-    });
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: SYSTEM }] },
+          contents: [{ role: "user", parts: [{ text: `RHP TEXT:\n\n${text}` }] }],
+          generationConfig: {
+            temperature: 0.2,
+            maxOutputTokens: 8192,
+            responseMimeType: "application/json",
+            responseSchema: SCHEMA,
+          },
+        }),
+        signal: AbortSignal.timeout(GEMINI_TIMEOUT),
+      });
     } catch (e) {
       if (e?.name === "TimeoutError" || e?.name === "AbortError") {
         const err = new Error("Gemini ne time par jawab nahi diya");
@@ -291,6 +290,16 @@ async function analyse(apiKey, fullText) {
 
 /* ---------------------------------- MAIN ---------------------------------- */
 
+function slugFromFile(name) {
+  return name
+    .toLowerCase()
+    .replace(/\(.*?\)/g, " ")
+    .replace(/&/g, " and ")
+    .replace(/\b(limited|ltd|pvt|private|public)\b/g, " ")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
 function writeError(slug, msg) {
   fs.writeFileSync(path.join(INBOX, `ERROR-${slug}.txt`), `${msg}\n`);
   console.error(`X ${slug}: ${msg}`);
@@ -298,11 +307,13 @@ function writeError(slug, msg) {
 
 async function processOne(apiKey, file) {
   const ext = path.extname(file).toLowerCase();
-  const slug = path.basename(file, ext);
-  if (!/^[a-z0-9-]+$/.test(slug)) {
+  // File ka naam khud theek kar dete hain: chhote letters, "-", aur limited/ltd hata ke (site ke slug jaisa)
+  const slug = slugFromFile(path.basename(file, ext));
+  if (!slug) {
+    const rawName = path.basename(file, ext).replace(/[^a-zA-Z0-9-]+/g, "-") || "unknown";
     writeError(
-      slug.replace(/[^a-zA-Z0-9-]+/g, "-"),
-      `File ka naam galat hai: "${path.basename(file)}". Naam sirf chhote letters, numbers aur "-" me ho, aur IPO page ke link ke last hisse jaisa ho (jaise sillverton-industries.pdf).`,
+      rawName,
+      `File ka naam samajh nahi aaya: "${path.basename(file)}". Naam IPO page ke link ke last hisse jaisa rakho (jaise sillverton-industries.txt).`,
     );
     return false;
   }
@@ -312,7 +323,7 @@ async function processOne(apiKey, file) {
     let rhpUrl;
     if (ext === ".pdf") {
       text = pdfToText(path.join(INBOX, file));
-      rhpUrl = `/rhp/${slug}.pdf`;
+      rhpUrl = ""; // PDF site par save nahi karte (storage bachane ke liye)
     } else {
       const url = fs.readFileSync(path.join(INBOX, file), "utf8").split(/\s+/).find((x) => /^https?:\/\//i.test(x));
       if (!url) throw new Error("txt file me https:// wala link nahi mila.");
@@ -341,12 +352,7 @@ async function processOne(apiKey, file) {
     };
     fs.mkdirSync(OUT_DIR, { recursive: true });
     fs.writeFileSync(path.join(OUT_DIR, `${slug}.json`), JSON.stringify(out, null, 2) + "\n");
-    if (ext === ".pdf") {
-      fs.mkdirSync(PDF_DIR, { recursive: true });
-      fs.renameSync(path.join(INBOX, file), path.join(PDF_DIR, `${slug}.pdf`));
-    } else {
-      fs.unlinkSync(path.join(INBOX, file));
-    }
+    fs.unlinkSync(path.join(INBOX, file)); // review ban gaya, inbox ki file hata do
     fs.rmSync(path.join(INBOX, `ERROR-${slug}.txt`), { force: true });
     console.log(`OK ${slug}: risk ${out.riskScore}/100, ${words(out.review)} words`);
     return true;
