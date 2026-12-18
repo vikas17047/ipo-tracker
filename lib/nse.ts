@@ -477,10 +477,14 @@ function build(
   else if (source === "upcoming" && open === null && (close === null || today <= close))
     status = "Upcoming";
   else if (close !== null && today <= close && open !== null) status = "Live";
-  else if (listingMs !== null && today >= listingMs) status = "Listed";
-  else if (source === "past" && (close === null || today - close > 7 * DAY))
-    status = "Listed";
-  else status = "Closed";
+  else if (listingMs !== null) {
+    // Listing date pata hai: us din tak Closed, uske baad Listed
+    status = today >= listingMs ? "Listed" : "Closed";
+  } else if (source === "past") {
+    // Listing date nahi mili: close ke 3 working day baad (estimate) tak Closed rakho
+    const estListing = closeShow !== null ? addBusinessDays(closeShow, 3) : null;
+    status = estListing !== null && today <= estListing ? "Closed" : "Listed";
+  } else status = "Closed";
 
   // NSE ka issueSize aksar SHARES ki ginti hota hai (rupees nahi) -- isliye yahan convert nahi karte.
   const issueRaw = num(pick(raw, ["issueSize", "totalIssueSize"]));
@@ -771,7 +775,7 @@ export async function getIpos(
   const BIG = Number.MAX_SAFE_INTEGER;
   const ipos = [...map.values()]
     // Upcoming IPO ka price band aksar abhi announce nahi hota, isliye use drop nahi karte
-    .filter((i) => i.name && (i.priceHigh > 0 || i.status === "Upcoming" || i.status === "Live"))
+    .filter((i) => i.name && (i.priceHigh > 0 || i.status === "Upcoming" || i.status === "Live" || i.status === "Closed"))
     .sort((a, b) => {
       if (order[a.status] !== order[b.status]) return order[a.status] - order[b.status];
       if (a.status === "Live") return (a.closeTs ?? BIG) - (b.closeTs ?? BIG); // jo pehle band hoga
