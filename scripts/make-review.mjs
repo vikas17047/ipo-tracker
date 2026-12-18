@@ -17,7 +17,7 @@ const MODELS = process.env.GEMINI_MODEL
   : ["gemini-2.5-flash", "gemini-3.5-flash", "gemini-2.5-flash-lite"];
 const LANG =
   process.env.REVIEW_LANG ||
-  "simple Hinglish (Hindi in Roman script, easy words; keep terms like IPO, RHP, SEBI, OFS, P/E in English)";
+  "simple, clear English that a first-time retail investor can follow (short sentences, easy words; keep terms like IPO, RHP, SEBI, OFS, P/E as they are)";
 const LIMITS = [220000, 120000, 70000]; // pehle itna text bhejte hain; Gemini slow ho to chhota
 const GEMINI_TIMEOUT = Number(process.env.GEMINI_TIMEOUT_MS) || 200000;
 const DOWNLOAD_TIMEOUT = Number(process.env.DOWNLOAD_TIMEOUT_MS) || 150000;
