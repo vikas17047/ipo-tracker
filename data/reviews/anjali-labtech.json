@@ -1,0 +1,29 @@
+{
+  "rhpUrl": "https://drive.google.com/file/d/1P81JGpd3kzb4uzdXYQgk4AlpwooMHKnR/view?usp=drivesdk",
+  "reviewDate": "19 Dec 2026",
+  "riskScore": 47,
+  "riskReasons": [
+    "Top 10 customers generated 59.37% of operating revenue in Fiscal 2026 and 65.12% for the three months ended June 30, 2026.",
+    "Average realization per carat for polished LGDs dropped from ₹14,205.03 in Fiscal 2025 to ₹6,784.38 in Fiscal 2026.",
+    "Effective July 2026, the USA imposed a 10% Section 301 tariff on Indian LGD imports, affecting 59.66% of Fiscal 2026 export revenue.",
+    "All ten operational manufacturing units are located in Surat, Gujarat, creating operational concentration risk in a single region.",
+    "CARE Ratings placed certain bank facilities under 'Issuer Not Cooperating' status in July 2025 due to reporting delays before September 2025 withdrawal."
+  ],
+  "review": [
+    "Anjali LabTech Limited (formerly known as Anjali Diamonds Private Limited) was incorporated in May 2021 (Fiscal 2022). The company operates as a vertically integrated player in the lab-grown diamond (LGD) sector. Its operations span manufacturing Microwave Plasma Chemical Vapor Deposition (MPCVD) machines, growing rough LGDs, producing polished LGDs, manufacturing LGD studded jewellery, diamond wafers, and offering HPHT color enhancement services. The initial public offer (IPO) totals up to ₹11,000.00 million with equity shares of face value ₹5 each. It comprises a fresh issue of up to ₹9,250.00 million and an offer for sale (OFS) of up to ₹1,750.00 million by promoter group selling shareholders.",
+    "The company's financial performance shows expansion across recent financial periods. Revenue from operations was ₹2,231.87 million in Fiscal 2024, ₹4,725.00 million in Fiscal 2025, ₹6,155.13 million in Fiscal 2026, and ₹2,390.60 million for the three months ended June 30, 2026. Profit after tax recorded was ₹900.61 million in Fiscal 2024, ₹1,467.88 million in Fiscal 2025, ₹2,009.23 million in Fiscal 2026, and ₹775.84 million for the three months ended June 30, 2026. EBITDA reached ₹2,642.15 million in Fiscal 2026. Key revenue contributors include MPCVD machine sales, generating 31.84% of revenue from operations in Fiscal 2026, and polished LGD sales, generating 39.79% in Fiscal 2026.",
+    "Regarding financial position and borrowings, credit rating agency Ind-Ra upgraded long-term bank facilities to IND BBB+/Stable in July 2026, citing improved profitability, though noting an elongated net working capital cycle. Previously, CARE Ratings assigned an 'Issuer Not Cooperating' status to certain bank facilities in July 2025 due to operational delays in document submission, which was reaffirmed and withdrawn in September 2025. Out of the Fresh Issue proceeds, the company plans to spend ₹5,149.69 million on capital expenditure for manufacturing and captively installing 1,800 MPCVD machines at its Aasta facility in Surat, Gujarat.",
+    "The company's integrated operational framework allows internal deployment of MPCVD machines alongside external equipment sales. In Fiscal 2026, the company manufactured 1,918 MPCVD machines, selling 1,446 machines to third parties and installing 472 in-house. Polished LGD volume sales expanded from 173,140 carats in Fiscal 2025 to 360,953 carats in Fiscal 2026. Promoter management brings background knowledge across engineering, automation, and LGD sector operations.",
+    "Investors should consider key risk factors detailed in the RHP. Customer concentration is significant, with the top 10 customers generating 59.37% of operating revenue in Fiscal 2026 and 65.12% in the three months ended June 30, 2026. Average realization per carat for polished LGDs fell from ₹14,205.03 in Fiscal 2025 to ₹6,784.38 in Fiscal 2026. Furthermore, export revenues depend heavily on the USA (59.66% of export revenue in Fiscal 2026), where a 10% tariff was introduced in July 2026. All ten operational units are located in Surat, Gujarat. The RHP notes no direct listed pure-play peers exist in India or globally."
+  ],
+  "factorScores": {
+    "profitability": 3,
+    "debt": 5,
+    "valuation": 6,
+    "cashflow": 5,
+    "ofsAndPromoter": 4,
+    "litigation": 3,
+    "concentration": 8,
+    "useOfProceeds": 3
+  }
+}
