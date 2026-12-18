@@ -1,5 +1,4 @@
 # RHP inbox
-https://sillvertonindustries.com/assets/downloads/rhp/red-herring-prospectus.pdf
 
 Yahan sirf RHP ka PDF ya link daalo. Baaki sab automatic hoga.
 
