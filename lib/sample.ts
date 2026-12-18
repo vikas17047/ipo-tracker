@@ -4,7 +4,7 @@ const KFIN = "https://ipostatus.kfintech.com/";
 const LINK = "https://linkintime.co.in/MIPO/Ipoallotment.html";
 const BIGSHARE = "https://ipo.bigshareonline.com/IPO_Status.html";
 
-const SAMPLE_IPOS: Ipo[] = [
+const RAW: Omit<Ipo, "slug">[] = [
   {
     id: "1",
     name: "Bharat GreenGrid Energy Ltd",
@@ -92,5 +92,11 @@ const SAMPLE_IPOS: Ipo[] = [
     retailAppsApplied: 237600,
   },
 ];
+
+// Sample data sirf fallback hai (NSE down ho tab); uske pages noindex hote hain
+const SAMPLE_IPOS: Ipo[] = RAW.map((i) => ({
+  ...i,
+  slug: "sample-" + i.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""),
+}));
 
 export { SAMPLE_IPOS };
