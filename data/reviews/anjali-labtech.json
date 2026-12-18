@@ -25,5 +25,44 @@
     "litigation": 3,
     "concentration": 8,
     "useOfProceeds": 3
+  },
+  "financials": {
+    "kind": "standard",
+    "periods": [
+      {
+        "label": "FY24",
+        "stub": false
+      },
+      {
+        "label": "FY25",
+        "stub": false
+      },
+      {
+        "label": "FY26",
+        "stub": false
+      },
+      {
+        "label": "3M FY27",
+        "stub": true
+      }
+    ],
+    "revenue": [
+      223.19,
+      472.5,
+      615.51,
+      239.06
+    ],
+    "pat": [
+      90.06,
+      146.79,
+      200.92,
+      77.58
+    ],
+    "ebitda": [
+      null,
+      null,
+      264.22,
+      null
+    ]
   }
 }
