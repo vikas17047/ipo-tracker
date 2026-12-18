@@ -1,6 +1,24 @@
 {
-  "updatedAt": "2026-12-17T22:08:46.463Z",
+  "updatedAt": "2026-12-18T05:27:30.512Z",
   "items": [
+    {
+      "id": "fa9323d2a0727708",
+      "source": "RBI",
+      "title": "Result of Underwriting Auction conducted on December 18, 2026",
+      "description": "In the underwriting auction conducted on December 18, 2026, for Additional Competitive Underwriting (ACU) of the undernoted Government securities, the Reserve Bank of India has set the cut-off rate for underwriting commission payable to Primary Dealers as given below: Nomenclature of the Security Notified Amount (₹ crore) Minimum Underwriting Commitment (MUC) Amount (₹ crore) Additional Competitive Underwriting Amount Accepted (₹ crore) Total Amount underwritten (₹ crore) ACU Commission Cut-off rate (paise per ₹100) 6.53% GS 2031 19,000 9,513 9,487 19,000 0.41 7.71% GS 2066 14,000 7,014 6,986 ",
+      "link": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64216",
+      "date": "2026-12-18T10:30:00.000Z",
+      "summary": "RBI conducted an underwriting auction for Additional Competitive Underwriting of Government securities on December 18, 2026. The central bank set the cut-off rate for the underwriting commission payable to Primary Dealers for the specified securities, including the 6.53 percent GS 2031 and the 7.71 percent GS 2066, as per the details announced."
+    },
+    {
+      "id": "0d22e5d24cdc4562",
+      "source": "RBI",
+      "title": "Money Market Operations as on December 17, 2026",
+      "description": "(Amount in ₹ crore, Rate in Per cent) MONEY MARKETS @ --> Money Markets @ Volume (One Leg) Weighted Average Rate Range A. Overnight Segment (I+II+III+IV) 7,39,322.99 6.04 4.80-8.25 I. Call Money 16,375.45 6.11 4.80-6.30 II. Triparty Repo 5,20,570.70 6.00 5.30-6.22 III. Market Repo 1,92,039.24 6.12 5.00-6.40 IV. Repo in Corporate Bond 10,337.60 6.36 6.18-8.25 B. Term Segment I. Notice Money ** 191.50 5.87 5.60-6.10 II. Term Money @@ 913.48 - 6.60-7.65 III. Triparty Repo 722.00 5.98 5.95-6.03 IV. Market Repo 1,158.58 6.32 6.20-6.35 V. Repo in Corporate Bond 0.00 - - RBI OPERATIONS @ --> RBI OPER",
+      "link": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64215",
+      "date": "2026-12-18T09:00:00.000Z",
+      "summary": "RBI has released the Money Market Operations data for December 17, 2026. The report details volumes, weighted average rates, and ranges across different segments including the overnight segment and term segment, covering call money, triparty repo, market repo, and repo in corporate bonds."
+    },
     {
       "id": "dd35db90f613152e",
       "source": "RBI",
@@ -72,24 +90,6 @@
       "link": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64207",
       "date": "2026-12-17T09:00:00.000Z",
       "summary": "RBI has released the Money Market Operations data for December 16, 2026. The report includes volume, weighted average rates, and ranges for various segments such as the overnight segment, call money, triparty repo, market repo, repo in corporate bonds, and term segment activities."
-    },
-    {
-      "id": "585c4429f254d856",
-      "source": "RBI",
-      "title": "Conversion/Switch of Government of India Dated Securities",
-      "description": "Government of India undertakes conversion/switch operations with market participants as well as with the Reserve Bank with the objective of smoothening its liability profile as well as for market development. As part of these operations, Government has undertaken conversion/switch transactions with the Reserve Bank on December 16, 2026 (settlement on December 17, 2026). The transactions involved Government buying back securities maturing in FY 2027-28 from the Reserve Bank and issuing a security for equivalent market value using Financial Benchmarks India Pvt Ltd. (FBIL) prices as on December ",
-      "link": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64206",
-      "date": "2026-12-16T17:40:00.000Z",
-      "summary": "Government of India undertook conversion or switch operations with the Reserve Bank. The transactions involved the Government buying back securities maturing in a specific financial year from the Reserve Bank and issuing a security for equivalent market value using specific benchmark prices to smoothen its liability profile and for market development."
-    },
-    {
-      "id": "68570e313ccf2ba9",
-      "source": "RBI",
-      "title": "Treasury Bills: Full Auction Result",
-      "description": "(Amount in ₹ crore) Auction Results 91-Day 182-Day 364-Day I. Notified Amount 8,000 8,000 7,000 II. Competitive Bids Received (i) Number 160 89 122 (ii) Amount 44,598.600 22,083.000 23,003.000 III. Cut-off price (₹) / Yield 98.4937 96.7952 93.7106 (YTM: 6.1342%) (YTM: 6.6400%) (YTM: 6.7300%) IV. Competitive Bids Accepted (i) Number 46 39 36 (ii) Amount 7,600.000 7,600.000 6,650.000 V. Partial Allotment Percentage of Competitive Bids 3.8952% 57.2632% 79.6757% (4 bids) (4 bids) (3 bids) VI. Weighted Average Price (₹)/Yield 98.4958 96.8012 93.7139 (WAY: 6.1255%) (WAY: 6.6272%) (WAY: 6.7262%) VII.",
-      "link": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64205",
-      "date": "2026-12-16T14:35:00.000Z",
-      "summary": "RBI has released the full auction results for Treasury Bills across 91-day, 182-day, and 364-day tenures. The report details the notified amounts, competitive bids received and accepted, cut-off prices, yields, partial allotment percentages, and weighted average prices for each category as per the latest auction data."
     },
     {
       "id": "cc7614300a272076",
