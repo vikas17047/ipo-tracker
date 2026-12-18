@@ -1,0 +1,29 @@
+{
+  "rhpUrl": "https://drive.google.com/file/d/1L3mh4FTERM6X8XMDop5KOenhfPKeF13d/view?usp=drivesdk",
+  "reviewDate": "18 Dec 2026",
+  "riskScore": 65,
+  "riskReasons": [
+    "Top 10 customers contributed 90.39% of revenue in the three months ended June 30, 2026, exposing the firm to customer loss risk.",
+    "Capacity utilization dropped significantly from 52.50% in Fiscal 2024 to 20.73% in Fiscal 2026 and annualized 19.87% in Q1 Fiscal 2027.",
+    "Company paid liquidated damages of Rs. 1,490.93 lakhs in Fiscal 2024 and Rs. 1,673.29 lakhs in Fiscal 2025 for project execution delays.",
+    "Total outstanding borrowings stood at Rs. 3,435.05 lakhs as of September 30, 2026, subject to restrictive covenants from lenders.",
+    "RoC imposed penalties totaling Rs. 4,00,000 in June 2026 for ultra vires container activities conducted by the subsidiary."
+  ],
+  "review": [
+    "APPL Containers Limited was incorporated in October 2021 as APPL Containers Private Limited and subsequently converted into a public limited company in June 2025. The company operates in the business of manufacturing shipping containers and has two operational manufacturing units located at Bhavnagar in Gujarat. As of October 31, 2026, the company reported a total order book of 5,074 containers in hand valued at Rs. 23,576.25 lakhs, along with a lease order book of 2,200 containers valued at Rs. 5,153.80 lakhs.",
+    "The financial performance of the company shows significant variations across recent financial years. Revenue from operations was Rs. 24,394.14 lakhs in Fiscal 2024, which rose to Rs. 32,581.96 lakhs in Fiscal 2025, before declining to Rs. 11,756.38 lakhs in Fiscal 2026. For the three months period ended June 30, 2026, revenue from operations stood at Rs. 2,750.26 lakhs. Raw material costs form the primary operating expense, amounting to Rs. 17,063.41 lakhs (69.95% of revenue) in Fiscal 2024, Rs. 22,357.84 lakhs (68.62% of revenue) in Fiscal 2025, Rs. 7,320.30 lakhs (62.27% of revenue) in Fiscal 2026, and Rs. 1,822.02 lakhs (66.25% of revenue) in the three months period ended June 30, 2026. Profitability was also affected by compensation paid to its subsidiary for liquidated damages due to order delays, amounting to Rs. 1,490.93 lakhs in Fiscal 2024 and Rs. 1,673.29 lakhs in Fiscal 2025.",
+    "On the balance sheet side, the company reported total outstanding borrowings of Rs. 3,435.05 lakhs as of September 30, 2026. The business remains working capital intensive, with the working capital cycle expanding from 97 days in Fiscal 2024 to 137 days in Fiscal 2025, 148 days in Fiscal 2026, and standing at 106 days as of June 30, 2026. Furthermore, capacity utilization at its facility declined from 52.50% in Fiscal 2024 and 49.34% in Fiscal 2025 to 20.73% in Fiscal 2026, and stood at an annualized 19.87% for the three months period ended June 30, 2026, against an installed capacity of 15,000 TEU.",
+    "The Initial Public Offer comprises up to 37,45,000 equity shares of face value Rs. 10 each. This consists of a fresh issue of up to 12,30,000 equity shares and an offer for sale of up to 25,15,000 equity shares by the promoter selling shareholders. Specific details regarding the price band, offer price, exact breakdown of net proceeds usage, and valuation multiples such as the P/E ratio are not specified in the provided RHP text.",
+    "Key strengths include an established order pipeline and specialized manufacturing setup. However, the operational risks are notable due to heavy customer concentration, with top ten customers contributing 90.18% of revenue in Fiscal 2024, 92.19% in Fiscal 2025, 69.87% in Fiscal 2026, and 90.39% in the three months ended June 30, 2026. Geographic concentration is high, with Gujarat accounting for 91.26% of revenue in Fiscal 2025. Additionally, the Registrar of Companies imposed a total penalty of Rs. 4,00,000 in June 2026 on the subsidiary and its directors for ultra vires business activities."
+  ],
+  "factorScores": {
+    "profitability": 7,
+    "debt": 6,
+    "valuation": 5,
+    "cashflow": 7,
+    "ofsAndPromoter": 7,
+    "litigation": 6,
+    "concentration": 9,
+    "useOfProceeds": 5
+  }
+}
