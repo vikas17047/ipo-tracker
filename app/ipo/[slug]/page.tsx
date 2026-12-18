@@ -49,9 +49,16 @@ export default async function IpoPage({ params }: Props) {
   const faqs = faqFor(ipo);
   const review = await getReview(ipo.slug);
   const moreIpos = related.slice(0, 3);
-  const listPath = ipo.status === "Listed" ? "/listed" : ipo.category === "SME" ? "/sme" : "/";
+  const listPath =
+    ipo.status === "Listed" ? "/listed" : ipo.status === "Closed" ? "/closed" : ipo.category === "SME" ? "/sme" : "/";
   const listLabel =
-    ipo.status === "Listed" ? "Listed IPO" : ipo.category === "SME" ? "SME IPO" : "Mainboard IPO";
+    ipo.status === "Listed"
+      ? "Listed IPO"
+      : ipo.status === "Closed"
+        ? "Closed IPO"
+        : ipo.category === "SME"
+          ? "SME IPO"
+          : "Mainboard IPO";
 
   const jsonLd = {
     "@context": "https://schema.org",
