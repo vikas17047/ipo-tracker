@@ -1,0 +1,29 @@
+{
+  "rhpUrl": "https://sillvertonindustries.com/assets/downloads/rhp/red-herring-prospectus.pdf",
+  "reviewDate": "18 Dec 2026",
+  "riskScore": 52,
+  "riskReasons": [
+    "CCI conducted search operations on Nov 11-12, 2025, under competition laws, presenting ongoing regulatory risks.",
+    "UPPCB levied environmental fines including ₹0.77 million (with a ₹16.33 million notice) and ₹0.12 million under protest.",
+    "Cupstock paper manufacturing relies on an 11-month lease deed dated May 1, 2026, for land and machinery from subsidiary Garg Duplex.",
+    "Net cash flow from operating activities was negative at ₹240.56 million in FY 2024.",
+    "Revenue concentration in UP, Delhi, and MP was 83.96% during the six months ended September 30, 2026."
+  ],
+  "review": [
+    "Sillverton Industries Limited ek Indian paper-based products manufacturing company hai jiska registered office Muzaffarnagar, Uttar Pradesh mein sthit hai. Company alag-alag tarah ke products banati hai jaise writing and printing paper, kraft paper, cupstock paper, specialized grade packaging paper, aur packaged drinking water business with bottling closures. Company ke products retail, corporate, educational, FMCG, quick service restaurants, aur pharmaceutical jaise alag-alag end-use industries mein kaam aate hain. Company ne pichle kuch saalon mein conventional paper se multi-paper packaging space mein diversification kiya hai.",
+    "Financial performance ki baat karein toh company ka Revenue from Operations FY 2024 mein ₹8,795.85 million tha, jo badhkar FY 2025 mein ₹9,983.99 million aur FY 2026 mein ₹10,362.10 million tak pahunch gaya. Current financial year ke pehle chhah mahine (6M ended September 30, 2026) mein revenue ₹6,395.30 million darj hua. FY 2024 mein writing and printing paper segment ka revenue share 58.41% tha, jo FY 2026 mein 44.58% aur 6M September 30, 2026 mein 39.32% rha. Top 10 customers se FY 2026 mein 42.93% aur 6M September 30, 2026 mein 56.16% revenue mila. Regional concentration bhi jyada hai, jahan Uttar Pradesh, Delhi aur Madhya Pradesh se 6M September 30, 2026 mein 83.96% revenue generate hua.",
+    "Cash flow aur financial indebtedness ki sthiti dekhein toh FY 2024 mein company ka Net Cash Flow from Operating Activities negative ₹240.56 million rha tha. Iske baad FY 2025 mein operating cash flow positive ₹1,384.13 million, FY 2026 mein ₹331.13 million aur 6M ended September 30, 2026 mein ₹1,552.90 million rha. Company ke long-term borrowings ke liye CRISIL Ratings Limited dwara CRISIL A/Stable (for ₹6,950.00 million) aur short-term ke liye CRISIL A1 credit rating assign ki gayi hai. Company ke paas foreign currency borrowings bhi hain, jaise FY 2026 mein Total FCNR loans ₹2,113.25 million the.",
+    "Company ke business mein kuch prominent risk factors shamil hain. Competition Commission of India (CCI) ne November 11-12, 2025 ko company ke registered office par search operation chalaaya tha, jiske against Delhi High Court mein writ petition filed hai. Environmental front par, UPPCB ne fly ash issue par ₹0.77 million ka fine lagaya tha jo under protest pay kiya gaya, aur baad mein ₹16.33 million ka show cause notice mila. Kali river sewage discharge issue mein bhi ₹0.12 million fine bhara gaya. Iske alawa, cupstock paper business ke liye land aur machinery 11-month lease agreement par subsidiary Garg Duplex se li gayi hai.",
+    "Is IPO mein ₹2,558.00 million tak ka Fresh Issue aur up to 23,500,000 Equity Shares (face value ₹5 per share) ka Offer for Sale (OFS) shamil hai. Promoter selling shareholders mein Rajeev Jain, Monica Jain, Akshay Jain, aur Rajesh Jain shaamil hain. RHP document mein Price Band, Offer Price, aur Price-to-Earnings (P/E) ratio ko [●] darshaya gaya hai. Bidding period December 16, 2026 se December 18, 2026 tak hai (Anchor Investor bidding date December 15, 2026 hai)."
+  ],
+  "factorScores": {
+    "profitability": 3,
+    "debt": 5,
+    "valuation": 5,
+    "cashflow": 5,
+    "ofsAndPromoter": 6,
+    "litigation": 7,
+    "concentration": 7,
+    "useOfProceeds": 5
+  }
+}
