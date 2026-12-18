@@ -18,7 +18,11 @@ const MODELS = process.env.GEMINI_MODEL
 const LANG =
   process.env.REVIEW_LANG ||
   "simple Hinglish (Hindi in Roman script, easy words; keep terms like IPO, RHP, SEBI, OFS, P/E in English)";
-const MAX_CHARS = 380000; // ~95k tokens
+const LIMITS = [220000, 120000, 70000]; // pehle itna text bhejte hain; Gemini slow ho to chhota
+const GEMINI_TIMEOUT = Number(process.env.GEMINI_TIMEOUT_MS) || 200000;
+const DOWNLOAD_TIMEOUT = Number(process.env.DOWNLOAD_TIMEOUT_MS) || 150000;
+const t0 = Date.now();
+const log = (m) => console.log(`[${Math.round((Date.now() - t0) / 1000)}s] ${m}`);
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
 
@@ -49,16 +53,39 @@ function htmlToText(html) {
     .replace(/&amp;/g, "&");
 }
 
+async function downloadOnce(url) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), DOWNLOAD_TIMEOUT);
+  try {
+    const r = await fetch(url, {
+      headers: { "User-Agent": UA, Accept: "application/pdf,text/html,*/*" },
+      redirect: "follow",
+      signal: ctl.signal,
+    });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return Buffer.from(await r.arrayBuffer());
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function downloadToText(url) {
-  const r = await fetch(url, {
-    headers: { "User-Agent": UA, Accept: "application/pdf,text/html,*/*" },
-    redirect: "follow",
-    signal: AbortSignal.timeout(120000),
-  }).catch(() => {
-    throw new Error("Link khula nahi (NSE/BSE aksar bot ko block karte hain). RHP PDF download karke .pdf upload karo.");
-  });
-  if (!r.ok) throw new Error(`Link khula nahi (HTTP ${r.status}).`);
-  const buf = Buffer.from(await r.arrayBuffer());
+  let buf;
+  let lastErr = "";
+  for (let i = 1; i <= 2 && !buf; i++) {
+    try {
+      log(`RHP link se download (koshish ${i})`);
+      buf = await downloadOnce(url);
+    } catch (e) {
+      lastErr = e?.name === "AbortError" ? "timeout (site bahut slow hai)" : e?.message || String(e);
+      log(`  download fail: ${lastErr}`);
+    }
+  }
+  if (!buf)
+    throw new Error(
+      `[Download] RHP link se file nahi aayi: ${lastErr}. Company/NSE/BSE ki site GitHub ko block ya slow kar rahi hai. RHP PDF phone me download karke .pdf upload karo.`,
+    );
+  log(`download ho gaya (${Math.round(buf.length / 1024)} KB)`);
   if (buf.subarray(0, 4).toString() === "%PDF") {
     const tmp = path.join("/tmp", `dl-${Date.now()}.pdf`);
     fs.writeFileSync(tmp, buf);
@@ -94,8 +121,8 @@ function findBodyStart(text, re) {
   return best;
 }
 
-function condense(text) {
-  if (text.length <= MAX_CHARS) return text;
+function condense(text, limit) {
+  if (text.length <= limit) return text;
   const ranges = [[0, 15000]];
   for (const [re, size] of WINDOWS) {
     const s = findBodyStart(text, re);
@@ -109,7 +136,7 @@ function condense(text) {
     else merged.push([...r]);
   }
   let out = merged.map(([a, b]) => text.slice(a, b)).join("\n\n[...]\n\n");
-  if (out.length > MAX_CHARS) out = out.slice(0, MAX_CHARS);
+  if (out.length > limit) out = out.slice(0, limit);
   return out;
 }
 
@@ -159,7 +186,9 @@ let modelIdx = 0;
 async function callGemini(apiKey, text) {
   for (let attempt = 0; attempt < 4; attempt++) {
     const model = MODELS[modelIdx];
-    const r = await fetch(`${BASE}/v1beta/models/${model}:generateContent`, {
+    let r;
+    try {
+      r = await fetch(`${BASE}/v1beta/models/${model}:generateContent`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
       body: JSON.stringify({
@@ -172,8 +201,16 @@ async function callGemini(apiKey, text) {
           responseSchema: SCHEMA,
         },
       }),
-      signal: AbortSignal.timeout(300000),
+      signal: AbortSignal.timeout(GEMINI_TIMEOUT),
     });
+    } catch (e) {
+      if (e?.name === "TimeoutError" || e?.name === "AbortError") {
+        const err = new Error("Gemini ne time par jawab nahi diya");
+        err.code = "TIMEOUT";
+        throw err;
+      }
+      throw new Error(`[Gemini] network error: ${e?.message || e}`);
+    }
     if (r.status === 429 || r.status >= 500) {
       console.warn(`  Gemini ${model} HTTP ${r.status}, 40 sec ruk ke dobara...`);
       await sleep(40000);
@@ -184,12 +221,12 @@ async function callGemini(apiKey, text) {
       modelIdx++;
       continue;
     }
-    if (!r.ok) throw new Error(`Gemini API error (HTTP ${r.status}). GEMINI_API_KEY check karo.`);
+    if (!r.ok) throw new Error(`[Gemini] API error (HTTP ${r.status}). GEMINI_API_KEY check karo.`);
     const j = await r.json();
     const out = (j?.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? "").join("");
     return JSON.parse(out.replace(/^```json|```$/g, "").trim());
   }
-  throw new Error("Gemini abhi busy hai (limit). Thodi der baad Actions me 'Run workflow' dabao.");
+  throw new Error("[Gemini] abhi busy hai (limit). Thodi der baad Actions me 'Run workflow' dabao.");
 }
 
 const ADVICE =
@@ -223,16 +260,33 @@ function riskScore(factors) {
   return Math.round((sum / (wsum * 10)) * 100);
 }
 
-async function analyse(apiKey, text) {
+async function analyse(apiKey, fullText) {
   let lastProblem = "";
-  for (let i = 0; i < 2; i++) {
-    const d = await callGemini(apiKey, text + (lastProblem ? `\n\n(Pichhli baar ye galti thi: ${lastProblem}. Sudhaar karo.)` : ""));
-    const problem = validate(d);
-    if (!problem) return d;
-    console.warn(`  Validation: ${problem}`);
-    lastProblem = problem;
+  for (const limit of LIMITS) {
+    const text = condense(fullText, limit);
+    for (let i = 0; i < 2; i++) {
+      log(`Gemini ko ${Math.round(text.length / 1000)}k characters bheje`);
+      let d;
+      try {
+        d = await callGemini(apiKey, text + (lastProblem ? `\n\n(Pichhli baar ye galti thi: ${lastProblem}. Sudhaar karo.)` : ""));
+      } catch (e) {
+        if (e.code === "TIMEOUT") {
+          log("  Gemini slow tha -> chhota text try karte hain");
+          lastProblem = "";
+          break; // agle (chhote) limit par
+        }
+        throw e;
+      }
+      const problem = validate(d);
+      if (!problem) return d;
+      console.warn(`  Validation: ${problem}`);
+      lastProblem = problem;
+    }
+    if (lastProblem) break; // validation baar-baar fail: ab aur nahi
   }
-  throw new Error(`AI ka review check me pass nahi hua (${lastProblem}). Dobara 'Run workflow' dabao.`);
+  if (lastProblem)
+    throw new Error(`[Gemini] review check me pass nahi hua (${lastProblem}). Dobara 'Run workflow' dabao.`);
+  throw new Error("[Gemini] teeno koshish me time par jawab nahi diya. Thodi der baad 'Run workflow' dabao.");
 }
 
 /* ---------------------------------- MAIN ---------------------------------- */
@@ -270,7 +324,8 @@ async function processOne(apiKey, file) {
       throw new Error(
         "RHP se kaafi text nahi nikla (scan PDF ho sakti hai ya link ne block kiya). Asli RHP PDF download karke upload karo.",
       );
-    const data = await analyse(apiKey, condense(text));
+    log(`RHP text ready: ${Math.round(text.length / 1000)}k characters`);
+    const data = await analyse(apiKey, text);
     const out = {
       rhpUrl,
       reviewDate: new Date().toLocaleDateString("en-IN", {
