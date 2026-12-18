@@ -1,5 +1,6 @@
 import type { IpoReview } from "@/lib/reviews";
 import { RiskMeter } from "@/components/risk-meter";
+import { FinancialCharts } from "@/components/financial-charts";
 
 export function IpoReviewSection({ name, review }: { name: string; review: IpoReview }) {
   return (
@@ -33,6 +34,8 @@ export function IpoReviewSection({ name, review }: { name: string; review: IpoRe
         </div>
 
         <RiskMeter score={review.riskScore} reasons={review.riskReasons} />
+
+        {review.financials && <FinancialCharts data={review.financials} />}
 
         <p className="text-sm text-slate-400 mt-4">
           This review is for information only and is not investment advice. Read the RHP and do your
