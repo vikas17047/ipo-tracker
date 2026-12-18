@@ -1,6 +1,24 @@
 {
-  "updatedAt": "2026-12-18T12:51:33.641Z",
+  "updatedAt": "2026-12-18T22:02:51.244Z",
   "items": [
+    {
+      "id": "09ea29d389798b34",
+      "source": "RBI",
+      "title": "RBI to conduct 28-day Variable Rate Repo (VRR) auction under LAF on December 21, 2026",
+      "description": "On a review of current and evolving liquidity conditions, it has been decided to conduct a Variable Rate Repo (VRR) auction on Monday, December 21, 2026, as under: Sl. No. Notified Amount (₹ crore) Tenor (day) Window Timing Date of Reversal 1 1,00,000 28 09:30 AM to 10:00 AM January 18, 2027 (Monday) 2. The operational guidelines for the auction will be same as given in Reserve Bank&rsquo;s Press Release 2021-2022/1572 dated January 20, 2022 . Ajit Prasad Deputy General Manager (Communications) Press Release: 2026-2027/1746",
+      "link": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64224",
+      "date": "2026-12-18T19:05:00.000Z",
+      "summary": "RBI has announced a 28-day Variable Rate Repo auction under LAF for a notified amount, based on a review of current and evolving liquidity conditions. The auction window is scheduled for the morning, with the reversal date set for January next year, following the standard operational guidelines."
+    },
+    {
+      "id": "3469eaa0f52868f4",
+      "source": "RBI",
+      "title": "Auction of State Government Securities",
+      "description": "The following State Governments have offered to sell stock by way of auction, for an aggregate amount of ₹36,550 Crore (Face Value). Sr No State/UT Amount to be raised (₹ Crore) Tenor (Year) Type of Auction 1. Assam 700 Re-issue of 7.66% Assam SGS 2036, issued on June 17, 2026 Price 800 Re-issue of 7.83% Assam SGS 2046, issued on April 29, 2026 Price 2. Bihar 2000 Re-issue of 8.18% Bihar SGS 2035, issued on October 28, 2026 Price 1600 Re-issue of 7.84% Bihar SGS 2041, issued on May 27, 2026 Price 3. Chhattisgarh 1000 Re-issue of 7.88% Chhattisgarh SGS 2038, issued on September 16, 2026 Price 8",
+      "link": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64223",
+      "date": "2026-12-18T18:30:00.000Z",
+      "summary": null
+    },
     {
       "id": "d248a111d1e89562",
       "source": "RBI",
@@ -26,7 +44,7 @@
       "description": "[Under Section 45ZL of the Reserve Bank of India Act, 1934] The sixty fourth meeting of the Monetary Policy Committee (MPC), constituted under Section 45ZB of the Reserve Bank of India Act, 1934, was held during December 2 to 4, 2026. 2. The meeting was chaired by Shri Sanjay Malhotra, Governor and was attended by all the members &ndash; Dr. Nagesh Kumar, Director and Chief Executive, Institute for Studies in Industrial Development, New Delhi; Shri Saugata Bhattacharya, Economist, Mumbai; Professor Ram Singh, Director, Delhi School of Economics, Delhi; Dr. Poonam Gupta, Deputy Governor in char",
       "link": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64220",
       "date": "2026-12-18T17:00:00.000Z",
-      "summary": null
+      "summary": "The sixty fourth meeting of the Monetary Policy Committee of the Reserve Bank of India was held from December 2 to 4, 2026. The meeting was chaired by Governor Shri Sanjay Malhotra and attended by all committee members under the Reserve Bank of India Act, 1934."
     },
     {
       "id": "23187e0394829f9d",
@@ -74,22 +92,76 @@
       "summary": "RBI has released the Money Market Operations data for December 17, 2026. The report details volumes, weighted average rates, and ranges across different segments including the overnight segment and term segment, covering call money, triparty repo, market repo, and repo in corporate bonds."
     },
     {
-      "id": "dd35db90f613152e",
-      "source": "RBI",
-      "title": "Governor’s Interaction with MSMEs and Banks",
-      "description": "On the eve of the 626 th Central Board Meeting of the Reserve Bank of India, Governor Shri Sanjay Malhotra interacted with MSME entrepreneurs and senior officials of banks in Shillong to understand their perspectives on access to finance and credit delivery to the MSME sector. Deputy Governor Shri Swaminathan J and Executive Directors Shri R. Kesavan and Smt. Sonali Sen Gupta were also present. The interaction provided a forum for MSME entrepreneurs to engage directly with the Reserve Bank and share their experiences and suggestions for further improving access to finance and strengthening cre",
-      "link": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64214",
-      "date": "2026-12-17T19:00:00.000Z",
-      "summary": "Reserve Bank of India Governor Shri Sanjay Malhotra interacted with MSME entrepreneurs and bank officials in Shillong ahead of the Central Board Meeting. The discussion focused on understanding perspectives regarding access to finance and credit delivery for the MSME sector, with other senior officials also in attendance."
+      "id": "024a10a78ff2efb4",
+      "source": "SEBI",
+      "title": "Settlement order in the matter of Suumaya Industries Limited",
+      "description": "Settlement order in the matter of Suumaya Industries Limited",
+      "link": "https://www.sebi.gov.in/enforcement/orders/dec-2026/settlement-order-in-the-matter-of-suumaya-industries-limited_106376.html",
+      "date": null,
+      "summary": "A settlement order has been issued in the matter of Suumaya Industries Limited."
     },
     {
-      "id": "d4803c6c060eeb6d",
-      "source": "RBI",
-      "title": "RBI imposes monetary penalty on Sai Sanjivani Co-operative Bank Ltd",
-      "description": "The Reserve Bank of India (RBI) has, by an order dated December 09, 2026, imposed a monetary penalty of ₹6.00 lakh (Rupees Six Lakh only) on Sai Sanjivani Co-operative Bank Ltd. (the bank) for contravention of provisions of Sections 20(1) and 26A read with Section 56 of the Banking Regulation Act, 1949 (BR Act) and certain directions issued by RBI on &lsquo;Know Your Customer&rsquo;. This penalty has been imposed in exercise of powers conferred on RBI under the provisions of Section 47A(1)(c) read with Sections 46(4)(i) and 56 of the BR Act. The statutory inspection of the bank was conducted b",
-      "link": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64213",
-      "date": "2026-12-17T17:35:00.000Z",
-      "summary": "RBI ne Sai Sanjivani Co-operative Bank Ltd par monetary penalty impose kiya hai. Yeh penalty Banking Regulation Act ke provisions aur KYC par RBI ki directions ko follow na karne ke karan lagi hai. Inspection ke baad RBI ne yeh action liya hai."
+      "id": "a19c5aefd4afe0ea",
+      "source": "SEBI",
+      "title": "Appeal No. 7202 of 2026 filed by V KAMATCHISUNDARAM",
+      "description": "Appeal No. 7202 of 2026 filed by V KAMATCHISUNDARAM",
+      "link": "https://www.sebi.gov.in/enforcement/orders/dec-2026/appeal-no-7202-of-2026-filed-by-v-kamatchisundaram_106374.html",
+      "date": null,
+      "summary": "Appeal No. 7202 of 2026 filed by V KAMATCHISUNDARAM."
+    },
+    {
+      "id": "9c37300f37620244",
+      "source": "SEBI",
+      "title": "Appeal No. 7200 & 7201 of 2026 filed by Haribhajan Meena",
+      "description": "Appeal No. 7200 & 7201 of 2026 filed by Haribhajan Meena",
+      "link": "https://www.sebi.gov.in/enforcement/orders/dec-2026/appeal-no-7200-and-7201-of-2026-filed-by-haribhajan-meena_106373.html",
+      "date": null,
+      "summary": "Appeal No. 7200 and 7201 of 2026 filed by Haribhajan Meena."
+    },
+    {
+      "id": "2b1619ba368d58bd",
+      "source": "SEBI",
+      "title": "Appeal No. 7199 of 2026 filed by MANOJ JAIN",
+      "description": "Appeal No. 7199 of 2026 filed by MANOJ JAIN",
+      "link": "https://www.sebi.gov.in/enforcement/orders/dec-2026/appeal-no-7199-of-2026-filed-by-manoj-jain_106372.html",
+      "date": null,
+      "summary": "Appeal No. 7199 of 2026 has been filed by MANOJ JAIN. This appeal was officially submitted and recorded."
+    },
+    {
+      "id": "beb94026ac1ed9c3",
+      "source": "SEBI",
+      "title": "Appeal No. 7198 of 2026 filed by Sanjaykumar Laxmanbhai Prajapati",
+      "description": "Appeal No. 7198 of 2026 filed by Sanjaykumar Laxmanbhai Prajapati",
+      "link": "https://www.sebi.gov.in/enforcement/orders/dec-2026/appeal-no-7198-of-2026-filed-by-sanjaykumar-laxmanbhai-prajapati_106371.html",
+      "date": null,
+      "summary": "Sanjaykumar Laxmanbhai Prajapati ne Appeal No. 7198 of 2026 file kiya hai."
+    },
+    {
+      "id": "8f431b1a3171b034",
+      "source": "SEBI",
+      "title": "Appeal No. 7197 of 2026 filed by Sanjaykumar Laxmanbhai Prajapati",
+      "description": "Appeal No. 7197 of 2026 filed by Sanjaykumar Laxmanbhai Prajapati",
+      "link": "https://www.sebi.gov.in/enforcement/orders/dec-2026/appeal-no-7197-of-2026-filed-by-sanjaykumar-laxmanbhai-prajapati_106369.html",
+      "date": null,
+      "summary": "Appeal No. 7197 of 2026 has been filed by Sanjaykumar Laxmanbhai Prajapati."
+    },
+    {
+      "id": "04bb4e6820ef0ef3",
+      "source": "SEBI",
+      "title": "Appeal No. 7196 of 2026 filed by Pulkit Prashant",
+      "description": "Appeal No. 7196 of 2026 filed by Pulkit Prashant",
+      "link": "https://www.sebi.gov.in/enforcement/orders/dec-2026/appeal-no-7196-of-2026-filed-by-pulkit-prashant_106367.html",
+      "date": null,
+      "summary": "Appeal No. 7196 of 2026 has been filed by Pulkit Prashant."
+    },
+    {
+      "id": "9453d6742ae5c379",
+      "source": "SEBI",
+      "title": "Appeal No. 7190 of 2026 filed by Praveen Kumar Jain",
+      "description": "Appeal No. 7190 of 2026 filed by Praveen Kumar Jain",
+      "link": "https://www.sebi.gov.in/enforcement/orders/dec-2026/appeal-no-7190-of-2026-filed-by-praveen-kumar-jain_106363.html",
+      "date": null,
+      "summary": null
     },
     {
       "id": "b2b286c6f7b85dbc",
@@ -101,85 +173,13 @@
       "summary": "SEBI has introduced a common advertisement code for specified regulated entities. This code applies to advertising standards and guidelines for these entities as per the latest regulatory updates."
     },
     {
-      "id": "2c35960ae9cea9fd",
+      "id": "5eede2fc1594151e",
       "source": "SEBI",
-      "title": "Order in respect of Vijay Chemical Industries India P Ltd issued under RC-3747 of 2021 drawn against Chromatic India Ltd",
-      "description": "Order in respect of Vijay Chemical Industries India P Ltd issued under RC-3747 of 2021 drawn against Chromatic India Ltd",
-      "link": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/order-in-respect-of-vijay-chemical-industries-india-p-ltd-issued-under-rc-3747-of-2021-drawn-against-chromatic-india-ltd_106357.html",
+      "title": "Appeal No. 7193 of 2026 filed by Navnii Shenoy",
+      "description": "Appeal No. 7193 of 2026 filed by Navnii Shenoy",
+      "link": "https://www.sebi.gov.in/enforcement/orders/dec-2026/appeal-no-7193-of-2026-filed-by-navnii-shenoy_106197.html",
       "date": null,
-      "summary": "An order has been issued in respect of Vijay Chemical Industries India P Ltd under RC-3747 of 2021 drawn against Chromatic India Ltd."
-    },
-    {
-      "id": "fee9aab44d09fa9c",
-      "source": "SEBI",
-      "title": "Order in respect of Gharda Chemicals Ltd issued under RC-3747 of 2021 drawn against Chromatic India Ltd",
-      "description": "Order in respect of Gharda Chemicals Ltd issued under RC-3747 of 2021 drawn against Chromatic India Ltd",
-      "link": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/order-in-respect-of-gharda-chemicals-ltd-issued-under-rc-3747-of-2021-drawn-against-chromatic-india-ltd_106356.html",
-      "date": null,
-      "summary": "An official order regarding Gharda Chemicals Ltd has been issued under RC-3747 of 2021, which is drawn against Chromatic India Ltd."
-    },
-    {
-      "id": "cc7614300a272076",
-      "source": "SEBI",
-      "title": "Appeal No. 7189 of 2026 filed by Ajay Singh",
-      "description": "Appeal No. 7189 of 2026 filed by Ajay Singh",
-      "link": "https://www.sebi.gov.in/enforcement/orders/dec-2026/appeal-no-7189-of-2026-filed-by-ajay-singh_106348.html",
-      "date": null,
-      "summary": "Ajay Singh has filed Appeal No. 7189 of 2026. This official appeal has been registered and listed with the given case number and name."
-    },
-    {
-      "id": "d068347e4102842a",
-      "source": "SEBI",
-      "title": "Appeal No. 7188 of 2026 filed by Hemant Chhajer",
-      "description": "Appeal No. 7188 of 2026 filed by Hemant Chhajer",
-      "link": "https://www.sebi.gov.in/enforcement/orders/dec-2026/appeal-no-7188-of-2026-filed-by-hemant-chhajer_106347.html",
-      "date": null,
-      "summary": "Hemant Chhajer has filed Appeal No. 7188 of 2026."
-    },
-    {
-      "id": "cf9472f485802995",
-      "source": "SEBI",
-      "title": "Appeal No. 7187 of 2026 filed by Akshay Naresh Sikchi",
-      "description": "Appeal No. 7187 of 2026 filed by Akshay Naresh Sikchi",
-      "link": "https://www.sebi.gov.in/enforcement/orders/dec-2026/appeal-no-7187-of-2026-filed-by-akshay-naresh-sikchi_106346.html",
-      "date": null,
-      "summary": "Appeal No. 7187 of 2026 has been filed by Akshay Naresh Sikchi."
-    },
-    {
-      "id": "d7b70e06ba447abf",
-      "source": "SEBI",
-      "title": "General Remittance dated 17.12.2026 against Pratik Rameshchandra Shah (PAN:ALWPS7673Q) [Defaulter] in the matter of Platinum Corporations Ltd. under Recovery Certificate No. 582 of 2015",
-      "description": "General Remittance dated 17.12.2026 against Pratik Rameshchandra Shah (PAN:ALWPS7673Q) [Defaulter] in the matter of Platinum Corporations Ltd. under Recovery Certificate No. 582 of 2015",
-      "link": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/general-remittance-dated-17-12-2026-against-pratik-rameshchandra-shah-pan-alwps7673q-defaulter-in-the-matter-of-platinum-corporations-ltd-under-recovery-certificate-no-582-of-2015_106337.html",
-      "date": null,
-      "summary": "General Remittance dated 17.12.2026 has been issued against Pratik Rameshchandra Shah, who is a defaulter in the matter of Platinum Corporations Ltd. This action comes under Recovery Certificate No. 582 of 2015."
-    },
-    {
-      "id": "889c1b25a4994177",
-      "source": "SEBI",
-      "title": "General Remittance Order dated December 17, 2026 against Sunitadevi Niranjan Agarwal (PAN: ADRPS3295H) in the matter of Kalahridhaan Trendz Limited under RC No. 9311 of 2026",
-      "description": "General Remittance Order dated December 17, 2026 against Sunitadevi Niranjan Agarwal (PAN: ADRPS3295H) in the matter of Kalahridhaan Trendz Limited under RC No. 9311 of 2026",
-      "link": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/general-remittance-order-dated-december-17-2026-against-sunitadevi-niranjan-agarwal-pan-adrps3295h-in-the-matter-of-kalahridhaan-trendz-limited-under-rc-no-9311-of-2026_106320.html",
-      "date": null,
-      "summary": "A General Remittance Order has been issued dated December 17, 2026, against Sunitadevi Niranjan Agarwal holding PAN ADRPS3295H in the matter of Kalahridhaan Trendz Limited under RC Number 9311 of 2026."
-    },
-    {
-      "id": "90b224e60431c413",
-      "source": "SEBI",
-      "title": "General Remittance Order dated December 17, 2026 against Aditya N Agarwal (PAN: AKTPA4024B) in the matter of Kalahridhaan Trendz Limited under RC No. 9310 of 2026",
-      "description": "General Remittance Order dated December 17, 2026 against Aditya N Agarwal (PAN: AKTPA4024B) in the matter of Kalahridhaan Trendz Limited under RC No. 9310 of 2026",
-      "link": "https://www.sebi.gov.in/enforcement/recovery-proceedings/dec-2026/general-remittance-order-dated-december-17-2026-against-aditya-n-agarwal-pan-aktpa4024b-in-the-matter-of-kalahridhaan-trendz-limited-under-rc-no-9310-of-2026_106318.html",
-      "date": null,
-      "summary": "A General Remittance Order has been issued against Aditya N Agarwal in the matter of Kalahridhaan Trendz Limited under RC No. 9310 of 2026. The order is dated December 17, 2026."
-    },
-    {
-      "id": "3b4909b6ec6d67d5",
-      "source": "SEBI",
-      "title": "Settlement order in the matter of Aavishkaar India Micro Venture Capital Fund",
-      "description": "Settlement order in the matter of Aavishkaar India Micro Venture Capital Fund",
-      "link": "https://www.sebi.gov.in/enforcement/orders/dec-2026/settlement-order-in-the-matter-of-aavishkaar-india-micro-venture-capital-fund_106335.html",
-      "date": null,
-      "summary": "A settlement order has been issued in the matter of Aavishkaar India Micro Venture Capital Fund. This order concludes the ongoing proceedings related to the case. No further details are currently available regarding the specific terms of the settlement."
+      "summary": null
     }
   ]
 }
