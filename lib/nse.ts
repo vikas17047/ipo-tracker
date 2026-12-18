@@ -1,5 +1,23 @@
 import manual from "@/data/manual.json";
+import {
+  ISSUE_SIZE_MIN_SOURCES,
+  ISSUE_SIZE_TOLERANCE,
+  LOT_SIZE_MIN_SOURCES,
+} from "./config";
+import { consensus, nseIssueCandidates, type Candidate } from "./consensus";
+import { fetchAllSources } from "./sources";
+import { slugify } from "./slug";
 import type { BreakupRow, Ipo, Status } from "./types";
+import {
+  htmlToText,
+  keyMatches,
+  nameKey,
+  num,
+  parseCr,
+  pick,
+  str,
+  type Raw,
+} from "./text";
 
 /* ------------------------------ CONFIG ------------------------------ */
 
@@ -26,6 +44,7 @@ const DEFAULT_ALLOTMENT_URL = "https://www.bseindia.com/investors/appli_check.as
 type Manual = {
   gmp?: number;
   lotSize?: number;
+  issueSizeCr?: number;
   registrar?: string;
   listingDate?: string;
   allotmentDate?: string;
@@ -35,22 +54,10 @@ const MANUAL = manual as unknown as Record<string, Manual>;
 
 /* ----------------------------- HELPERS ------------------------------ */
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Raw = Record<string, any>;
 
-function pick(o: Raw, keys: string[]): unknown {
-  for (const k of keys)
-    if (o[k] !== undefined && o[k] !== null && o[k] !== "") return o[k];
-  return undefined;
-}
-function str(o: Raw, keys: string[]): string {
-  const v = pick(o, keys);
-  return v === undefined ? "" : String(v).trim();
-}
-function num(v: unknown): number {
-  const n = parseFloat(String(v ?? "").replace(/[^0-9.\-]/g, ""));
-  return Number.isFinite(n) ? n : 0;
-}
+
+
+
 
 const MONTHS = [
   "Jan",
@@ -253,34 +260,11 @@ const GMP_URL = "https://ipowatch.in/ipo-grey-market-premium-latest-ipo-gmp/";
 
 type GmpRow = { key: string; gmp: number; priceHigh: number };
 
-function decodeEntities(t: string): string {
-  return t
-    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
-    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
-    .replace(/&rupee;/g, "\u20B9")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&amp;/g, "&");
-}
 
-function htmlToText(html: string): string {
-  const noScripts = html.replace(/<(script|style|noscript)[\s\S]*?<\/\1>/gi, " ");
-  return decodeEntities(noScripts.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
-}
 
-function nameKey(s: string): string {
-  return s
-    .toLowerCase()
-    .replace(/\(.*?\)/g, " ")
-    .replace(/&/g, " and ")
-    .replace(/[^a-z0-9]+/g, " ")
-    .replace(/\b(limited|ltd|pvt|private|public|the)\b/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
+
+
+
 
 function parseGmp(text: string): GmpRow[] {
   const rows: GmpRow[] = [];
@@ -373,21 +357,16 @@ function matchKey<T extends { key: string }>(rows: T[], name: string): T | undef
 
 /* ------------------ issue size / lot size / allotment ------------------ */
 
-function parseCr(v: string): number {
-  const m = v
-    .replace(/,/g, "")
-    .match(/(\d+(?:\.\d+)?)\s*(crores?|cr|lakhs?|lacs?|mn|million)?/i);
-  if (!m) return 0;
-  const n = parseFloat(m[1]);
-  const u = (m[2] ?? "").toLowerCase();
-  let cr = n;
-  if (u.startsWith("lakh") || u.startsWith("lac")) cr = n / 100;
-  else if (u === "mn" || u === "million") cr = n / 10;
-  else if (!u && n > 1e6) cr = n / 1e7; // rupees
-  return Math.round(cr * 100) / 100;
-}
 
-type Extra = { issueSizeCr?: number; lotSize?: number; minQty?: number; allotMs?: number | null };
+
+/** NSE detail se kaccha (unconfirmed) data: ye sirf "candidates" hain, final value consensus se banti hai */
+type Extra = {
+  issueRaw: number[]; // unit ke bina number (shares / rupees / crore -- pata nahi)
+  issueCr: number[]; // jahan text me "Cr/Lakh" likha tha
+  lot: number[];
+  minQty: number;
+  allotMs?: number | null;
+};
 
 /** NSE ipo-detail JSON me {title/label, value} jodon ko dhundh kar info nikalta hai */
 function kvPairs(j: unknown, out: Array<[string, string]> = []): Array<[string, string]> {
@@ -409,18 +388,18 @@ function kvPairs(j: unknown, out: Array<[string, string]> = []): Array<[string, 
 }
 
 function extraFromDetail(d: unknown): Extra {
-  const e: Extra = {};
+  const e: Extra = { issueRaw: [], issueCr: [], lot: [], minQty: 0 };
   for (const [t, v] of kvPairs(d)) {
     const tl = t.toLowerCase();
-    if (/issue\s*size/.test(tl) && !e.issueSizeCr) {
-      const cr = parseCr(v);
-      if (cr > 0) e.issueSizeCr = cr;
-    } else if (/(lot\s*size|market\s*lot)/.test(tl) && !e.lotSize) {
-      const n = num(v);
-      if (n > 0) e.lotSize = n;
-    } else if (/minimum\s*(order|bid)/.test(tl) && /(quantity|qty)/.test(tl) && !e.minQty) {
-      const n = num(v);
-      if (n > 0) e.minQty = n;
+    if (/issue\s*size/.test(tl)) {
+      if (/(crores?|\bcr\b|lakhs?|lacs?|\bmn\b|million)/i.test(v)) {
+        const cr = parseCr(v);
+        if (cr > 0) e.issueCr.push(cr);
+      } else if (num(v) > 0) e.issueRaw.push(num(v));
+    } else if (/(lot\s*size|market\s*lot)/.test(tl)) {
+      if (num(v) > 0) e.lot.push(num(v));
+    } else if (/minimum\s*(order|bid)/.test(tl) && /(quantity|qty)/.test(tl)) {
+      if (num(v) > 0 && !e.minQty) e.minQty = num(v);
     } else if (/allot/.test(tl) && /date/.test(tl) && e.allotMs === undefined) {
       e.allotMs = parseDate(v);
     }
@@ -428,50 +407,11 @@ function extraFromDetail(d: unknown): Extra {
   return e;
 }
 
-/** ipowatch IPO details page ka text: label ke bagal ka value */
-function extraFromText(text: string): Extra {
-  const e: Extra = {};
-  const iss = text.match(
-    /Issue\s*Size\s*[:\-]?\s*(?:\u20B9|Rs\.?)?\s*([\d,]+(?:\.\d+)?)\s*(?:Cr|Crore|Crores)\b/i,
-  );
-  if (iss) e.issueSizeCr = Math.round(num(iss[1]) * 100) / 100;
-  const lot = text.match(/(?:Market\s*)?Lot\s*Size\s*[:\-]?\s*([\d,]+)/i);
-  if (lot && num(lot[1]) > 0) e.lotSize = num(lot[1]);
-  const al = text.match(
-    /Allotment(?:\s*Date)?\s*[:\-]?\s*(\d{1,2})[\s\-]+([A-Za-z]{3})[a-z]*[\s\-,']*(\d{2,4})?/i,
-  );
-  if (al) {
-    const yr = al[3] ? (al[3].length === 2 ? 2000 + +al[3] : +al[3]) : new Date().getUTCFullYear();
-    e.allotMs = parseDate(`${al[1]} ${al[2]} ${yr}`);
-  }
-  return e;
-}
-
-async function fetchIpoWatchExtra(url: string): Promise<Extra> {
-  const r = await fetch(url, {
-    headers: { ...HEADERS, Accept: "text/html,application/xhtml+xml" },
-    next: { revalidate: 6 * 3600 },
-    signal: AbortSignal.timeout(6000),
-  });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  return extraFromText(htmlToText(await r.text()));
-}
-
 /**
  * Naam match: ya to row ka naam NSE naam par khatam hota hai, ya NSE naam row ke
  * naam se shuru hota hai ("Mehta Hitech" vs "Mehta Hitech Industries").
  */
-function keyMatches(rowKey: string, core: string): boolean {
-  if (!core) return false;
-  if (rowKey === core || rowKey.endsWith(" " + core)) return true;
-  const words = rowKey.split(" ");
-  for (const n of [3, 2]) {
-    if (words.length < n) continue;
-    const tail = words.slice(-n).join(" ");
-    if (core === tail || core.startsWith(tail + " ")) return true;
-  }
-  return false;
-}
+
 
 function findGmp(rows: GmpRow[], name: string, priceHigh: number): GmpRow | undefined {
   const core = nameKey(name);
@@ -484,7 +424,7 @@ function findGmp(rows: GmpRow[], name: string, priceHigh: number): GmpRow | unde
 function build(
   raw: Raw,
   source: "current" | "upcoming" | "past",
-): { ipo: Ipo; listingMs: number | null } | null {
+): { ipo: Ipo; listingMs: number | null; issueRaw: number; lotRaw: number } | null {
   const symbol = str(raw, ["symbol", "Symbol"]);
   const name = str(raw, ["companyName", "company", "name", "Company Name"]);
   if (!symbol && !name) return null;
@@ -527,7 +467,8 @@ function build(
   const band = parsePriceBand(
     str(raw, ["issuePrice", "priceBand", "priceRange", "Price Band", "price"]),
   );
-  const lotSize = m.lotSize ?? num(pick(raw, ["lotSize", "marketLot", "minBidQuantity"]));
+  // Lot size / issue size yahan sirf kaccha (raw) rakhte hain; confirm hone par hi ipo me jaate hain
+  const lotRaw = num(pick(raw, ["lotSize", "marketLot", "minBidQuantity"]));
 
   // Status is computed from dates (IST), not trusted from the feed
   const today = todayIST();
@@ -541,9 +482,8 @@ function build(
     status = "Listed";
   else status = "Closed";
 
-  const sizeRaw = num(pick(raw, ["issueSize", "totalIssueSize"]));
-  // NSE gives issue size in rupees; convert to crore when it is clearly in rupees
-  const issueSizeCr = sizeRaw > 1e6 ? Math.round(sizeRaw / 1e7) : sizeRaw;
+  // NSE ka issueSize aksar SHARES ki ginti hota hai (rupees nahi) -- isliye yahan convert nahi karte.
+  const issueRaw = num(pick(raw, ["issueSize", "totalIssueSize"]));
 
   const registrar = m.registrar ?? "Registrar";
   const regUrl =
@@ -554,6 +494,7 @@ function build(
 
   const ipo: Ipo = {
     id: `${symbol || name}-${series || "EQ"}`,
+    slug: slugify(name, symbol),
     name,
     category,
     status,
@@ -567,8 +508,10 @@ function build(
     allotmentDate,
     priceLow: band.low,
     priceHigh: band.high,
-    lotSize,
-    issueSizeCr,
+    lotSize: m.lotSize ?? 0,
+    issueSizeCr: m.issueSizeCr ?? 0,
+    issueSizeVerified: m.issueSizeCr ? true : undefined,
+    lotSizeVerified: m.lotSize ? true : undefined,
     gmp: m.gmp ?? 0,
     registrar,
     allotmentUrl: regUrl,
@@ -579,7 +522,7 @@ function build(
     overallSub: overall || undefined,
     listedAt: m.listedAt || undefined,
   };
-  return { ipo, listingMs };
+  return { ipo, listingMs, issueRaw, lotRaw };
 }
 
 /* --------------------------- LISTING PRICE -------------------------- */
@@ -640,7 +583,7 @@ export async function getIpos(
 ): Promise<{ ipos: Ipo[]; warnings: string[]; debug?: Record<string, unknown> }> {
   const warnings: string[] = [];
   const dbg: Record<string, unknown> = {};
-  const emptyGmp: GmpData = { gmp: [], listed: [], links: [] };
+    const emptyGmp: GmpData = { gmp: [], listed: [], links: [] };
   const gmpPromise = fetchGmp().catch((e) => {
     warnings.push(`GMP: ${(e as Error).message}`);
     return emptyGmp;
@@ -674,6 +617,8 @@ export async function getIpos(
 
   const map = new Map<string, Ipo>();
   const listingMsById = new Map<string, number>();
+  const issueRawById = new Map<string, number>();
+  const lotRawById = new Map<string, number>();
   for (const [rows, src] of [
     [past, "past"],
     [upcoming, "upcoming"],
@@ -683,6 +628,8 @@ export async function getIpos(
       const b = build(r, src);
       if (b) {
         map.set(b.ipo.id, b.ipo); // later sources (current) win
+        issueRawById.set(b.ipo.id, b.issueRaw);
+        lotRawById.set(b.ipo.id, b.lotRaw);
         if (b.listingMs !== null) listingMsById.set(b.ipo.id, b.listingMs);
       }
     }
@@ -710,17 +657,14 @@ export async function getIpos(
     }
   }
 
-  // NSE ipo-detail: subscription (Live/Closed) + issue size / lot size (sabke liye)
-  const detailTargets = [...map.values()].filter(
-    (i) =>
-      i.status !== "Listed" || !i.issueSizeCr || (i.status === "Listed" && !i.lotSize),
-  );
-  const slice = detailTargets
+  // NSE ipo-detail: subscription (Live/Closed) + issue size / lot size ke candidates
+  const manualSet = (ipo: Ipo) => !!MANUAL[symOf(ipo)];
+  const detailRaw = new Map<string, Extra>();
+  const detailTargets = [...map.values()]
     .sort((a, b) => Number(a.status === "Listed") - Number(b.status === "Listed"))
     .slice(0, 30);
-  const extraDbg: Record<string, unknown> = {};
   await Promise.all(
-    slice.map(async (ipo) => {
+    detailTargets.map(async (ipo) => {
       const symbol = symOf(ipo);
       const series = ipo.id.split("-").pop();
       try {
@@ -737,41 +681,69 @@ export async function getIpos(
           }
         }
         const e = extraFromDetail(d);
-        if (!ipo.issueSizeCr && e.issueSizeCr) ipo.issueSizeCr = e.issueSizeCr;
-        if (!ipo.lotSize) {
-          if (e.lotSize) ipo.lotSize = e.lotSize;
-          else if (ipo.category === "Mainboard" && e.minQty) ipo.lotSize = e.minQty;
-        }
-        if (!MANUAL[symbol]?.allotmentDate && e.allotMs)
-          ipo.allotmentDate = fmtDate(e.allotMs);
-        if (debug) extraDbg[ipo.name] = { nse: e };
+        detailRaw.set(ipo.id, e);
+        if (!MANUAL[symbol]?.allotmentDate && e.allotMs) ipo.allotmentDate = fmtDate(e.allotMs);
       } catch {
         /* subscription / extra info nahi mila */
       }
     }),
   );
 
-  // Abhi bhi issue size / lot size / allotment missing ho to ipowatch IPO details page
-  const needExtra = [...map.values()]
-    .filter((i) => (!i.issueSizeCr || !i.lotSize) && i.status !== "Listed")
-    .slice(0, 16);
+  // CROSS-CHECK: issue size + lot size tabhi set hote hain jab 2+ alag sources agree karein.
+  // NSE + ipowatch + chittorgarh + ipocentral. Confirm na ho to 0 rehta hai (UI me blank "—")
+  // aur agli refresh par dobara try hota hai, isliye data aate hi khud bhar jata hai.
+  const xcheck = [...map.values()]
+    .filter((i) => !manualSet(i) || !MANUAL[symOf(i)]?.issueSizeCr || !MANUAL[symOf(i)]?.lotSize)
+    .sort((a, b) => Number(a.status === "Listed") - Number(b.status === "Listed"))
+    .slice(0, 20);
+  const xDbg: Record<string, unknown> = {};
   await Promise.all(
-    needExtra.map(async (ipo) => {
-      const link = matchKey(gd.links, ipo.name);
-      if (!link) return;
-      try {
-        const e = await fetchIpoWatchExtra(link.url);
-        if (!ipo.issueSizeCr && e.issueSizeCr) ipo.issueSizeCr = e.issueSizeCr;
-        if (!ipo.lotSize && e.lotSize) ipo.lotSize = e.lotSize;
-        if (!MANUAL[symOf(ipo)]?.allotmentDate && e.allotMs)
-          ipo.allotmentDate = fmtDate(e.allotMs);
-        if (debug) extraDbg[ipo.name] = { ...(extraDbg[ipo.name] as object), ipowatch: e, url: link.url };
-      } catch (err) {
-        if (debug) extraDbg[ipo.name] = { ...(extraDbg[ipo.name] as object), ipowatchError: String(err) };
+    xcheck.map(async (ipo) => {
+      const man = MANUAL[symOf(ipo)] ?? {};
+      const ext = await fetchAllSources(ipo.name);
+      const det = detailRaw.get(ipo.id);
+
+      if (!man.issueSizeCr) {
+        const cands: Candidate[] = [
+          ...nseIssueCandidates([issueRawById.get(ipo.id) ?? 0, ...(det?.issueRaw ?? [])], ipo.priceHigh),
+          ...(det?.issueCr ?? []).map((v) => ({ src: "nse", value: v })),
+          ...ext.map((x) => ({ src: x.src, value: x.issueSizeCr })),
+        ];
+        const r = consensus(cands, {
+          minSources: ISSUE_SIZE_MIN_SOURCES,
+          tolerance: ISSUE_SIZE_TOLERANCE,
+          preferSrc: "nse",
+        });
+        ipo.issueSizeCr = r.confirmed ? Math.round(r.value * 100) / 100 : 0;
+        ipo.issueSizeVerified = r.confirmed;
+        ipo.issueSizeSources = r.confirmed ? r.sources : undefined;
+        if (debug) xDbg[ipo.name + " [issueSize]"] = { cands, result: r };
       }
+
+      if (!man.lotSize) {
+        const nseLots = [lotRawById.get(ipo.id) ?? 0, ...(det?.lot ?? [])];
+        if (ipo.category === "Mainboard" && det?.minQty) nseLots.push(det.minQty);
+        const cands: Candidate[] = [
+          ...nseLots.filter((v) => v > 0).map((v) => ({ src: "nse", value: v })),
+          ...ext.map((x) => ({ src: x.src, value: x.lotSize })),
+        ];
+        const r = consensus(cands, { minSources: LOT_SIZE_MIN_SOURCES, tolerance: 0, preferSrc: "nse" });
+        ipo.lotSize = r.confirmed ? r.value : 0;
+        ipo.lotSizeVerified = r.confirmed;
+        ipo.lotSizeSources = r.confirmed ? r.sources : undefined;
+        if (debug) xDbg[ipo.name + " [lotSize]"] = { cands, result: r };
+      }
+      if (debug) xDbg[ipo.name + " [external]"] = ext;
     }),
   );
-  if (debug) dbg.extra = extraDbg;
+  if (debug) dbg.crossCheck = xDbg;
+
+  // Slug unique rakho (do IPO ka naam milta-julta ho to symbol jod do)
+  const usedSlugs = new Set<string>();
+  for (const ipo of map.values()) {
+    if (usedSlugs.has(ipo.slug)) ipo.slug = `${ipo.slug}-${symOf(ipo).toLowerCase().replace(/[^a-z0-9]+/g, "")}`;
+    usedSlugs.add(ipo.slug);
+  }
 
   // Reserved applications = retail shares reserved / lot size
   for (const ipo of map.values()) {
@@ -809,4 +781,4 @@ export async function getIpos(
     });
 
   return { ipos, warnings, debug: debug ? dbg : undefined };
-}
+    }  
