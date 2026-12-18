@@ -31,17 +31,26 @@ export function useIpos(): IpoCtx {
   return v;
 }
 
-export function IpoProvider({ children }: { children: React.ReactNode }) {
-  const [all, setAll] = useState<Ipo[]>([]);
+export function IpoProvider({
+  children,
+  initialIpos = [],
+  initialUpdatedAt = null,
+}: {
+  children: React.ReactNode;
+  /** Server se aaya data: HTML me hi IPO list hoti hai (Google ko dikhti hai) */
+  initialIpos?: Ipo[];
+  initialUpdatedAt?: string | null;
+}) {
+  const [all, setAll] = useState<Ipo[]>(initialIpos);
   const [usingSample, setUsingSample] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(initialIpos.length === 0);
   const [refreshing, setRefreshing] = useState(false);
   const [warnings, setWarnings] = useState<string[]>([]);
-  const [updatedAt, setUpdatedAt] = useState<string | null>(null);
+  const [updatedAt, setUpdatedAt] = useState<string | null>(initialUpdatedAt);
 
   const inFlight = useRef(false);
   const lastAt = useRef(0);
-  const hasReal = useRef(false);
+  const hasReal = useRef(initialIpos.length > 0);
 
   const load = useCallback(async () => {
     if (inFlight.current) return;
@@ -62,7 +71,7 @@ export function IpoProvider({ children }: { children: React.ReactNode }) {
         setUpdatedAt(data.updatedAt ?? new Date().toISOString());
         try {
           localStorage.setItem(
-            "ipo-cache",
+            "ipo-cache-v2",
             JSON.stringify({ ipos: data.ipos, updatedAt: data.updatedAt ?? null }),
           );
         } catch {
@@ -89,8 +98,14 @@ export function IpoProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     // Pichli baar ka data turant dikha do (server se naya data aane tak)
+    // (purana "ipo-cache" key galat issue size ke saath tha, isliye v2 + purana hata do)
     try {
-      const raw = localStorage.getItem("ipo-cache");
+      localStorage.removeItem("ipo-cache");
+    } catch {
+      /* ignore */
+    }
+    try {
+      const raw = initialIpos.length === 0 ? localStorage.getItem("ipo-cache-v2") : null;
       if (raw) {
         const c = JSON.parse(raw) as { ipos?: Ipo[]; updatedAt?: string | null };
         if (c.ipos && c.ipos.length > 0) {
@@ -118,7 +133,7 @@ export function IpoProvider({ children }: { children: React.ReactNode }) {
       clearInterval(id);
       document.removeEventListener("visibilitychange", onVis);
     };
-  }, [load]);
+  }, [load, initialIpos.length]);
 
   const ipos = useMemo(
     () => (HIDE_CLOSED ? all.filter((i) => i.status !== "Closed") : all),
