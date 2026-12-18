@@ -11,6 +11,7 @@ export interface BreakupRow {
 
 export interface Ipo {
   id: string;
+  slug: string; // SEO URL: /ipo/<slug>
   name: string;
   category: Category;
   status: Status;
@@ -21,7 +22,11 @@ export interface Ipo {
   priceLow: number;
   priceHigh: number;
   lotSize: number;
-  issueSizeCr: number;
+  issueSizeCr: number; // 0 = abhi confirm nahi (UI me blank)
+  issueSizeVerified?: boolean; // 2+ alag sources se cross-check ho chuka
+  issueSizeSources?: string[];
+  lotSizeVerified?: boolean;
+  lotSizeSources?: string[];
   gmp: number;
   registrar: string;
   allotmentUrl: string;
