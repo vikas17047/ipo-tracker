@@ -24,7 +24,7 @@ export async function getReview(slug: string): Promise<IpoReview | null> {
     const d = (mod.default ?? mod) as Record<string, unknown>;
     const review = clean(d.review);
     const rhpUrl = typeof d.rhpUrl === "string" ? d.rhpUrl.trim() : "";
-    if (review.length === 0 || !rhpUrl.startsWith("https://")) return null;
+    if (review.length === 0 || !(rhpUrl.startsWith("https://") || rhpUrl.startsWith("/rhp/"))) return null;
     const score = Number(d.riskScore);
     return {
       rhpUrl,
