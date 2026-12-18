@@ -1,0 +1,13 @@
+{
+  "rhpUrl": "https://www.nseindia.com/example-rhp.pdf",
+  "reviewDate": "18 Dec 2026",
+  "riskScore": 55,
+  "riskReasons": [
+    "Pehla point: risk ki wajah",
+    "Doosra point: risk ki wajah"
+  ],
+  "review": [
+    "Pehla paragraph yahan likho.",
+    "Doosra paragraph yahan likho."
+  ]
+}
