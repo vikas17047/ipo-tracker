@@ -1,0 +1,29 @@
+{
+  "rhpUrl": "https://drive.google.com/file/d/1gHql4IeizmngIe0YFljr5LOogDGVmZ85/view?usp=drivesdk",
+  "reviewDate": "18 Dec 2026",
+  "riskScore": 47,
+  "riskReasons": [
+    "Tuborg Strong accounted for 69.69% of Gross Sales in the six-month period ended September 30, 2026, creating high single-product concentration risk.",
+    "The company generated 90.30% of Gross Sales from seven states in the six-month period ended September 30, 2026, exposing it to regional disruptions.",
+    "The company depends on Carlsberg Group for brand licensing, paying ₹570.79 million as royalty in the six-month period ended September 30, 2026.",
+    "Raw material and packaging suppliers are concentrated, with top 10 suppliers accounting for 67.16% of total purchases in the six-month period ended September 30, 2026.",
+    "The company faces regulatory risks, including a ₹34.71 million GST tax demand paid under protest for spent grain up to September 2021."
+  ],
+  "review": [
+    "Carlsberg India Limited was incorporated in 2006 and operates in the alcoholic beverage industry in India. The company manufactures, packages, and distributes beer products under internationally recognized brand names including Carlsberg, Tuborg, and Kronenbourg 1664. Its product portfolio spans mainstream, premium, and super-premium price tiers, with brands licensed from entities of the Carlsberg Group. As of September 30, 2026, the company maintains a direct distribution network across 17 states and four union territories in India, alongside indirect operations in two additional markets through royalty arrangements.",
+    "The financial performance of the company shows steady growth in net revenue across recent reporting periods. Net revenue, which excludes excise duty and fees, stood at ₹25,218.24 million in the six-month period ended September 30, 2026, up from ₹20,197.21 million in the six-month period ended September 30, 2025. On an annual basis, net revenue grew from ₹29,619.39 million in FY2024 to ₹34,382.59 million in FY2025, and reached ₹38,919.56 million in FY2026. Revenue from operations for FY2026 was ₹87,087.90 million compared to ₹79,424.91 million in FY2024, with excise duty and fees amounting to ₹48,168.34 million in FY2026 and ₹49,805.52 million in FY2024. Specific restated profit figures are not fully detailed in the provided RHP text excerpts.",
+    "Carlsberg India Limited maintains a conservative balance sheet structure with minimal borrowings. As of September 30, 2026, current borrowings were ₹Nil, down from ₹9.60 million as of March 31, 2026, ₹333.65 million as of March 31, 2025, and ₹245.11 million as of March 31, 2024. Total debt, including lease liabilities of ₹141.29 million, stood at ₹141.29 million as of September 30, 2026. The company's total equity or net worth expanded from ₹18,361.09 million in FY2024 to ₹22,258.19 million in FY2026, and stood at ₹25,043.43 million as of September 30, 2026. Cash and cash equivalents were ₹103.89 million as of September 30, 2026, down from ₹1,011.16 million as of March 31, 2026. The debt-to-equity ratio remained very low at 0.01 as of September 30, 2026.",
+    "Key business strengths include strong brand recognition backed by the global parentage of Carlsberg A/S and a significant market position in the Indian beer sector. The company benefits from exclusive licensing agreements for established brands such as Carlsberg and Tuborg, as well as an extensive distribution network across multiple Indian states. Furthermore, the business shows effective working capital control and maintains low leverage ratios, supporting financial stability.",
+    "Major operational risks include high revenue concentration, as Tuborg Strong generated 69.69% of Gross Sales in the six-month period ended September 30, 2026, and 72.60% in FY2026. Seven key states contributed 90.30% of Gross Sales in the six-month period ended September 30, 2026. The company relies heavily on the Carlsberg Group for brand licenses, technical know-how, and yeast supply. Additionally, state regulations restrict price adjustments and ban advertising of alcohol products. The IPO consists entirely of an Offer for Sale of up to 86,418,887 equity shares by South Asian Breweries Pte. Ltd., meaning the company will receive no proceeds. The offer price and valuation multiples like P/E are not disclosed in the RHP text."
+  ],
+  "factorScores": {
+    "profitability": 3,
+    "debt": 1,
+    "valuation": 5,
+    "cashflow": 2,
+    "ofsAndPromoter": 8,
+    "litigation": 5,
+    "concentration": 9,
+    "useOfProceeds": 8
+  }
+}
