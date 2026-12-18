@@ -5,6 +5,8 @@ import { IpoCard, IpoDetailBody } from "@/components/ipo-ui";
 import { getIpoBySlug } from "@/lib/ipos";
 import { SITE_NAME, SITE_URL } from "@/lib/config";
 import { faqFor, seoDescription, seoTitle } from "@/lib/seo";
+import { getReview } from "@/lib/reviews";
+import { IpoReviewSection } from "@/components/ipo-review";
 
 export const revalidate = 60;
 
@@ -45,6 +47,8 @@ export default async function IpoPage({ params }: Props) {
   if (!data) notFound();
   const { ipo, related, updatedAt } = data;
   const faqs = faqFor(ipo);
+  const review = await getReview(ipo.slug);
+  const moreIpos = related.slice(0, 3);
   const listPath = ipo.status === "Listed" ? "/listed" : ipo.category === "SME" ? "/sme" : "/";
   const listLabel =
     ipo.status === "Listed" ? "Listed IPO" : ipo.category === "SME" ? "SME IPO" : "Mainboard IPO";
@@ -95,6 +99,8 @@ export default async function IpoPage({ params }: Props) {
 
       <IpoDetailBody ipo={ipo} />
 
+      {review && <IpoReviewSection name={ipo.name} review={review} />}
+
       {faqs.length > 0 && (
         <section className="mt-6" aria-labelledby="faq-h">
           <h2 id="faq-h" className="text-base font-bold text-slate-900 mb-2">
@@ -111,13 +117,13 @@ export default async function IpoPage({ params }: Props) {
         </section>
       )}
 
-      {related.length > 0 && (
+      {moreIpos.length > 0 && (
         <section className="mt-6" aria-labelledby="rel-h">
           <h2 id="rel-h" className="text-base font-bold text-slate-900 mb-2">
             More {ipo.category} IPO
           </h2>
           <div className="grid gap-3 sm:grid-cols-2">
-            {related.map((r) => (
+            {moreIpos.map((r) => (
               <IpoCard key={r.id} ipo={r} />
             ))}
           </div>
