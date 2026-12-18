@@ -90,6 +90,10 @@ async function downloadToText(url) {
     fs.writeFileSync(tmp, buf);
     return pdfToText(tmp);
   }
+  if (/drive\.(usercontent\.)?google\.com/i.test(url))
+    throw new Error(
+      "[Drive] Google Drive se PDF nahi mili. Drive me file ko Share -> General access -> 'Anyone with the link' (Viewer) karo, ya PDF seedha upload karo.",
+    );
   return htmlToText(buf.toString("utf8"));
 }
 
@@ -290,6 +294,15 @@ async function analyse(apiKey, fullText) {
 
 /* ---------------------------------- MAIN ---------------------------------- */
 
+// Google Drive ka share link ("/file/d/ID/view") asli PDF download link me badalta hai
+function driveDirect(url) {
+  const m =
+    url.match(/drive\.google\.com\/file\/d\/([\w-]+)/i) ||
+    url.match(/drive\.google\.com\/(?:open|uc)\?(?:[^#]*&)?id=([\w-]+)/i);
+  if (!m) return url;
+  return `https://drive.usercontent.google.com/download?id=${m[1]}&export=download&confirm=t`;
+}
+
 function slugFromFile(name) {
   return name
     .toLowerCase()
@@ -327,7 +340,7 @@ async function processOne(apiKey, file) {
     } else {
       const url = fs.readFileSync(path.join(INBOX, file), "utf8").split(/\s+/).find((x) => /^https?:\/\//i.test(x));
       if (!url) throw new Error("txt file me https:// wala link nahi mila.");
-      text = await downloadToText(url);
+      text = await downloadToText(driveDirect(url));
       rhpUrl = url.replace(/^http:\/\//i, "https://");
     }
     text = cleanText(text);
