@@ -1,31 +1,38 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import type { Ipo, Status, Investor } from "@/lib/types";
+import {
+  fmtMoney,
+  fmtNum,
+  fmtPct,
+  getMetrics,
+  gmpView,
+  overallOf,
+  daysToClose,
+  closesLabel,
+} from "@/lib/format";
+export {
+  inr,
+  fmtMoney,
+  fmtNum,
+  fmtPct,
+  getMetrics,
+  gmpView,
+  overallOf,
+  MON,
+  DAY_MS,
+  istToday,
+  closeTsOf,
+  daysToClose,
+  closesLabel,
+} from "@/lib/format";
+
 
 /* =====================================================================
    2) HELPERS (calculations)
    ===================================================================== */
-
-export const inr = new Intl.NumberFormat("en-IN", {
-  style: "currency",
-  currency: "INR",
-  maximumFractionDigits: 0,
-});
-export const fmtMoney = (n: number) => inr.format(n);
-export const fmtNum = (n: number) => n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
-
-export function fmtPct(n: number): string {
-  return `${n > 0 ? "+" : ""}${n.toFixed(2)}%`;
-}
-
-export function getMetrics(ipo: Ipo) {
-  const listingPrice = ipo.priceHigh + ipo.gmp;
-  const gainPct = ipo.priceHigh > 0 ? (ipo.gmp / ipo.priceHigh) * 100 : 0;
-  const profitPerLot = ipo.gmp * ipo.lotSize;
-  const lotAmount = ipo.priceHigh * ipo.lotSize;
-  return { listingPrice, gainPct, profitPerLot, lotAmount };
-}
 
 /**
  * RETAIL ALLOTMENT CHANCE
@@ -270,54 +277,11 @@ export function RetailChanceBox({ ipo }: { ipo: Ipo }) {
    5) IPO CARD
    ===================================================================== */
 
-export const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-export const DAY_MS = 86400000;
-
-export function istToday(): number {
-  const d = new Date(Date.now() + 5.5 * 3600 * 1000);
-  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
-}
-
-export function closeTsOf(ipo: Ipo): number | null {
-  if (ipo.closeTs) return ipo.closeTs;
-  const m = ipo.closeDate.match(/^(\d{1,2})\s([A-Za-z]{3})/);
-  if (!m) return null;
-  const mi = MON.findIndex((x) => x.toLowerCase() === m[2].toLowerCase());
-  if (mi < 0) return null;
-  return Date.UTC(new Date(istToday()).getUTCFullYear(), mi, +m[1]);
-}
-
-/** 0 = aaj close, 1 = kal close ... (negative = close ho chuka) */
-export function daysToClose(ipo: Ipo): number | null {
-  const c = closeTsOf(ipo);
-  return c === null ? null : Math.round((c - istToday()) / DAY_MS);
-}
-
-/** Live IPO ke close hone me 3 din ya kam bache ho to chhota label */
-export function closesLabel(ipo: Ipo): { text: string; tone: string } | null {
-  if (ipo.status !== "Live") return null;
-  const d = daysToClose(ipo);
-  if (d === null || d < 0 || d > 3) return null;
-  const text = d === 0 ? "Closes today" : d === 1 ? "Closes in 1 day" : `Closes in ${d} days`;
-  return { text, tone: d <= 1 ? "text-rose-600" : "text-amber-600" };
-}
-
 /** Retail allotment chance sirf last date se listing se pehle tak */
 export function allotmentChanceOpen(ipo: Ipo): boolean {
   if (ipo.status === "Closed") return true;
   if (ipo.status === "Live") return (daysToClose(ipo) ?? 1) <= 0;
   return false;
-}
-
-export function gmpView(ipo: Ipo): { text: string; tone: string } {
-  const known = ipo.gmpKnown || ipo.gmp !== 0;
-  if (!known) return { text: "N/A", tone: "text-slate-500" };
-  const g = getMetrics(ipo);
-  const sign = ipo.gmp > 0 ? "+" : ipo.gmp < 0 ? "-" : "";
-  return {
-    text: `${sign}₹${fmtNum(Math.abs(ipo.gmp))} (${fmtPct(g.gainPct)})`,
-    tone: ipo.gmp > 0 ? "text-emerald-600" : ipo.gmp < 0 ? "text-rose-600" : "text-slate-600",
-  };
 }
 
 export function InfoBox({
@@ -335,10 +299,6 @@ export function InfoBox({
       <p className={`text-[13px] font-bold ${tone}`}>{value}</p>
     </div>
   );
-}
-
-export function overallOf(ipo: Ipo): number {
-  return ipo.overallSub && ipo.overallSub > 0 ? ipo.overallSub : 0;
 }
 
 export function ListingPriceBox({ ipo }: { ipo: Ipo }) {
@@ -375,7 +335,7 @@ export function ListingPriceBox({ ipo }: { ipo: Ipo }) {
   );
 }
 
-export function IpoCard({ ipo, onOpen }: { ipo: Ipo; onOpen: (i: Ipo) => void }) {
+export function IpoCard({ ipo }: { ipo: Ipo }) {
   const gv = gmpView(ipo);
   const over = overallOf(ipo);
   const closing = closesLabel(ipo);
@@ -384,7 +344,9 @@ export function IpoCard({ ipo, onOpen }: { ipo: Ipo; onOpen: (i: Ipo) => void })
     <div className="rounded-3xl bg-white border border-slate-200 shadow-sm p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="text-[15px] font-bold text-slate-900 leading-snug">{ipo.name}</h3>
+          <h3 className="text-[15px] font-bold text-slate-900 leading-snug">
+            <Link href={`/ipo/${ipo.slug}`}>{ipo.name}</Link>
+          </h3>
           <p className="text-[11px] text-slate-500 mt-0.5">
             {ipo.category} · {ipo.exchange}
           </p>
@@ -443,16 +405,16 @@ export function IpoCard({ ipo, onOpen }: { ipo: Ipo; onOpen: (i: Ipo) => void })
       {ipo.status === "Listed" && <ListingPriceBox ipo={ipo} />}
 
       <div className="flex gap-2 mt-4">
-        <button
-          type="button"
-          onClick={() => onOpen(ipo)}
+        <Link
+          href={`/ipo/${ipo.slug}`}
+          aria-label={`${ipo.name} IPO details, GMP aur allotment`}
           className={`
             flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl
             bg-emerald-600 text-white text-sm font-semibold py-2.5 active:scale-[0.98]
           `}
         >
           View
-        </button>
+        </Link>
         {(ipo.status === "Closed" || ipo.status === "Listed") && (
           <a
             href={ipo.allotmentUrl}
@@ -546,7 +508,7 @@ export function BreakupTable({ ipo }: { ipo: Ipo }) {
   );
 }
 
-export function DetailSheet({ ipo, onClose }: { ipo: Ipo; onClose: () => void }) {
+export function IpoDetailBody({ ipo }: { ipo: Ipo }) {
   const [inv, setInv] = useState<Investor>("Retail");
   const [lots, setLots] = useState(1);
   const m = getMetrics(ipo);
@@ -569,34 +531,13 @@ export function DetailSheet({ ipo, onClose }: { ipo: Ipo; onClose: () => void })
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
-      <button
-        type="button"
-        aria-label="Close"
-        onClick={onClose}
-        className="absolute inset-0 bg-black/50"
-      />
-      <div
-     className={`
-          relative w-full sm:max-w-md max-h-[90vh] overflow-y-auto bg-white
-          rounded-t-3xl sm:rounded-3xl p-5 shadow-xl
-        `}
-      >
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h3 className="text-base font-bold text-slate-900">{ipo.name}</h3>
-            <p className="text-[11px] text-slate-500 mt-0.5">
-              {ipo.category} · {ipo.exchange} · {ipo.status}
-              {closing ? ` · ${closing.text}` : ""}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="shrink-0 p-1.5 rounded-full bg-slate-100 text-slate-600"
-          >
-            <IconClose className="w-4 h-4" />
-          </button>
+    <div className="rounded-3xl bg-white border border-slate-200 shadow-sm p-5">
+      <div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${STATUS_STYLE[ipo.status]}`}>
+            {ipo.status}
+          </span>
+          {closing && <span className={`text-[11px] font-semibold ${closing.tone}`}>{closing.text}</span>}
         </div>
 
         {listed && <ListingPriceBox ipo={ipo} />}
@@ -733,13 +674,7 @@ export function DetailSheet({ ipo, onClose }: { ipo: Ipo; onClose: () => void })
   );
 }
 
-export function TopRetailSection({
-  items,
-  onOpen,
-}: {
-  items: Ipo[];
-  onOpen: (i: Ipo) => void;
-}) {
+export function TopRetailSection({ items }: { items: Ipo[] }) {
   if (items.length === 0) return null;
   return (
     <section className="mb-4">
@@ -749,10 +684,9 @@ export function TopRetailSection({
       </div>
       <div className="rounded-3xl bg-white border border-slate-200 shadow-sm divide-y divide-slate-100 overflow-hidden">
         {items.map((ipo, idx) => (
-          <button
+          <Link
             key={ipo.id}
-            type="button"
-            onClick={() => onOpen(ipo)}
+            href={`/ipo/${ipo.slug}`}
             className="w-full flex items-center gap-3 px-4 py-3 text-left active:bg-slate-50"
           >
             <span
@@ -772,7 +706,7 @@ export function TopRetailSection({
               <p className="text-sm font-extrabold text-emerald-600">{fmtNum(ipo.retailSub)}x</p>
               <p className="text-[10px] text-slate-500">retail</p>
             </div>
-          </button>
+          </Link>
         ))}
       </div>
     </section>
