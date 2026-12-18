@@ -1,9 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { Category, Ipo, Status } from "@/lib/types";
+import type { Category, Status } from "@/lib/types";
 import {
-  DetailSheet,
   IconSearch,
   IpoCard,
   TopRetailSection,
@@ -21,6 +20,9 @@ interface Props {
   showCategoryFilter?: boolean;
   /** Khali hone par dikhne wala message */
   emptyText: string;
+  /** Page ka H1 aur chhota intro (SEO) */
+  heading: string;
+  intro: string;
 }
 
 function StatCard({ label, value, sub }: { label: string; value: string; sub?: string }) {
@@ -33,12 +35,18 @@ function StatCard({ label, value, sub }: { label: string; value: string; sub?: s
   );
 }
 
-export function IpoListPage({ category, statuses, showCategoryFilter, emptyText }: Props) {
+export function IpoListPage({
+  category,
+  statuses,
+  showCategoryFilter,
+  emptyText,
+  heading,
+  intro,
+}: Props) {
   const { ipos, loading, warnings } = useIpos();
   const [status, setStatus] = useState<"All" | Status>("All");
   const [cat, setCat] = useState<"All" | Category>("All");
   const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState<Ipo | null>(null);
 
   // Is page ke IPO (status/category ke hisaab se)
   const base = useMemo(
@@ -91,6 +99,9 @@ export function IpoListPage({ category, statuses, showCategoryFilter, emptyText 
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-4">
+      <h1 className="text-xl font-extrabold text-slate-900">{heading}</h1>
+      <p className="text-[13px] text-slate-600 mt-1 mb-4">{intro}</p>
+
       {!isListing && (
         <div className="grid grid-cols-3 gap-2 mb-4">
           <StatCard label="Live now" value={String(liveCount)} />
@@ -103,7 +114,7 @@ export function IpoListPage({ category, statuses, showCategoryFilter, emptyText 
         </div>
       )}
 
-      {!isListing && <TopRetailSection items={topRetail} onOpen={setSelected} />}
+      {!isListing && <TopRetailSection items={topRetail} />}
 
       <div className="relative">
         <IconSearch className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -165,7 +176,7 @@ export function IpoListPage({ category, statuses, showCategoryFilter, emptyText 
         <>
           <div className="grid gap-3 mt-4 sm:grid-cols-2">
             {filtered.map((ipo) => (
-              <IpoCard key={ipo.id} ipo={ipo} onOpen={setSelected} />
+              <IpoCard key={ipo.id} ipo={ipo} />
             ))}
           </div>
           {filtered.length === 0 && (
@@ -174,7 +185,6 @@ export function IpoListPage({ category, statuses, showCategoryFilter, emptyText 
         </>
       )}
 
-      {selected && <DetailSheet ipo={selected} onClose={() => setSelected(null)} />}
     </div>
   );
 }
