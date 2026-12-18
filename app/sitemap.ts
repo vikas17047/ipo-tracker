@@ -10,10 +10,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const statics: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/`, lastModified: now, changeFrequency: "hourly", priority: 1 },
     { url: `${SITE_URL}/sme`, lastModified: now, changeFrequency: "hourly", priority: 0.9 },
+    { url: `${SITE_URL}/closed`, lastModified: now, changeFrequency: "hourly", priority: 0.7 },
     { url: `${SITE_URL}/listed`, lastModified: now, changeFrequency: "daily", priority: 0.6 },
   ];
   const pages: MetadataRoute.Sitemap = ipos
-    .filter((i) => i.status !== "Closed")
     .map((i) => ({
       url: `${SITE_URL}/ipo/${i.slug}`,
       lastModified: now,
