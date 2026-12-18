@@ -1,9 +1,10 @@
 {
-  "_help": "GMP ab ipowatch.in se auto aata hai. Yahan kisi IPO ka NSE symbol key banao to uska GMP/lotSize/registrar/listingDate/allotmentDate manual override ho jayega.",
+  "_help": "Normally sab kuch auto aata hai (NSE + ipowatch + chittorgarh + ipocentral cross-check). Kisi IPO ka data galat ya blank ho to yahan NSE symbol key banake haath se override karo: gmp, lotSize, issueSizeCr, registrar, listingDate, allotmentDate.",
   "EXAMPLESYMBOL": {
     "gmp": 25,
     "lotSize": 46,
     "registrar": "KFinTech",
-    "listingDate": "23 Dec"
+    "listingDate": "23 Dec",
+    "issueSizeCr": 40
   }
 }
