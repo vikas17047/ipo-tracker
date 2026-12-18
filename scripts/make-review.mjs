@@ -109,6 +109,9 @@ const WINDOWS = [
   [/summary of (restated )?financial (information|statements)|restated (consolidated )?financial (information|statements)/i, 60000],
   [/management.s discussion and analysis/i, 50000],
   [/outstanding litigation|legal and other information/i, 25000],
+  [/summary of (the )?restated (consolidated )?(statement of )?cash flows?/i, 15000],
+  [/our operating and financial metrics|key performance indicators/i, 25000],
+  [/share of (our )?top (ten|10) customers|top (ten|10) customers/i, 15000],
 ];
 
 function findBodyStart(text, re) {
@@ -186,7 +189,7 @@ const SCHEMA = {
 };
 
 let modelIdx = 0;
-async function callGemini(apiKey, text) {
+async function callGemini(apiKey, text, system = SYSTEM, schema = SCHEMA, maxTokens = 8192) {
   for (let attempt = 0; attempt < 4; attempt++) {
     const model = MODELS[modelIdx];
     let r;
@@ -195,13 +198,13 @@ async function callGemini(apiKey, text) {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
         body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SYSTEM }] },
+          systemInstruction: { parts: [{ text: system }] },
           contents: [{ role: "user", parts: [{ text: `RHP TEXT:\n\n${text}` }] }],
           generationConfig: {
             temperature: 0.2,
-            maxOutputTokens: 8192,
+            maxOutputTokens: maxTokens,
             responseMimeType: "application/json",
-            responseSchema: SCHEMA,
+            responseSchema: schema,
           },
         }),
         signal: AbortSignal.timeout(GEMINI_TIMEOUT),
@@ -230,6 +233,144 @@ async function callGemini(apiKey, text) {
     return JSON.parse(out.replace(/^```json|```$/g, "").trim());
   }
   throw new Error("[Gemini] abhi busy hai (limit). Thodi der baad Actions me 'Run workflow' dabao.");
+}
+
+
+/* ------------------------- Financial charts ka data ------------------------- */
+
+const NUM = { type: "NUMBER", nullable: true };
+const NUMS = { type: "ARRAY", items: NUM };
+
+const FIN_SYSTEM = `You extract structured numbers from an Indian IPO RHP (Red Herring Prospectus) text. Use ONLY numbers that appear in the text (restated financial statements, key financial metrics tables). NEVER invent, estimate or compute numbers that are not printed; use null when a value is not available.
+
+RULES:
+- "periods": oldest to newest, one entry per column, max 4 entries (last 3 full financial years plus the latest part-year period if the RHP has one). Label format: "FY24", "FY25", "FY26" and for a part-year "6M FY27" or "9M FY26". Set stub=true ONLY for a part-year period (6 or 9 months), false for full 12-month years. Use the same period order in EVERY array.
+- All amounts in Indian Rupees CRORE with up to 2 decimals. Convert: 1 crore = 10 million = 100 lakh = 10,000 thousand. Example: Rs 8,795.85 million = 879.59 crore. Never mix units.
+- "revenue" = Revenue from operations (for banks/NBFCs: total income). "pat" = restated profit after tax for the year/period (negative if loss). "ebitda" = EBITDA as printed in the RHP (null if not printed). "cfo" = Net cash from/(used in) operating activities (negative if used). "debt" = Total borrowings (non-current + current borrowings, including lease liabilities only if the RHP counts them in its total borrowings figure). "netWorth" = Net worth as printed in the RHP.
+- "kind": "bank_nbfc" if the issuer is a bank, NBFC, microfinance or housing finance company; otherwise "standard". For bank_nbfc also fill "nii" (Net interest income, Rs crore), "nim" (Net interest margin %, as printed), "gnpa" and "nnpa" (% , as printed); ebitda and debt may be null.
+- "mix": revenue split by product/service segment (preferred), or if not available by geography (domestic vs export / state). "shares" = % of revenue from operations for each period, same order as periods, as printed. Keep at most 6 items; group the rest into "Others". Each period's shares should add to about 100. Omit "mix" if the RHP gives no split.
+- "customers": share of revenue from Top 5 and Top 10 customers (%), per period, as printed (null if missing).
+Return JSON only.`;
+
+const FIN_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    kind: { type: "STRING" },
+    periods: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: { label: { type: "STRING" }, stub: { type: "BOOLEAN" } },
+        required: ["label", "stub"],
+      },
+    },
+    revenue: NUMS,
+    pat: NUMS,
+    ebitda: NUMS,
+    cfo: NUMS,
+    debt: NUMS,
+    netWorth: NUMS,
+    nii: NUMS,
+    nim: NUMS,
+    gnpa: NUMS,
+    nnpa: NUMS,
+    mix: {
+      type: "OBJECT",
+      properties: {
+        basis: { type: "STRING" },
+        items: {
+          type: "ARRAY",
+          items: {
+            type: "OBJECT",
+            properties: { label: { type: "STRING" }, shares: NUMS },
+            required: ["label", "shares"],
+          },
+        },
+      },
+    },
+    customers: {
+      type: "OBJECT",
+      properties: { top5: NUMS, top10: NUMS },
+    },
+  },
+  required: ["kind", "periods", "revenue", "pat"],
+};
+
+const SERIES_KEYS = ["revenue", "pat", "ebitda", "cfo", "debt", "netWorth", "nii", "nim", "gnpa", "nnpa"];
+
+/** Galat/adhoora data ho to chart nahi banta (review fir bhi ban jata hai). Return: { data } ya { problem } */
+function checkFinancials(d) {
+  if (!d || !Array.isArray(d.periods)) return { problem: "periods nahi mile" };
+  const n = d.periods.length;
+  if (n < 2 || n > 6) return { problem: `periods ki ginti galat (${n})` };
+  if (d.periods.some((p) => !p || typeof p.label !== "string" || !p.label.trim()))
+    return { problem: "period label khali" };
+  const out = {
+    kind: d.kind === "bank_nbfc" ? "bank_nbfc" : "standard",
+    periods: d.periods.map((p) => ({ label: p.label.trim(), stub: p.stub === true })),
+  };
+  for (const k of SERIES_KEYS) {
+    const v = d[k];
+    if (!Array.isArray(v)) continue;
+    if (v.length !== n) {
+      if (k === "revenue" || k === "pat") return { problem: `${k} ki length periods se alag hai` };
+      continue; // optional series galat length ki ho to chhod do
+    }
+    const arr = v.map((x) => (typeof x === "number" && Number.isFinite(x) ? Math.round(x * 100) / 100 : null));
+    if (arr.some((x) => x !== null)) out[k] = arr;
+  }
+  if (!out.revenue || !out.pat) return { problem: "revenue ya PAT nahi mila" };
+  // unit mismatch pakadne ke liye: PAT revenue se bahut bada nahi ho sakta
+  for (let i = 0; i < n; i++) {
+    const r = out.revenue[i];
+    const p = out.pat[i];
+    if (r !== null && p !== null && r > 0 && Math.abs(p) > r * 2) return { problem: "PAT aur revenue ke units mel nahi khaate" };
+  }
+  if (d.mix && Array.isArray(d.mix.items)) {
+    const items = d.mix.items
+      .filter((it) => it && typeof it.label === "string" && Array.isArray(it.shares) && it.shares.length === n)
+      .map((it) => ({
+        label: it.label.trim(),
+        shares: it.shares.map((x) => (typeof x === "number" && Number.isFinite(x) ? Math.round(x * 100) / 100 : null)),
+      }));
+    // har period ka total ~100 hona chahiye, warna mix chhod do
+    const okTotals = items.length >= 2 && Array.from({ length: n }, (_, i) => items.reduce((s, it) => s + (it.shares[i] ?? 0), 0)).every((t) => t === 0 || (t > 90 && t < 110));
+    if (okTotals) out.mix = { basis: typeof d.mix.basis === "string" && d.mix.basis.trim() ? d.mix.basis.trim() : "Segment", items };
+  }
+  if (d.customers && typeof d.customers === "object") {
+    const c = {};
+    for (const k of ["top5", "top10"]) {
+      const v = d.customers[k];
+      if (Array.isArray(v) && v.length === n) {
+        const arr = v.map((x) => (typeof x === "number" && Number.isFinite(x) && x >= 0 && x <= 100 ? x : null));
+        if (arr.some((x) => x !== null)) c[k] = arr;
+      }
+    }
+    if (c.top5 || c.top10) out.customers = c;
+  }
+  return { data: out };
+}
+
+/** Review se alag, non-fatal: fail ho to null (review bina chart ke chalta hai) */
+async function analyseFinancials(apiKey, fullText) {
+  for (const limit of LIMITS) {
+    const text = condense(fullText, limit);
+    log(`Financials ke liye Gemini ko ${Math.round(text.length / 1000)}k characters bheje`);
+    try {
+      const d = await callGemini(apiKey, text, FIN_SYSTEM, FIN_SCHEMA, 4096);
+      const r = checkFinancials(d);
+      if (r.data) return r.data;
+      console.warn(`  Financials check: ${r.problem}`);
+    } catch (e) {
+      if (e.code === "TIMEOUT") {
+        log("  Gemini slow tha -> chhota text try karte hain");
+        continue;
+      }
+      console.warn(`  Financials fail: ${e.message}`);
+      return null;
+    }
+  }
+  return null;
 }
 
 const ADVICE =
@@ -326,7 +467,7 @@ async function processOne(apiKey, file) {
     const rawName = path.basename(file, ext).replace(/[^a-zA-Z0-9-]+/g, "-") || "unknown";
     writeError(
       rawName,
-      `File ka naam samajh nahi aaya: "${path.basename(file)}". Naam IPO page ke link ke last hisse jaisa rakho (jaise sillverton-industries.txt).`,
+        `File ka naam samajh nahi aaya: "${path.basename(file)}". Naam IPO page ke link ke last hisse jaisa rakho (jaise sillverton-industries.txt).`,
     );
     return false;
   }
@@ -349,7 +490,29 @@ async function processOne(apiKey, file) {
         "RHP se kaafi text nahi nikla (scan PDF ho sakti hai ya link ne block kiya). Asli RHP PDF download karke upload karo.",
       );
     log(`RHP text ready: ${Math.round(text.length / 1000)}k characters`);
+    const outFile = path.join(OUT_DIR, `${slug}.json`);
+
+    // Purana review hai par charts ka data nahi: review text waisa hi rakho, sirf financials jodo
+    if (fs.existsSync(outFile) && !process.env.FORCE_FULL) {
+      const old = JSON.parse(fs.readFileSync(outFile, "utf8"));
+      if (!old.financials) {
+        const fin = await analyseFinancials(apiKey, text);
+        if (!fin)
+          throw new Error(
+            "[Financials] RHP se chart ka data nahi nikla. Dobara 'Run workflow' dabao ya scan-free RHP PDF upload karo.",
+          );
+        old.financials = fin;
+        fs.writeFileSync(outFile, JSON.stringify(old, null, 2) + "\n");
+        fs.unlinkSync(path.join(INBOX, file));
+        fs.rmSync(path.join(INBOX, `ERROR-${slug}.txt`), { force: true });
+        console.log(`OK ${slug}: financial charts add ho gaye (review text same raha)`);
+        return true;
+      }
+    }
+
     const data = await analyse(apiKey, text);
+    const financials = await analyseFinancials(apiKey, text);
+    if (!financials) console.warn("  ! Financial charts ka data nahi bana; review bina charts ke save hoga.");
     const out = {
       rhpUrl,
       reviewDate: new Date().toLocaleDateString("en-IN", {
@@ -362,6 +525,7 @@ async function processOne(apiKey, file) {
       riskReasons: data.riskReasons.map((s) => s.trim()).filter(Boolean),
       review: data.review.map((s) => s.trim()).filter(Boolean),
       factorScores: data.factors,
+      ...(financials ? { financials } : {}),
     };
     fs.mkdirSync(OUT_DIR, { recursive: true });
     fs.writeFileSync(path.join(OUT_DIR, `${slug}.json`), JSON.stringify(out, null, 2) + "\n");
