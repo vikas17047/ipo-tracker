@@ -44,6 +44,7 @@ export function IpoListPage({
   intro,
 }: Props) {
   const { ipos, loading, warnings } = useIpos();
+  const isClosedPage = statuses.length === 1 && statuses[0] === "Closed";
   const [status, setStatus] = useState<"All" | Status>("All");
   const [cat, setCat] = useState<"All" | Category>("All");
   const [query, setQuery] = useState("");
@@ -65,15 +66,19 @@ export function IpoListPage({
         (cat === "All" || i.category === cat) &&
         (!q || i.name.toLowerCase().includes(q)),
     );
+    // Closed page: abhi abhi band hua IPO sabse upar
+    if (isClosedPage)
+      return [...rows].sort((a, b) => (b.closeTs ?? 0) - (a.closeTs ?? 0));
     // Listed page par Mainboard hamesha pehle (baaki order API se aata hai)
     if (!category) {
       const rank = (c: Category) => (c === "Mainboard" ? 0 : 1);
       return [...rows].sort((a, b) => rank(a.category) - rank(b.category));
     }
     return rows;
-  }, [base, status, cat, query, category]);
+  }, [base, status, cat, query, category, isClosedPage]);
 
   const isListing = statuses.length === 1 && statuses[0] === "Listed";
+  const showStats = !isListing && !isClosedPage;
   const liveCount = base.filter((i) => i.status === "Live").length;
   const upcomingCount = base.filter((i) => i.status === "Upcoming").length;
   const gmps = base.filter(
@@ -102,7 +107,7 @@ export function IpoListPage({
       <h1 className="text-xl font-extrabold text-slate-900">{heading}</h1>
       <p className="text-[13px] text-slate-600 mt-1 mb-4">{intro}</p>
 
-      {!isListing && (
+      {showStats && (
         <div className="grid grid-cols-3 gap-2 mb-4">
           <StatCard label="Live now" value={String(liveCount)} />
           <StatCard label="Upcoming" value={String(upcomingCount)} />
@@ -114,7 +119,7 @@ export function IpoListPage({
         </div>
       )}
 
-      {!isListing && <TopRetailSection items={topRetail} />}
+      {showStats && <TopRetailSection items={topRetail} />}
 
       <div className="relative">
         <IconSearch className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
