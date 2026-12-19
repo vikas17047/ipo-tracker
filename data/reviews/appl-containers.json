@@ -25,5 +25,38 @@
     "litigation": 6,
     "concentration": 9,
     "useOfProceeds": 5
+  },
+  "financials": {
+    "kind": "standard",
+    "periods": [
+      {
+        "label": "FY24",
+        "stub": false
+      },
+      {
+        "label": "FY25",
+        "stub": false
+      },
+      {
+        "label": "FY26",
+        "stub": false
+      },
+      {
+        "label": "3M FY27",
+        "stub": true
+      }
+    ],
+    "revenue": [
+      243.94,
+      325.82,
+      117.56,
+      27.5
+    ],
+    "pat": [
+      26.19,
+      51.92,
+      15.74,
+      3.33
+    ]
   }
 }

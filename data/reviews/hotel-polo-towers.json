@@ -1,0 +1,29 @@
+{
+  "rhpUrl": "https://drive.google.com/file/d/1gnQ5_DTSzm0cig9BQwX-tFhCpOT0NqmB/view?usp=drivesdk",
+  "reviewDate": "19 Dec 2026",
+  "riskScore": 49,
+  "riskReasons": [
+    "Promoters and company faced inquiries/summons from SFIO, ED, and CBI regarding a 2011 transaction involving Rose Valley group entities.",
+    "SEBI penalized the company ₹0.50 million in June 2019 for executing 34 reversal trades creating artificial volume in BSE stock options.",
+    "High geographic revenue concentration in Northeast India, accounting for 80.26% of operational revenue in the three months ended June 30, 2026.",
+    "Total contingent liabilities stood at ₹335.33 million as of June 30, 2026, including tax and legal claims against the group.",
+    "High reliance on indirect booking channels, which contributed 56.04% of room nights sold in the three months ended June 30, 2026."
+  ],
+  "review": [
+    "Hotel Polo Towers Limited was incorporated as Tibrewal Holdings Private Limited in 1986 and converted into a public company in August 2025. The company operates, develops, and manages upscale and midscale hotels and resorts under its \"Polo\" and \"Max\" brands. As of the Red Herring Prospectus date, its portfolio comprises eight operational hotels and resorts located across Agartala, Kolkata, Cherrapunjee, Shillong, Kohima, Prayagraj, Jabalpur, and Melaghar. It also operates 16 on-premise restaurants and cafés along with five standalone food outlets.",
+    "The company's financial profile indicates steady revenue expansion over recent fiscal years. Revenue from operations grew from ₹899.33 million in Fiscal 2024 to ₹1,179.73 million in Fiscal 2025 and reached ₹1,312.64 million in Fiscal 2026. For the three months ended June 30, 2026, revenue from operations stood at ₹388.89 million. Food and beverage sales form a major revenue stream, accounting for ₹420.02 million (46.70%) in Fiscal 2024, ₹534.39 million (45.30%) in Fiscal 2025, ₹522.61 million (39.81%) in Fiscal 2026, and ₹149.67 million (38.49%) in the three months ended June 30, 2026. Profit before exceptional items and tax was ₹160.84 million in Fiscal 2024, ₹303.03 million in Fiscal 2025, ₹309.00 million in Fiscal 2026, and ₹141.54 million for the quarter ended June 30, 2026.",
+    "Operational cash flows remained positive, with net cash generated from operating activities at ₹307.27 million in Fiscal 2024, ₹596.25 million in Fiscal 2025, ₹294.00 million in Fiscal 2026, and ₹157.99 million in the three months ended June 30, 2026. Cash and cash equivalents totaled ₹31.55 million as of June 30, 2026. The balance sheet reflects ongoing lease obligations under Ind AS 116 for its hospitality properties, with total lease liabilities standing at ₹745.15 million as of June 30, 2026, compared to ₹724.34 million as of March 31, 2026, and ₹743.65 million as of March 31, 2025. Interest expenses on lease liabilities were ₹49.03 million in Fiscal 2026 and ₹11.88 million in the three months ended June 30, 2026. Total contingent liabilities as of June 30, 2026, stood at ₹335.33 million.",
+    "The offer consists of a Fresh Issue aggregating up to ₹2,500.00 million and an Offer for Sale of up to 6,268,652 equity shares by Promoter Selling Shareholders Kishan Tibrewalla, Prem Tibrewalla, Deval Tibrewalla, and Kishan Tibrewalla HUF. The company plans to use ₹293.00 million for prepayment/repayment of its borrowings and ₹121.00 million for investment in subsidiary HPT Orchid Resort for debt repayment. Valuation metrics such as the issue price band and Price/Earnings (P/E) ratio are not stated in the extracted RHP text.",
+    "Investors should note structural risks, including legal and regulatory proceedings. The company, promoters, and a promoter group member received notices/summons from the SFIO (2013/2014), ED (2019), and CBI (July 2025) regarding past transactions with Rose Valley group entities. Additionally, SEBI penalized the company ₹0.50 million in June 2019 for execution of reversal trades in BSE illiquid stock options. Geographic revenue concentration in Northeast India is high, contributing 80.26% of operations revenue in the three months ended June 30, 2026, and 73.04% in Fiscal 2026."
+  ],
+  "factorScores": {
+    "profitability": 3,
+    "debt": 5,
+    "valuation": 5,
+    "cashflow": 3,
+    "ofsAndPromoter": 5,
+    "litigation": 8,
+    "concentration": 8,
+    "useOfProceeds": 4
+  }
+}
