@@ -1,6 +1,15 @@
 {
-  "updatedAt": "2026-12-19T05:16:26.141Z",
+  "updatedAt": "2026-12-19T12:14:29.124Z",
   "items": [
+    {
+      "id": "81f996ebaa5d89bc",
+      "source": "RBI",
+      "title": "171 st Special SLBC Meeting for the State of Rajasthan",
+      "description": "",
+      "link": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64225",
+      "date": "2026-12-19T17:25:00.000Z",
+      "summary": "The 1st Special SLBC Meeting for the State of Rajasthan took place recently."
+    },
     {
       "id": "09ea29d389798b34",
       "source": "RBI",
@@ -81,15 +90,6 @@
       "link": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64216",
       "date": "2026-12-18T10:30:00.000Z",
       "summary": "RBI conducted an underwriting auction for Additional Competitive Underwriting of Government securities on December 18, 2026. The central bank set the cut-off rate for the underwriting commission payable to Primary Dealers for the specified securities, including the 6.53 percent GS 2031 and the 7.71 percent GS 2066, as per the details announced."
-    },
-    {
-      "id": "0d22e5d24cdc4562",
-      "source": "RBI",
-      "title": "Money Market Operations as on December 17, 2026",
-      "description": "(Amount in ₹ crore, Rate in Per cent) MONEY MARKETS @ --> Money Markets @ Volume (One Leg) Weighted Average Rate Range A. Overnight Segment (I+II+III+IV) 7,39,322.99 6.04 4.80-8.25 I. Call Money 16,375.45 6.11 4.80-6.30 II. Triparty Repo 5,20,570.70 6.00 5.30-6.22 III. Market Repo 1,92,039.24 6.12 5.00-6.40 IV. Repo in Corporate Bond 10,337.60 6.36 6.18-8.25 B. Term Segment I. Notice Money ** 191.50 5.87 5.60-6.10 II. Term Money @@ 913.48 - 6.60-7.65 III. Triparty Repo 722.00 5.98 5.95-6.03 IV. Market Repo 1,158.58 6.32 6.20-6.35 V. Repo in Corporate Bond 0.00 - - RBI OPERATIONS @ --> RBI OPER",
-      "link": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64215",
-      "date": "2026-12-18T09:00:00.000Z",
-      "summary": "RBI has released the Money Market Operations data for December 17, 2026. The report details volumes, weighted average rates, and ranges across different segments including the overnight segment and term segment, covering call money, triparty repo, market repo, and repo in corporate bonds."
     },
     {
       "id": "024a10a78ff2efb4",
