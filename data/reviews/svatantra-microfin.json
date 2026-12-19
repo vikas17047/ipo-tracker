@@ -25,5 +25,50 @@
     "litigation": 4,
     "concentration": 8,
     "useOfProceeds": 3
+  },
+  "financials": {
+    "kind": "bank_nbfc",
+    "periods": [
+      {
+        "label": "FY24",
+        "stub": false
+      },
+      {
+        "label": "FY25",
+        "stub": false
+      },
+      {
+        "label": "FY26",
+        "stub": false
+      },
+      {
+        "label": "6M FY27",
+        "stub": true
+      }
+    ],
+    "revenue": [
+      2465.2,
+      3494.01,
+      4188.84,
+      2808.25
+    ],
+    "pat": [
+      345.14,
+      445.38,
+      649.4,
+      695.31
+    ],
+    "nii": [
+      1242.73,
+      1920.32,
+      2496.48,
+      1860.66
+    ],
+    "nnpa": [
+      0.42,
+      0.67,
+      0.48,
+      0.43
+    ]
   }
 }

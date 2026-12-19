@@ -1,0 +1,30 @@
+{
+  "rhpUrl": "https://drive.google.com/file/d/1JPuMm3Dy9qzKWsTv6sVYK1NiVI2YN0p-/view?usp=drivesdk",
+  "reviewDate": "19 Dec 2026",
+  "riskScore": 60,
+  "riskReasons": [
+    "The company recorded negative net operating cash flows of ₹85.74 million in six months ended September 30, 2026, and ₹16.00 million in Fiscal 2026.",
+    "Top ten customers generated 99.33% of total revenue from operations during the six months period ended September 30, 2026.",
+    "Operations show geographic concentration with Uttar Pradesh and Gujarat providing 41.81% and 36.37% of revenue in six months ended September 30, 2026.",
+    "The Gujarat Road & Building division issued an order placing contractor registration in abeyance for three years, which is currently stayed by court.",
+    "The Chairman and Managing Director faces a criminal case under Section 138 of Negotiable Instruments Act involving ₹6.00 million."
+  ],
+  "review": [
+    "Krishna Buildspace Limited is an engineering, procurement, and construction (EPC) company operating in India's construction and infrastructure sector. Incorporated originally as a partnership firm in 1995, it converts technical design, architecture, pre-construction planning, and project management into completed civil projects. The company executes works across residential, industrial, institutional, commercial, healthcare, waste management, and infrastructure segments for both public and private sector clients.",
+    "The company's revenue from operations has grown over recent reporting periods. Revenue from operations stood at ₹1,720.83 million in Fiscal 2024, ₹1,832.87 million in Fiscal 2025, and ₹2,558.14 million in Fiscal 2026. For the six months period ended September 30, 2026, revenue from operations reached ₹1,579.92 million. Specific profit after tax (PAT) figures for these periods are not explicitly reported in the provided RHP text excerpts. Public sector undertakings (PSUs) contributed 66.22% of revenue in Fiscal 2024, 73.17% in Fiscal 2025, 51.49% in Fiscal 2026, and 23.95% in the six months period ended September 30, 2026.",
+    "The company’s balance sheet reflects significant working capital needs. Working capital requirements expanded from ₹486.28 million in Fiscal 2024 to ₹739.79 million in Fiscal 2025, ₹1,050.78 million in Fiscal 2026, and ₹1,281.65 million for the six months period ended September 30, 2026. The company experienced negative net operating cash flows of ₹97.33 million in Fiscal 2024, ₹16.00 million in Fiscal 2026, and ₹85.74 million in the six months period ended September 30, 2026, while generating positive net operating cash flow of ₹2.94 million in Fiscal 2025.",
+    "Key operational strengths include a growing order book and established credentials as a registered class 'AA' contractor with the Government of Gujarat and class 'I (AA)' with the Central Public Works Department. As of September 30, 2026, total order book value stood at ₹6,584.76 million. The company maintains execution experience across multiple Indian states, with main contributions during the six months period ended September 30, 2026 coming from Uttar Pradesh (41.81%) and Gujarat (36.37%).",
+    "Investors should consider key risk factors before making decisions. The company faces high customer concentration, with top 10 customers generating 99.33% of operational revenue in the six months period ended September 30, 2026. Moreover, legal challenges exist, including an order by the Gujarat Road & Building Department placing its contractor registration in abeyance, currently stayed by the High Court of Gujarat. Additionally, the Chairman and Managing Director faces a Section 138 Negotiable Instruments Act case involving ₹6.00 million where conviction has been stayed on appeal.",
+    "The initial public offer comprises a Fresh Issue of up to 9,000,000 equity shares and an Offer for Sale of up to 900,000 equity shares by promoter selling shareholders Mohanbhai Chanabhai Sorathiya and Jayantibhai Chanabhai Sorathia. Net proceeds from the fresh issue are intended to finance working capital requirements and fund equipment purchases estimated at ₹51.70 million. Valuation metrics such as the Offer Price and Price-to-Earnings (P/E) ratio are not stated in the provided text as the price band is left blank."
+  ],
+  "factorScores": {
+    "profitability": 6,
+    "debt": 5,
+    "valuation": 5,
+    "cashflow": 8,
+    "ofsAndPromoter": 3,
+    "litigation": 7,
+    "concentration": 8,
+    "useOfProceeds": 6
+  }
+}
