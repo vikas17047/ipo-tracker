@@ -3,6 +3,17 @@ import { RiskMeter } from "@/components/risk-meter";
 import { FactorScoresChart } from "@/components/factor-scores";
 import { FinancialCharts } from "@/components/financial-charts";
 
+export function FinancialPending() {
+  return (
+    <div className="mt-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3">
+      <p className="text-sm font-semibold text-slate-700">Financial charts</p>
+      <p className="text-[13px] text-slate-500 mt-0.5">
+        Is IPO ke financial charts RHP se ban rahe hain, thodi der baad yahan dikhenge.
+      </p>
+    </div>
+  );
+}
+
 export function IpoReviewSection({ name, review }: { name: string; review: IpoReview }) {
   return (
     <section className="mt-6" aria-labelledby="review-h">
@@ -39,7 +50,7 @@ export function IpoReviewSection({ name, review }: { name: string; review: IpoRe
         {/* Risk meter ke neeche: factor scores ka graph (har IPO ke liye) */}
         <FactorScoresChart scores={review.factorScores} source={review.factorSource} />
 
-        {review.financials && <FinancialCharts data={review.financials} />}
+        {review.financials ? <FinancialCharts data={review.financials} /> : <FinancialPending />}
 
         <p className="text-sm text-slate-400 mt-4">
           This review is for information only and is not investment advice. Read the RHP and do your
