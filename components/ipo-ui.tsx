@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useIpos } from "@/components/ipo-provider";
 import type { Ipo, Status, Investor } from "@/lib/types";
 import {
   fmtMoney,
@@ -49,22 +50,30 @@ export interface RetailChance {
   ratio: number; // result of reserved ÷ applied, max 1
   pct: number; // ratio * 100
   oneIn: number; // 1 ÷ ratio
-  basis: "applications" | "shares" | "subscription";
+  /** applications = asli count; estimate = lots se andaza (asli chance isse thoda zyada); subscription = sirf x se */
+  basis: "applications" | "estimate" | "subscription";
+  verified: boolean; // 2+ sources ne same application count diya
+  sources: string[];
 }
 
 export function getRetailChance(ipo: Ipo): RetailChance | null {
   let reserved = 0;
   let applied = 0;
   let basis: RetailChance["basis"] = "subscription";
+  let verified = false;
+  let sources: string[] = [];
 
   if (ipo.retailAppsReserved && ipo.retailAppsApplied) {
     reserved = ipo.retailAppsReserved;
     applied = ipo.retailAppsApplied;
     basis = "applications";
+    verified = !!ipo.retailAppsVerified;
+    sources = ipo.retailAppsSources ?? ["nse"];
   } else if (ipo.retailSharesOffered && ipo.retailSharesBid) {
+    // shares ratio = lots ratio. Applications <= lots, isliye asli chance isse kam nahi hoga
     reserved = ipo.retailSharesOffered;
     applied = ipo.retailSharesBid;
-    basis = "shares";
+    basis = "estimate";
   } else if (ipo.retailSub > 0) {
     reserved = 1;
     applied = ipo.retailSub;
@@ -74,7 +83,7 @@ export function getRetailChance(ipo: Ipo): RetailChance | null {
   }
 
   const ratio = Math.min(1, reserved / applied);
-  return { reserved, applied, ratio, pct: ratio * 100, oneIn: 1 / ratio, basis };
+  return { reserved, applied, ratio, pct: ratio * 100, oneIn: 1 / ratio, basis, verified, sources };
 }
 
 export const fmtRatioX = (r: number) => `${r >= 0.1 ? r.toFixed(2) : r.toFixed(3)}x`;
@@ -229,7 +238,7 @@ export function RetailChanceBox({ ipo }: { ipo: Ipo }) {
         <p
           className={`
             text-xs font-semibold text-slate-700
-          `}>Retail allotment chance</p>
+                      `}>Retail allotment chance</p>
         <p className="text-[11px] text-slate-500 mt-0.5">
           Bidding shuru hone ke baad yahan dikhega.
         </p>
@@ -241,9 +250,18 @@ export function RetailChanceBox({ ipo }: { ipo: Ipo }) {
   const basisText =
     c.basis === "applications"
       ? `${fmtNum(c.reserved)} reserved ÷ ${fmtNum(c.applied)} applied (applications)`
-      : c.basis === "shares"
-        ? `${fmtNum(c.reserved)} reserved ÷ ${fmtNum(c.applied)} bid (shares)`
+      : c.basis === "estimate"
+        ? `~${fmtNum(Math.floor(c.reserved / Math.max(1, ipo.lotSize || 1)))} reserved ÷ ~${fmtNum(Math.round(c.applied / Math.max(1, ipo.lotSize || 1)))} lots bid`
         : `1 ÷ ${fmtNum(c.applied)}x retail subscription`;
+  const srcText =
+    c.basis === "applications"
+      ? c.verified
+        ? `✓ Verified: ${c.sources.join(" + ")}`
+        : `1 source (${c.sources.join(", ")}), verify nahi hua`
+      : "Approx: application count nahi mila, lots se andaza. Asli chance isse thoda zyada ho sakta hai.";
+  const liveAt = ipo.retailLiveAt
+    ? new Date(ipo.retailLiveAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" })
+    : null;
 
   return (
     <div className={`rounded-2xl border px-4 py-3 ${tone.soft}`}>
@@ -269,6 +287,10 @@ export function RetailChanceBox({ ipo }: { ipo: Ipo }) {
         />
       </div>
       <p className="text-[11px] text-slate-500 mt-2">{basisText}</p>
+      <p className={`text-[10px] mt-0.5 ${c.basis === "applications" && c.verified ? "text-emerald-700" : "text-slate-400"}`}>
+        {srcText}
+        {liveAt ? ` · update ${liveAt} IST` : ""}
+      </p>
     </div>
   );
 }
@@ -336,7 +358,7 @@ export function ListingPriceBox({ ipo }: { ipo: Ipo }) {
 }
 
 export function IpoCard({ ipo }: { ipo: Ipo }) {
-  const over = overallOf(ipo);
+    const over = overallOf(ipo);
   const closing = closesLabel(ipo);
 
   return (
@@ -456,7 +478,7 @@ export function BreakupTable({ ipo }: { ipo: Ipo }) {
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr
+                    <tr
                 key={r.label}
                 className={`border-t border-slate-100 ${r.label === "Total" ? "font-bold bg-slate-50" : ""}`}
               >
@@ -524,6 +546,7 @@ export function RetailAppsBox({ ipo }: { ipo: Ipo }) {
   }
   if (!(reserved > 0) || !(applied > 0)) return null;
   const times = Math.round((applied / reserved) * 100) / 100;
+  const verified = exact && !!ipo.retailAppsVerified;
   return (
     <div className="mt-3 rounded-2xl border border-slate-200 px-4 py-3">
       <div className="flex items-center justify-between">
@@ -536,15 +559,34 @@ export function RetailAppsBox({ ipo }: { ipo: Ipo }) {
       </div>
       <div className="grid grid-cols-2 gap-2 mt-2">
         <InfoBox label="Reserved applications" value={fmtNum(reserved)} />
-        <InfoBox label="Applied applications" value={fmtNum(applied)} />
+        <InfoBox label={exact ? "Applied applications" : "Lots bid (approx)"} value={fmtNum(applied)} />
       </div>
-      {!exact && (
+      {exact ? (
+        <p className={`text-[10px] mt-2 ${verified ? "text-emerald-700" : "text-slate-400"}`}>
+          {verified
+            ? `✓ ${(ipo.retailAppsSources ?? []).join(" + ")} ne same count diya`
+            : `Source: ${(ipo.retailAppsSources ?? ["nse"]).join(", ")} (abhi sirf 1 source, verify nahi hua)`}
+        </p>
+      ) : (
         <p className="text-[10px] text-slate-400 mt-2">
-          NSE se application count nahi mila, isliye retail shares ÷ lot size se andaza.
+          Application count kisi source se nahi mila, isliye ye lots (retail shares ÷ lot size) se andaza hai.
+          Ek application me 1-13 lots ho sakte hain, isliye asli applications isse kam hongi.
+        </p>
+      )}
+      {ipo.retailSubDisagree && (
+        <p className="text-[10px] text-amber-600 mt-1">
+          Sources ke retail numbers thode alag hain; sabse taaza (bada) number dikha rahe hain.
         </p>
       )}
     </div>
   );
+}
+
+/** Server ka data 60s purana ho sakta hai: page khula ho to provider ka live data use karo */
+export function LiveIpoDetail({ ipo }: { ipo: Ipo }) {
+  const { ipos, usingSample } = useIpos();
+  const live = !usingSample ? ipos.find((i) => i.slug === ipo.slug) : undefined;
+  return <IpoDetailBody ipo={live ?? ipo} />;
 }
 
 export function IpoDetailBody({ ipo }: { ipo: Ipo }) {
@@ -556,7 +598,7 @@ export function IpoDetailBody({ ipo }: { ipo: Ipo }) {
   const lim = hasLot ? lotLimits(ipo, inv) : { min: 1, max: 1 };
   const safeLots = Math.min(lim.max, Math.max(lim.min, lots));
   const shares = safeLots * ipo.lotSize;
-  const invest = shares * ipo.priceHigh;
+    const invest = shares * ipo.priceHigh;
   const over = overallOf(ipo);
   const hasSub = over > 0 || (ipo.qibSub ?? 0) > 0 || ipo.retailSub > 0 || ipo.sniiSub > 0 || ipo.bniiSub > 0;
   const chanceOpen = allotmentChanceOpen(ipo);
@@ -676,7 +718,7 @@ export function IpoDetailBody({ ipo }: { ipo: Ipo }) {
         {/* retail allotment chance: last date se listing se pehle tak */}
         {!listed && (inv === "Retail" || !hasLot) && (
           <div className="mt-4">
-            {chanceOpen ? (
+                        {chanceOpen ? (
               <RetailChanceBox ipo={ipo} />
             ) : (
               <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3">
