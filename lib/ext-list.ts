@@ -15,6 +15,8 @@ const UA =
 export const EXT_LIST_URLS: Array<{ id: string; url: string }> = [
   { id: "chittorgarh", url: "https://www.chittorgarh.com/report/ipo-in-india-list-main-board-sme/82/" },
   { id: "ipowatch", url: "https://ipowatch.in/upcoming-ipo-calendar-ipo-list/" },
+  { id: "ipocentral", url: "https://ipocentral.in/ipo-calendar/" },
+  { id: "ipocentral2", url: "https://ipocentral.in/upcoming-ipos/" },
 ];
 
 export interface ExtIpo {
