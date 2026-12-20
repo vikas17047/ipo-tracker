@@ -1,0 +1,74 @@
+{
+  "rhpUrl": "https://drive.google.com/file/d/1JBu7t_cLAjmBv9U-ogj-tc93AcrmHYjQ/view?usp=drivesdk",
+  "reviewDate": "21 Dec 2026",
+  "riskScore": 51,
+  "riskReasons": [
+    "Revenue is heavily concentrated; the Government of India contributed 96.83% of revenue from operations in Fiscal 2026 and 85.53% in H1 Fiscal 2027.",
+    "Operating cash flows were negative at ₹(1,651.52) million in H1 Fiscal 2027 and ₹(317.07) million in Fiscal 2026 due to growing receivables.",
+    "The planned ₹7,247.80 million Andhra Pradesh campus has not commenced construction, exposing the company to execution delays and coastal operating inexperience.",
+    "Supplier concentration is high, with the top 10 suppliers making up 48.17% of total incurred expenses in Fiscal 2026 without long-term agreements."
+  ],
+  "review": [
+    "Sagar Defence Engineering Limited develops and manufactures autonomous systems across maritime surface, sub-surface, aerial, and land domains. The company's technology is built around its proprietary operating system, GENISYS. A major share of its revenue comes from delivering autonomous platforms, alongside related maintenance, technical support, and lifecycle services.",
+    "The company's financial performance expanded quickly from Fiscal 2024 to Fiscal 2026. Standalone revenue from operations grew from ₹395.01 million in Fiscal 2024 to ₹1,038.77 million in Fiscal 2025, and reached ₹2,545.88 million in Fiscal 2026. For the six-month period ended September 30, 2026, consolidated revenue from operations stood at ₹2,222.41 million. Net profit was negative at ₹(62.60) million in Fiscal 2024, before turning profitable at ₹308.58 million in Fiscal 2025, ₹879.03 million in Fiscal 2026, and ₹1,016.12 million for the six-month period ended September 30, 2026.",
+    "Looking at the balance sheet, total equity rose from ₹(14.37) million in Fiscal 2024 to ₹2,679.78 million in Fiscal 2025, ₹4,514.42 million in Fiscal 2026, and ₹6,518.04 million as of September 30, 2026. Cash flows from operations have faced significant strain due to working capital requirements. Operating cash flows were negative at ₹(105.87) million in Fiscal 2024, positive at ₹201.86 million in Fiscal 2025, and negative at ₹(317.07) million in Fiscal 2026 and ₹(1,651.52) million in the six-month period ended September 30, 2026, driven by higher trade receivables. Financing proceeds have supported these funding gaps.",
+    "A positive aspect of the business is its confirmed Order Book, which stood at ₹8,900.50 million as of September 30, 2026, down from ₹11,078.00 million as of March 31, 2026. The company has also demonstrated high operating margins in recent periods, posting an EBITDA margin of 47.50% in Fiscal 2026 and 60.29% in the six-month period ended September 30, 2026.",
+    "However, the company faces substantial concentration risks. Its top customer, the Government of India, accounted for 85.53% of revenue in the six months ended September 30, 2026, and 96.83% in Fiscal 2026. Operating facilities are concentrated in Chakan, Pune, on leased premises. Furthermore, the company is building a new coastal Manufacturing and Technology Campus in Andhra Pradesh, where it has no previous operating track record.",
+    "The IPO consists of a total offer size of up to ₹34,095.00 million. This comprises a Fresh Issue of up to ₹12,000.00 million and an Offer for Sale of up to ₹22,095.00 million by selling shareholders. The Fresh Issue proceeds are primarily earmarked for capital expenditure to establish the Manufacturing and Technology Campus in Andhra Pradesh (estimated at ₹7,247.80 million). The RHP does not provide the final offer price band or P/E valuation multiples, as these were to be decided prior to issue opening."
+  ],
+  "factorScores": {
+    "profitability": 3,
+    "debt": 4,
+    "valuation": 5,
+    "cashflow": 8,
+    "ofsAndPromoter": 7,
+    "litigation": 1,
+    "concentration": 9,
+    "useOfProceeds": 4
+  },
+  "financials": {
+    "kind": "standard",
+    "periods": [
+      {
+        "label": "FY24",
+        "stub": false
+      },
+      {
+        "label": "FY25",
+        "stub": false
+      },
+      {
+        "label": "FY26",
+        "stub": false
+      },
+      {
+        "label": "6M FY27",
+        "stub": true
+      }
+    ],
+    "revenue": [
+      39.5,
+      103.88,
+      254.59,
+      222.24
+    ],
+    "pat": [
+      -6.26,
+      30.86,
+      87.9,
+      101.61
+    ],
+    "ebitda": [
+      5.29,
+      49.55,
+      120.93,
+      133.99
+    ],
+    "netWorth": [
+      -1.44,
+      267.98,
+      451.44,
+      651.8
+    ]
+  }
+}

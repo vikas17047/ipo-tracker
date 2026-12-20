@@ -1,0 +1,1 @@
+[Financials] Chart ka data nahi bana. Wajah: periods ki ginti galat (0). Auto-retry hoga, ya 'Run workflow' dabao; na chale to scan-free RHP PDF upload karo.
