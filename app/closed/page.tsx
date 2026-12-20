@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { IpoListPage } from "@/components/ipo-list-page";
 
 export const metadata: Metadata = {
-  title: { absolute: "Closed IPO - Final Subscription, Allotment & Listing Date | IPO Tracker" },
+  title: { absolute: "Closed & Listed IPO - Allotment, Listing Price & Listing Gain | IPO Tracker" },
   description:
     "Band ho chuke IPO jo abhi list nahi hue: final subscription, allotment status, listing date aur GMP. Listing ke baad ye IPO Listed tab me chale jaate hain.",
   alternates: { canonical: "/closed" },
@@ -11,11 +11,11 @@ export const metadata: Metadata = {
 export default function ClosedPage() {
   return (
     <IpoListPage
-      statuses={["Closed"]}
+      statuses={["Closed", "Listed"]}
       showCategoryFilter
-      heading="Closed IPO - Allotment aur Listing ka intezaar"
-      intro="Jin IPO ka bidding band ho gaya hai par abhi list nahi hue. Yahan final subscription, allotment aur listing date dekho. Listing hote hi IPO Listed tab me chala jata hai."
-      emptyText="Abhi koi closed IPO nahi hai (sab list ho chuke ya naye issue chal rahe hain)."
+      heading="Closed aur Listed IPO"
+      intro="Band ho chuke IPO: listing se pehle final subscription aur allotment, listing ke baad listing price aur listing gain (plus = green, minus = red)."
+      emptyText="Abhi koi closed ya listed IPO nahi hai."
     />
   );
 }
