@@ -3,7 +3,6 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { IpoProvider } from "@/components/ipo-provider";
 import { Header } from "@/components/header";
-import { NewsFooter } from "@/components/news-footer";
 import { getServerIpos } from "@/lib/ipos";
 import { SITE_NAME, SITE_URL } from "@/lib/config";
 
@@ -66,7 +65,6 @@ export default async function RootLayout({
           <main id="app-scroll" className="flex-1 min-h-0 overflow-y-auto">
             {children}
           </main>
-          <NewsFooter />
         </IpoProvider>
       </body>
     </html>
