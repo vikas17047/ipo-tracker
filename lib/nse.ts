@@ -6,6 +6,7 @@ import {
 } from "./config";
 import { consensus, nseIssueCandidates, type Candidate } from "./consensus";
 import { fetchAllSources } from "./sources";
+import { fetchRetailLive, mergeRetailLive, type LiveCand } from "./retail-live";
 import { fetchExtIpos, type ExtIpo } from "./ext-list";
 import { effectiveStatus } from "./format";
 import { slugify } from "./slug";
@@ -117,7 +118,6 @@ function fmtDMY(ms: number): string {
   const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
   return dd + "-" + mm + "-" + d.getUTCFullYear();
 }
-
 function parsePriceBand(s: string): { low: number; high: number } {
   const nums = (s.match(/\d+(?:\.\d+)?/g) ?? []).map(Number).filter((n) => n > 0);
   if (nums.length === 0) return { low: 0, high: 0 };
@@ -237,7 +237,7 @@ export function subscriptionFromDetail(detail: unknown) {
 
   // Total row kabhi alag unit me aati hai (jaise crore shares). Sabhi categories ke shares jodke
   // sahi Total banate hain, taaki table ke upar-neeche ke numbers mel khayein.
-  const parts = Object.values(rows).filter((r) => r.label !== "Total");
+    const parts = Object.values(rows).filter((r) => r.label !== "Total");
   const sumOff = parts.reduce((s, r) => s + r.offered, 0);
   const sumBid = parts.reduce((s, r) => s + r.bid, 0);
   const tot = rows.Total;
@@ -357,7 +357,7 @@ function extraFromDetail(d: unknown): Extra {
     } else if (/(lot\s*size|market\s*lot)/.test(tl)) {
       if (num(v) > 0) e.lot.push(num(v));
     } else if (/minimum\s*(order|bid)/.test(tl) && /(quantity|qty)/.test(tl)) {
-      if (num(v) > 0 && !e.minQty) e.minQty = num(v);
+          if (num(v) > 0 && !e.minQty) e.minQty = num(v);
     } else if (/allot/.test(tl) && /date/.test(tl) && e.allotMs === undefined) {
       e.allotMs = parseDate(v);
     }
@@ -477,7 +477,7 @@ function build(
       if (/issue.*size|size.*issue|shares?offered|noofsharesoffered|totalshares/i.test(k.replace(/[\s_()-]/g, "")) && num(v) > 0) {
         issueRaw = num(v);
         break;
-      }
+              }
     }
   }
   if (!(issueRaw > 0)) issueRaw = num(pick(raw, ["noOfSharesOffered", "noOfShares", "totalSharesOffered"]));
@@ -597,7 +597,7 @@ function ipoFromExt(r: ExtIpo, today: number): Ipo {
         : "NSE";
   const slug = slugify(r.name);
   return {
-    id: `ext-${slug}`,
+        id: `ext-${slug}`,
     slug,
     name: r.name,
     category: r.category,
@@ -717,7 +717,7 @@ export async function getIpos(
     const symbol = symOf(ipo);
     const series = ipo.id.split("-").pop();
     const path = `/api/ipo-detail?symbol=${encodeURIComponent(symbol)}&series=${series}`;
-    let d: unknown;
+        let d: unknown;
     try {
       d = await nseGet(path, cookie);
     } catch {
@@ -837,7 +837,7 @@ export async function getIpos(
   const extRes = await extPromise;
   dbg.extList = { rows: extRes.rows.length, errors: extRes.errors };
   const coreOf = (n: string) => nameKey(n);
-  let extAdded = 0;
+    let extAdded = 0;
   for (const r of extRes.rows) {
     const rk = coreOf(r.name);
     const sameName = (a: string, b: string) => {
@@ -883,14 +883,27 @@ export async function getIpos(
     usedSlugs.add(ipo.slug);
   }
 
-  // Reserved applications = retail shares reserved / lot size
+  // Retail live data (applications + retail x): Live aur abhi band hue IPO ke liye, kai sources se.
+  // NSE sirf shares deta hai; asli application count aur taaza retail x baaki sources se aata hai.
+  const liveRetail = [...map.values()].filter(
+    (i) =>
+      !BUILDING &&
+      (i.status === "Live" || (i.status === "Closed" && t - (i.closeTs ?? 0) < 5 * DAY)) &&
+      !i.id.startsWith("ext-"),
+  );
+  const liveDbg: Record<string, unknown> = {};
+  await Promise.all(
+    liveRetail.slice(0, 12).map(async (ipo) => {
+      const cands = await withTimeout(fetchRetailLive(ipo.name), 10000, [] as LiveCand[]);
+      mergeRetailLive(ipo, cands);
+      if (debug) liveDbg[ipo.name] = { cands, retailSub: ipo.retailSub, apps: ipo.retailAppsApplied, srcs: ipo.retailAppsSources };
+    }),
+  );
+  if (debug) dbg.retailLive = liveDbg;
+
+  // Reserved applications = retail shares reserved / lot size (har applicant ko kam se kam 1 lot)
   for (const ipo of map.values()) {
-    if (
-      !ipo.retailAppsReserved &&
-      ipo.retailAppsApplied &&
-      ipo.retailSharesOffered &&
-      ipo.lotSize > 0
-    )
+    if (!ipo.retailAppsReserved && ipo.retailSharesOffered && ipo.lotSize > 0)
       ipo.retailAppsReserved = Math.floor(ipo.retailSharesOffered / ipo.lotSize);
   }
 
