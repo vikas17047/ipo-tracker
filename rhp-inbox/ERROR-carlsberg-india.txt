@@ -1,1 +1,1 @@
-[Financials] Chart ka data nahi bana. Wajah: [Gemini] API error (HTTP 404). GEMINI_API_KEY check karo.. Auto-retry hoga, ya 'Run workflow' dabao; na chale to scan-free RHP PDF upload karo.
+[Financials] Chart ka data nahi bana. Wajah: [Gemini] API error (HTTP 404, model gemini-2.0-flash). Model ka naam galat/band ho chuka hai: GEMINI_MODEL secret me sahi model likho (jaise gemini-2.5-flash).. Auto-retry hoga, ya 'Run workflow' dabao; na chale to scan-free RHP PDF upload karo.
