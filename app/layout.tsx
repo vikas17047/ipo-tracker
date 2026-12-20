@@ -44,12 +44,23 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const { ipos, updatedAt } = await getServerIpos();
+  const websiteJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE_NAME,
+    url: SITE_URL,
+    inLanguage: "en-IN",
+  };
   return (
     <html
       lang="en-IN"
       className="h-full antialiased"
     >
       <body className="h-dvh flex flex-col overflow-hidden bg-slate-100 text-slate-900">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd).replace(/</g, "\\u003c") }}
+        />
         <IpoProvider initialIpos={ipos} initialUpdatedAt={updatedAt}>
           <Header />
           <main id="app-scroll" className="flex-1 min-h-0 overflow-y-auto">

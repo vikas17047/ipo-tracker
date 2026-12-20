@@ -22,5 +22,5 @@ export const SOURCE_REVALIDATE_S = 1800;
 /* ------------------------------- SEO -------------------------------- */
 
 /** Apni asli domain yahan (ya Vercel env me NEXT_PUBLIC_SITE_URL) */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://ipo-tracker.vercel.app").replace(/\/$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://ipo-tracker-theta.vercel.app").replace(/\/$/, "");
 export const SITE_NAME = "IPO Tracker";
