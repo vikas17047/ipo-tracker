@@ -518,10 +518,17 @@ export function IpoDetailBody({ ipo }: { ipo: Ipo }) {
   const safeLots = Math.min(lim.max, Math.max(lim.min, lots));
   const shares = safeLots * ipo.lotSize;
   const invest = shares * ipo.priceHigh;
-  const profit = shares * ipo.gmp;
+  const hasGmpEstimate = ipo.gmpKnown || ipo.gmp !== 0;
+  const profit = hasGmpEstimate ? shares * ipo.gmp : null;
   const gv = gmpView(ipo);
   const over = overallOf(ipo);
-  const hasSub = over > 0 || (ipo.qibSub ?? 0) > 0 || ipo.retailSub > 0 || ipo.sniiSub > 0 || ipo.bniiSub > 0;
+  const hasSub =
+    over > 0 ||
+    (ipo.qibSub ?? 0) > 0 ||
+    ipo.retailSub > 0 ||
+    ipo.sniiSub > 0 ||
+    ipo.bniiSub > 0 ||
+    (ipo.niiSub ?? 0) > 0;
   const chanceOpen = allotmentChanceOpen(ipo);
   const closing = closesLabel(ipo);
 
@@ -578,9 +585,15 @@ export function IpoDetailBody({ ipo }: { ipo: Ipo }) {
               )}
             </div>
             {ipo.qibSub !== undefined && <SubBar label="QIB" x={ipo.qibSub} />}
-            <SubBar label="Retail" x={ipo.retailSub} />
-            <SubBar label="sNII" x={ipo.sniiSub} />
-            <SubBar label="bNII" x={ipo.bniiSub} />
+            {ipo.retailSub > 0 && <SubBar label="Retail" x={ipo.retailSub} />}
+            {ipo.sniiSub > 0 || ipo.bniiSub > 0 ? (
+              <>
+                {ipo.sniiSub > 0 && <SubBar label="sNII" x={ipo.sniiSub} />}
+                {ipo.bniiSub > 0 && <SubBar label="bNII" x={ipo.bniiSub} />}
+              </>
+            ) : (
+              ipo.niiSub !== undefined && <SubBar label="NII (combined)" x={ipo.niiSub} />
+            )}
           </div>
         )}
 
@@ -635,11 +648,15 @@ export function IpoDetailBody({ ipo }: { ipo: Ipo }) {
             <div className="grid grid-cols-2 gap-2 mt-4">
               <InfoBox label="Shares" value={fmtNum(shares)} />
               <InfoBox label="Investment" value={fmtMoney(invest)} />
-              <InfoBox label="Est. listing price" value={fmtMoney(m.listingPrice)} />
+              <InfoBox
+                label="Est. listing price"
+                value={hasGmpEstimate ? fmtMoney(m.listingPrice) : "N/A"}
+                tone={hasGmpEstimate ? "text-slate-900" : "text-slate-500"}
+              />
               <InfoBox
                 label="Est. profit (GMP)"
-                value={`${profit > 0 ? "+" : ""}${fmtMoney(profit)}`}
-                tone={profit > 0 ? "text-emerald-600" : profit < 0 ? "text-rose-600" : "text-slate-700"}
+                value={profit === null ? "N/A" : `${profit > 0 ? "+" : ""}${fmtMoney(profit)}`}
+                tone={profit === null ? "text-slate-500" : profit > 0 ? "text-emerald-600" : profit < 0 ? "text-rose-600" : "text-slate-700"}
               />
             </div>
           </>

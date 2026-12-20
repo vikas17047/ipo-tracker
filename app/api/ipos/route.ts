@@ -1,11 +1,18 @@
 import { getIpos } from "@/lib/nse";
 
 export const dynamic = "force-dynamic";
-export const preferredRegion = "bom1";
 export const maxDuration = 30;
 
 export async function GET(req: Request) {
-  const debug = new URL(req.url).searchParams.get("debug") === "1";
+  const debugRequested = new URL(req.url).searchParams.get("debug") === "1";
+  const debugToken = process.env.IPO_DEBUG_TOKEN;
+  const debug = debugRequested && !!debugToken && req.headers.get("authorization") === `Bearer ${debugToken}`;
+
+  // Debug output triggers uncached upstream fetches; do not expose it publicly.
+  if (debugRequested && !debug) {
+    return Response.json({ error: "Not found" }, { status: 404, headers: { "Cache-Control": "no-store" } });
+  }
+
   try {
     const { ipos, warnings, debug: dbg } = await getIpos(debug);
     const ok = ipos.length > 0;

@@ -58,7 +58,12 @@ export function nameKey(s: string): string {
  */
 export function keyMatches(rowKey: string, core: string): boolean {
   if (!core) return false;
-  if (rowKey === core || rowKey.endsWith(" " + core)) return true;
+  if (
+    rowKey === core ||
+    rowKey.endsWith(" " + core) ||
+    (core.split(" ").length >= 2 && rowKey.startsWith(core + " "))
+  )
+    return true;
   const words = rowKey.split(" ");
   for (const n of [3, 2]) {
     if (words.length < n) continue;
