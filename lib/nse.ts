@@ -381,21 +381,15 @@ function build(
   );
   const m: Manual = MANUAL[symbol] ?? {};
 
-  const listingMs = parseDate(str(raw, ["listingDate", "dateOfListing", "ListingDate", "DateOfListing"]));
-  // Past issues feed me open/close nahi hote: listing se T+3 peeche ginke estimate karte hain
+  const feedListingMs = parseDate(str(raw, ["listingDate", "dateOfListing", "ListingDate", "DateOfListing"]));
+  // Past issues feed me dates missing hon to close + T+3 se sirf expected listing date banti hai.
   const closeShow =
-    close ?? (listingMs !== null ? addBusinessDays(listingMs, -3) : null);
+    close ?? (feedListingMs !== null ? addBusinessDays(feedListingMs, -3) : null);
   const openShow =
     open ?? (close === null && closeShow !== null ? addBusinessDays(closeShow, -2) : null);
+  const listingMs = feedListingMs ?? (closeShow !== null ? addBusinessDays(closeShow, 3) : null);
 
-  // Feed ke paas listing date na ho to T+3 (close ke 3 working days baad) estimate karte hain
-  const listingDate =
-    m.listingDate ??
-    (listingMs !== null
-      ? fmtDate(listingMs)
-      : closeShow !== null
-        ? fmtDate(addBusinessDays(closeShow, 3))
-        : "TBA");
+  const listingDate = m.listingDate ?? (listingMs !== null ? fmtDate(listingMs) : "TBA");
   const allotMs = parseDate(str(raw, ["allotmentDate", "dateOfAllotment", "allotmentDt"]));
   const allotmentDate =
     m.allotmentDate ??
@@ -463,12 +457,12 @@ function build(
  * Listing price = listing din ka opening price (NSE historical data).
  * Aaj hi list hua ho aur historical data abhi na ho to live quote ka open use hota hai.
  */
-async function fetchListingPrice(
+async function fetchListingCheck(
   symbol: string,
   category: "Mainboard" | "SME",
   listingMs: number,
   cookie: string,
-): Promise<number | undefined> {
+): Promise<{ listed: boolean; price?: number }> {
   const series = category === "SME" ? "SM" : "EQ";
   const today = todayIST();
   try {
@@ -482,30 +476,35 @@ async function fetchListingPrice(
       "&to=" +
       fmtDMY(Math.min(today, listingMs + 7 * DAY));
     const rows = toArray(await nseGet(path, cookie));
-    const sorted = rows
+    const history = rows
       .map((r) => ({
-        t: parseDate(str(r, ["CH_TIMESTAMP", "mTIMESTAMP", "date"])) ?? 0,
-        open: num(pick(r, ["CH_OPENING_PRICE", "openPrice", "open"])),
+        t: parseDate(str(r, ["CH_TIMESTAMP", "mTIMESTAMP", "date", "Date"])) ?? 0,
+        open: num(pick(r, ["CH_OPENING_PRICE", "openPrice", "open", "OpeningPrice"])),
       }))
-      .filter((r) => r.open > 0)
+      .filter((r) => r.t >= listingMs && r.t <= Math.min(today, listingMs + 7 * DAY))
       .sort((a, b) => a.t - b.t);
-    if (sorted.length) return sorted[0].open;
-  } catch {
-    /* try quote below */
-  }
-  if (listingMs === today) {
-    try {
-      const q = (await nseGet(
-        `/api/quote-equity?symbol=${encodeURIComponent(symbol)}`,
-        cookie,
-      )) as Raw;
-      const open = num(q?.priceInfo?.open);
-      if (open > 0) return open;
-    } catch {
-      /* no listing price yet */
+    if (history.length) {
+      const firstPriced = history.find((row) => row.open > 0);
+      return { listed: true, price: firstPriced?.open };
     }
+  } catch {
+    /* try current quote below */
   }
-  return undefined;
+
+  // A quote confirms the symbol is trading even if historical opening data is unavailable.
+  try {
+    const q = (await nseGet(
+      `/api/quote-equity?symbol=${encodeURIComponent(symbol)}`,
+      cookie,
+    )) as Raw;
+    const open = num(q?.priceInfo?.open);
+    const last = num(q?.priceInfo?.lastPrice ?? q?.priceInfo?.close);
+    if (open > 0 || last > 0)
+      return { listed: true, price: listingMs === today && open > 0 ? open : undefined };
+  } catch {
+    /* no exchange quote means no listing confirmation */
+  }
+  return { listed: false };
 }
 
 /* ------------------------------- MAIN ------------------------------- */
@@ -622,10 +621,10 @@ export async function getIpos(
   await mapConcurrent([...map.values()].filter((ipo) => ipo.status === "Closed" && (listingMsById.get(ipo.id) ?? 0) <= t && ipo.listingDate !== "TBA"), 4, async (ipo) => {
     const lm = listingMsById.get(ipo.id);
     if (!lm) return;
-    const price = await fetchListingPrice(symOf(ipo), ipo.category, lm, cookie);
-    if (price !== undefined) {
+    const result = await fetchListingCheck(symOf(ipo), ipo.category, lm, cookie);
+    if (result.listed) {
       ipo.status = "Listed";
-      ipo.listedAt = price;
+      ipo.listedAt = result.price;
     }
   });
 
@@ -742,15 +741,16 @@ export async function getIpos(
       .map(async (ipo) => {
         const lm = listingMsById.get(ipo.id);
         if (!lm) return;
-        ipo.listedAt = await fetchListingPrice(symOf(ipo), ipo.category, lm, cookie);
+        const result = await fetchListingCheck(symOf(ipo), ipo.category, lm, cookie);
+        ipo.listedAt = result.price;
       }),
   );
 
   const order: Record<Status, number> = { Live: 0, Upcoming: 1, Closed: 2, Listed: 3 };
   const BIG = Number.MAX_SAFE_INTEGER;
   const ipos = [...map.values()]
-    // Upcoming IPO ka price band aksar abhi announce nahi hota, isliye use drop nahi karte
-    .filter((i) => i.name && (i.priceHigh > 0 || i.status === "Upcoming" || i.status === "Live" || i.status === "Closed"))
+    // Price band missing hone par bhi live/upcoming/closed/listed rows retain karo.
+    .filter((i) => i.name)
     .sort((a, b) => {
       if (order[a.status] !== order[b.status]) return order[a.status] - order[b.status];
       if (a.status === "Live") return (a.closeTs ?? BIG) - (b.closeTs ?? BIG); // jo pehle band hoga

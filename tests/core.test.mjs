@@ -66,4 +66,12 @@ test("feed status and dates classify live and upcoming issues", () => {
     classifyFeedStatus({ source: "bse_active", feedStatus: "Active", open: null, close: null, today }),
     "Live",
   );
+  assert.equal(
+    classifyFeedStatus({ source: "current", feedStatus: "", open: null, close: null, today }),
+    "Live",
+  );
+  assert.equal(
+    classifyFeedStatus({ source: "current", feedStatus: "Closed", open: null, close: null, today }),
+    "Closed",
+  );
 });
