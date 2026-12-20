@@ -1,1 +1,1 @@
-[Financials] RHP se chart ka data nahi nikla. Dobara 'Run workflow' dabao ya scan-free RHP PDF upload karo.
+[Financials] Chart ka data nahi bana. Wajah: Expected ',' or ']' after array element in JSON at position 333. Auto-retry hoga, ya 'Run workflow' dabao; na chale to scan-free RHP PDF upload karo.

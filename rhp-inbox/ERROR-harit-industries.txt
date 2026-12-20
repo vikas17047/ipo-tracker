@@ -1,1 +1,1 @@
-[Gemini] abhi busy hai (limit). Thodi der baad Actions me 'Run workflow' dabao.
+[Gemini] API error (HTTP 404). GEMINI_API_KEY check karo.
