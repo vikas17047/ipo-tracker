@@ -441,16 +441,6 @@ export function lotLimits(ipo: Ipo, inv: Investor) {
 export function BreakupTable({ ipo }: { ipo: Ipo }) {
   const rows = ipo.breakup;
   if (!rows || rows.length === 0) return null;
-  const retailApps =
-    ipo.retailAppsReserved && ipo.retailAppsApplied
-      ? { res: ipo.retailAppsReserved, app: ipo.retailAppsApplied, exact: true }
-      : ipo.lotSize > 0 && ipo.retailSharesOffered && ipo.retailSharesBid
-        ? {
-            res: Math.floor(ipo.retailSharesOffered / ipo.lotSize),
-            app: Math.round(ipo.retailSharesBid / ipo.lotSize),
-            exact: false,
-          }
-        : null;
   return (
     <div className="mt-3 rounded-2xl border border-slate-200 overflow-hidden">
       <p className="text-xs font-semibold text-slate-700 px-4 pt-3">Subscription breakup (shares)</p>
@@ -485,9 +475,72 @@ export function BreakupTable({ ipo }: { ipo: Ipo }) {
           </tbody>
         </table>
       </div>
-      {retailApps && (
-        <p className="text-[11px] text-slate-500 px-4 py-2.5 border-t border-slate-100">
-          Retail applications{retailApps.exact ? "" : " (approx)"}: {fmtNum(retailApps.res)} reserved · {fmtNum(retailApps.app)} applied
+    </div>
+  );
+}
+
+/** Subscription ke upar wale bars: breakup table se hi bante hain, isliye dono hamesha mel khate hain */
+export function SubscriptionBars({ ipo }: { ipo: Ipo }) {
+  const rows = (ipo.breakup ?? []).filter((r) => r.label !== "Total" && r.label !== "Employee" && r.times > 0);
+  if (rows.length > 0) {
+    const name: Record<string, string> = {
+      QIB: "QIB",
+      bNII: "bNII (Big HNI, above ₹10 lakh)",
+      sNII: "sNII (Small HNI, ₹2–10 lakh)",
+      NII: "NII (HNI)",
+      Retail: "Retail",
+    };
+    return (
+      <>
+        {rows.map((r) => (
+          <SubBar key={r.label} label={name[r.label] ?? r.label} x={r.times} />
+        ))}
+      </>
+    );
+  }
+  // Breakup nahi mila: jo category figures hain wahi dikhao (khali ho to "—")
+  return (
+    <>
+      <SubBar label="QIB" x={ipo.qibSub ?? 0} />
+      <SubBar label="bNII (Big HNI, above ₹10 lakh)" x={ipo.bniiSub} />
+      <SubBar label="sNII (Small HNI, ₹2–10 lakh)" x={ipo.sniiSub} />
+      <SubBar label="Retail" x={ipo.retailSub} />
+    </>
+  );
+}
+
+/** Retail subscription APPLICATIONS ke hisaab se (shares wale subscription se alag) */
+export function RetailAppsBox({ ipo }: { ipo: Ipo }) {
+  let reserved = 0;
+  let applied = 0;
+  let exact = false;
+  if (ipo.retailAppsReserved && ipo.retailAppsApplied) {
+    reserved = ipo.retailAppsReserved;
+    applied = ipo.retailAppsApplied;
+    exact = true;
+  } else if (ipo.lotSize > 0 && ipo.retailSharesOffered && ipo.retailSharesBid) {
+    reserved = Math.floor(ipo.retailSharesOffered / ipo.lotSize);
+    applied = Math.round(ipo.retailSharesBid / ipo.lotSize);
+  }
+  if (!(reserved > 0) || !(applied > 0)) return null;
+  const times = Math.round((applied / reserved) * 100) / 100;
+  return (
+    <div className="mt-3 rounded-2xl border border-slate-200 px-4 py-3">
+      <div className="flex items-center justify-between">
+        <p className="text-xs font-semibold text-slate-700">
+          Retail subscription (by applications){exact ? "" : " · approx"}
+        </p>
+        <p className={`text-xs font-bold ${times >= 1 ? "text-emerald-600" : "text-amber-600"}`}>
+          {fmtNum(times)}x
+        </p>
+      </div>
+      <div className="grid grid-cols-2 gap-2 mt-2">
+        <InfoBox label="Reserved applications" value={fmtNum(reserved)} />
+        <InfoBox label="Applied applications" value={fmtNum(applied)} />
+      </div>
+      {!exact && (
+        <p className="text-[10px] text-slate-400 mt-2">
+          NSE se application count nahi mila, isliye retail shares ÷ lot size se andaza.
         </p>
       )}
     </div>
@@ -545,16 +598,13 @@ export function IpoDetailBody({ ipo }: { ipo: Ipo }) {
           <InfoBox label="Exchange" value={ipo.exchange} />
         </div>
 
-        {/* subscription: har IPO me 4 category (QIB, bNII, sNII, Retail) */}
+        {/* subscription: breakup table se hi bars bante hain */}
         <div className="mt-4 rounded-2xl border border-slate-200 px-4 py-3 space-y-2.5">
           <div className="flex items-center justify-between">
             <p className="text-xs font-semibold text-slate-700">Subscription</p>
             {over > 0 && <p className="text-xs font-bold text-slate-800">Overall {fmtNum(over)}x</p>}
           </div>
-          <SubBar label="QIB" x={ipo.qibSub ?? 0} />
-          <SubBar label="bNII (Big HNI, above ₹10 lakh)" x={ipo.bniiSub} />
-          <SubBar label="sNII (Small HNI, ₹2–10 lakh)" x={ipo.sniiSub} />
-          <SubBar label="Retail" x={ipo.retailSub} />
+          <SubscriptionBars ipo={ipo} />
           {!hasSub && (
             <p className="text-[11px] text-slate-500">
               Bidding shuru hone ke baad (ya data milte hi) yahan dikhega.
@@ -563,6 +613,7 @@ export function IpoDetailBody({ ipo }: { ipo: Ipo }) {
         </div>
 
         <BreakupTable ipo={ipo} />
+        <RetailAppsBox ipo={ipo} />
 
         {/* calculator (list ho chuke IPO ke liye nahi) */}
         {!listed && hasLot && (
@@ -578,7 +629,7 @@ export function IpoDetailBody({ ipo }: { ipo: Ipo }) {
                   }`}
                 >
                   {i}
-    </button>
+                </button>
               ))}
             </div>
 
