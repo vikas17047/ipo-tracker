@@ -46,6 +46,12 @@ The optional `IPO_DEBUG_TOKEN` server environment variable protects `/api/ipos?d
 
 ## Deployment
 
-Deploy as a Next.js application (for example, on Vercel). Set `NEXT_PUBLIC_SITE_URL` to the canonical public origin so metadata, robots.txt, and the sitemap use the deployed domain. Configure `GEMINI_API_KEY` as a GitHub Actions repository secret to enable AI summaries and RHP reviews. No secrets belong in `NEXT_PUBLIC_*` variables.
+Deploy as a Next.js application (for example, on Vercel). The canonical domain is `https://ipo-tracker-theta.vercel.app`; set `NEXT_PUBLIC_SITE_URL` to that exact HTTPS origin in Vercel if the variable is already configured. This value controls canonical URLs, Open Graph URLs, robots.txt, sitemap links, and structured data. Configure `GEMINI_API_KEY` as a GitHub Actions repository secret to enable AI summaries and RHP reviews. No secrets belong in `NEXT_PUBLIC_*` variables.
 
-The CI workflow runs tests, lint, and a production build on pull requests and pushes to `main`.
+### Search indexing after launch
+
+1. Open the deployed `/robots.txt` and `/sitemap.xml` to confirm they use the canonical domain.
+2. Add the site to Google Search Console and submit `https://ipo-tracker-theta.vercel.app/sitemap.xml`.
+3. Use URL Inspection to request indexing for the home page and key IPO pages. Indexing and organic traffic take time; metadata and structured data do not guarantee ranking.
+
+The CI workflow runs tests, lint, and a production build on pull requests and pushes to `main`. The IPO detail pages include per-page metadata and breadcrumb structured data; the site also publishes `WebSite` structured data. These changes do not alter the visible design.
