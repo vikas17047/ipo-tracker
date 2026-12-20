@@ -2,13 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { Category, Status } from "@/lib/types";
-import {
-  IconSearch,
-  IpoCard,
-  TopRetailSection,
-  fmtPct,
-  getMetrics,
-} from "@/components/ipo-ui";
+import { IconSearch, IpoCard, TopRetailSection } from "@/components/ipo-ui";
 import { useIpos } from "@/components/ipo-provider";
 
 interface Props {
@@ -23,16 +17,6 @@ interface Props {
   /** Page ka H1 aur chhota intro (SEO) */
   heading: string;
   intro: string;
-}
-
-function StatCard({ label, value, sub }: { label: string; value: string; sub?: string }) {
-  return (
-    <div className="rounded-2xl bg-white border border-slate-200 px-3 py-2.5 shadow-sm">
-      <p className="text-[11px] text-slate-500">{label}</p>
-      <p className="text-lg font-bold text-slate-900 leading-tight mt-0.5">{value}</p>
-      {sub && <p className="text-[11px] text-slate-500 truncate mt-0.5">{sub}</p>}
-    </div>
-  );
 }
 
 export function IpoListPage({
@@ -79,14 +63,6 @@ export function IpoListPage({
 
   const isListing = statuses.length === 1 && statuses[0] === "Listed";
   const showStats = !isListing && !isClosedPage;
-  const liveCount = base.filter((i) => i.status === "Live").length;
-  const upcomingCount = base.filter((i) => i.status === "Upcoming").length;
-  const gmps = base.filter(
-    (i) => (i.status === "Live" || i.status === "Upcoming") && i.gmp !== 0,
-  );
-  const bestGmp = gmps.length
-    ? gmps.reduce((a, b) => (getMetrics(b).gainPct > getMetrics(a).gainPct ? b : a))
-    : null;
   const topRetail = base
     .filter((i) => i.status === "Live" && i.retailSub > 0)
     .sort((x, y) => y.retailSub - x.retailSub)
@@ -106,18 +82,6 @@ export function IpoListPage({
     <div className="mx-auto max-w-3xl px-4 py-4">
       <h1 className="text-xl font-extrabold text-slate-900">{heading}</h1>
       <p className="text-[13px] text-slate-600 mt-1 mb-4">{intro}</p>
-
-      {showStats && (
-        <div className="grid grid-cols-3 gap-2 mb-4">
-          <StatCard label="Live now" value={String(liveCount)} />
-          <StatCard label="Upcoming" value={String(upcomingCount)} />
-          <StatCard
-            label="Best GMP"
-            value={bestGmp ? fmtPct(getMetrics(bestGmp).gainPct) : "—"}
-            sub={bestGmp?.name}
-          />
-        </div>
-      )}
 
       {showStats && <TopRetailSection items={topRetail} />}
 
