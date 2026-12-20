@@ -13,7 +13,7 @@ const OUT_DIR = "data/reviews";
 const BASE = process.env.GEMINI_BASE || "https://generativelanguage.googleapis.com";
 const MODELS = process.env.GEMINI_MODEL
   ? [process.env.GEMINI_MODEL]
-  : ["gemini-2.5-flash", "gemini-3.5-flash", "gemini-2.5-flash-lite"];
+  : ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
 const LANG =
   process.env.REVIEW_LANG ||
   "simple, clear English that a first-time retail investor can follow (short sentences, easy words; keep terms like IPO, RHP, SEBI, OFS, P/E as they are)";
@@ -250,11 +250,20 @@ async function callGemini(apiKey, text, system = SYSTEM, schema = SCHEMA, maxTok
       continue;
     }
     if ([400, 403, 404].includes(r.status) && modelIdx < MODELS.length - 1) {
-      console.warn(`  Gemini ${model} HTTP ${r.status} -> agla model try kar rahe hain`);
+      const b = await r.text().catch(() => "");
+      console.warn(`  Gemini ${model} HTTP ${r.status} -> agla model try kar rahe hain. ${b.slice(0, 200)}`);
       modelIdx++;
       continue;
     }
-    if (!r.ok) throw new Error(`[Gemini] API error (HTTP ${r.status}). GEMINI_API_KEY check karo.`);
+    if (!r.ok) {
+      const b = await r.text().catch(() => "");
+      console.warn(`  Gemini ${model} HTTP ${r.status}: ${b.slice(0, 300)}`);
+      throw new Error(
+        `[Gemini] API error (HTTP ${r.status}, model ${model}). ${
+          r.status === 404 ? "Model ka naam galat/band ho chuka hai: GEMINI_MODEL secret me sahi model likho (jaise gemini-2.5-flash)." : "GEMINI_API_KEY check karo."
+        }`,
+      );
+    }
     const j = await r.json();
     const out = (j?.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? "").join("");
     return JSON.parse(out.replace(/^```json|```$/g, "").trim());
@@ -490,6 +499,7 @@ function writeError(slug, msg) {
 }
 
 async function processOne(apiKey, file) {
+  modelIdx = 0;
   const ext = path.extname(file).toLowerCase();
   // File ka naam khud theek kar dete hain: chhote letters, "-", aur limited/ltd hata ke (site ke slug jaisa)
   const slug = slugFromFile(path.basename(file, ext));
