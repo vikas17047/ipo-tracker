@@ -27,7 +27,15 @@ export function issueSizeText(ipo: Ipo): string {
 }
 
 export function overallOf(ipo: Ipo): number {
-  return ipo.overallSub && ipo.overallSub > 0 ? ipo.overallSub : 0;
+  if (ipo.overallSub && ipo.overallSub > 0) return ipo.overallSub;
+  // "Total" row na mile to breakup ke shares se nikalo (total bid / total offered)
+  const rows = (ipo.breakup ?? []).filter((r) => r.label !== "Total");
+  const offered = rows.reduce((s, r) => s + (r.offered > 0 ? r.offered : 0), 0);
+  const bid = rows.reduce((s, r) => s + (r.bid > 0 ? r.bid : 0), 0);
+  if (offered > 0 && bid > 0) return Math.round((bid / offered) * 100) / 100;
+  // Breakup bhi na ho to jo category figures hain unme sabse bada (sirf dikhane ke liye, blank se behtar)
+  const cats = [ipo.qibSub ?? 0, ipo.bniiSub, ipo.sniiSub, ipo.retailSub].filter((x) => x > 0);
+  return cats.length ? Math.max(...cats) : 0;
 }
 
 export const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
