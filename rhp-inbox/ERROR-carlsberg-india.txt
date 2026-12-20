@@ -1,1 +1,1 @@
-[Financials] Chart ka data nahi bana. Wajah: Expected ',' or ']' after array element in JSON at position 333. Auto-retry hoga, ya 'Run workflow' dabao; na chale to scan-free RHP PDF upload karo.
+[Financials] Chart ka data nahi bana. Wajah: [Gemini] API error (HTTP 404). GEMINI_API_KEY check karo.. Auto-retry hoga, ya 'Run workflow' dabao; na chale to scan-free RHP PDF upload karo.
