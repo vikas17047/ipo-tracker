@@ -8,7 +8,7 @@ import {
   fmtNum,
   fmtPct,
   getMetrics,
-  gmpView,
+  issueSizeText,
   overallOf,
   daysToClose,
   closesLabel,
@@ -19,7 +19,7 @@ export {
   fmtNum,
   fmtPct,
   getMetrics,
-  gmpView,
+  issueSizeText,
   overallOf,
   MON,
   DAY_MS,
@@ -336,7 +336,6 @@ export function ListingPriceBox({ ipo }: { ipo: Ipo }) {
 }
 
 export function IpoCard({ ipo }: { ipo: Ipo }) {
-  const gv = gmpView(ipo);
   const over = overallOf(ipo);
   const closing = closesLabel(ipo);
 
@@ -382,24 +381,11 @@ export function IpoCard({ ipo }: { ipo: Ipo }) {
               : `₹${ipo.priceLow}–${ipo.priceHigh}`
           }
         />
-        <InfoBox
-          label="Issue size"
-          value={ipo.issueSizeCr > 0 ? `₹${fmtNum(ipo.issueSizeCr)} Cr` : "—"}
-        />
+        <InfoBox label="Issue size" value={issueSizeText(ipo)} />
       </div>
 
-      <div className="flex items-center justify-between mt-3 text-[12px]">
-        {ipo.status !== "Listed" ? (
-          <div>
-            <span className="text-slate-500">GMP </span>
-            <span className={`font-bold ${gv.tone}`}>{gv.text}</span>
-          </div>
-        ) : (
-          <span />
-        )}
-        <div className="text-slate-500">
-          {ipo.openDate} → {ipo.closeDate}
-        </div>
+      <div className="mt-3 text-[12px] text-slate-500">
+        {ipo.openDate} → {ipo.closeDate}
       </div>
 
       {ipo.status === "Listed" && <ListingPriceBox ipo={ipo} />}
@@ -407,7 +393,7 @@ export function IpoCard({ ipo }: { ipo: Ipo }) {
       <div className="flex gap-2 mt-4">
         <Link
           href={`/ipo/${ipo.slug}`}
-          aria-label={`${ipo.name} IPO details, GMP aur allotment`}
+          aria-label={`${ipo.name} IPO details aur allotment`}
           className={`
             flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl
             bg-emerald-600 text-white text-sm font-semibold py-2.5 active:scale-[0.98]
@@ -518,8 +504,6 @@ export function IpoDetailBody({ ipo }: { ipo: Ipo }) {
   const safeLots = Math.min(lim.max, Math.max(lim.min, lots));
   const shares = safeLots * ipo.lotSize;
   const invest = shares * ipo.priceHigh;
-  const profit = shares * ipo.gmp;
-  const gv = gmpView(ipo);
   const over = overallOf(ipo);
   const hasSub = over > 0 || (ipo.qibSub ?? 0) > 0 || ipo.retailSub > 0 || ipo.sniiSub > 0 || ipo.bniiSub > 0;
   const chanceOpen = allotmentChanceOpen(ipo);
@@ -552,37 +536,31 @@ export function IpoDetailBody({ ipo }: { ipo: Ipo }) {
                 : `₹${ipo.priceLow}–${ipo.priceHigh}`
             }
           />
-          <InfoBox
-            label="Issue size"
-            value={ipo.issueSizeCr > 0 ? `₹${fmtNum(ipo.issueSizeCr)} Cr` : "—"}
-          />
+          <InfoBox label="Issue size" value={issueSizeText(ipo)} />
           <InfoBox label="Lot size" value={hasLot ? `${fmtNum(ipo.lotSize)} shares` : "—"} />
           <InfoBox label="Min investment" value={hasLot ? fmtMoney(m.lotAmount) : "—"} />
           <InfoBox label="Open → Close" value={`${ipo.openDate} → ${ipo.closeDate}`} />
           <InfoBox label="Allotment date" value={ipo.allotmentDate || "TBA"} />
           <InfoBox label="Listing date" value={ipo.listingDate || "TBA"} />
-          {!listed ? (
-            <InfoBox label="GMP" value={gv.text} tone={gv.tone} />
-          ) : (
-            <InfoBox label="Exchange" value={ipo.exchange} />
-          )}
+          <InfoBox label="Exchange" value={ipo.exchange} />
         </div>
 
-        {/* subscription */}
-        {hasSub && (
-          <div className="mt-4 rounded-2xl border border-slate-200 px-4 py-3 space-y-2.5">
-            <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold text-slate-700">Subscription</p>
-              {over > 0 && (
-                <p className="text-xs font-bold text-slate-800">Overall {fmtNum(over)}x</p>
-              )}
-            </div>
-            {ipo.qibSub !== undefined && <SubBar label="QIB" x={ipo.qibSub} />}
-            <SubBar label="Retail" x={ipo.retailSub} />
-            <SubBar label="sNII" x={ipo.sniiSub} />
-            <SubBar label="bNII" x={ipo.bniiSub} />
+        {/* subscription: har IPO me 4 category (QIB, bNII, sNII, Retail) */}
+        <div className="mt-4 rounded-2xl border border-slate-200 px-4 py-3 space-y-2.5">
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-semibold text-slate-700">Subscription</p>
+            {over > 0 && <p className="text-xs font-bold text-slate-800">Overall {fmtNum(over)}x</p>}
           </div>
-        )}
+          <SubBar label="QIB" x={ipo.qibSub ?? 0} />
+          <SubBar label="bNII (Big HNI, above ₹10 lakh)" x={ipo.bniiSub} />
+          <SubBar label="sNII (Small HNI, ₹2–10 lakh)" x={ipo.sniiSub} />
+          <SubBar label="Retail" x={ipo.retailSub} />
+          {!hasSub && (
+            <p className="text-[11px] text-slate-500">
+              Bidding shuru hone ke baad (ya data milte hi) yahan dikhega.
+            </p>
+          )}
+        </div>
 
         <BreakupTable ipo={ipo} />
 
@@ -600,7 +578,7 @@ export function IpoDetailBody({ ipo }: { ipo: Ipo }) {
                   }`}
                 >
                   {i}
-                </button>
+    </button>
               ))}
             </div>
 
@@ -635,12 +613,6 @@ export function IpoDetailBody({ ipo }: { ipo: Ipo }) {
             <div className="grid grid-cols-2 gap-2 mt-4">
               <InfoBox label="Shares" value={fmtNum(shares)} />
               <InfoBox label="Investment" value={fmtMoney(invest)} />
-              <InfoBox label="Est. listing price" value={fmtMoney(m.listingPrice)} />
-              <InfoBox
-                label="Est. profit (GMP)"
-                value={`${profit > 0 ? "+" : ""}${fmtMoney(profit)}`}
-                tone={profit > 0 ? "text-emerald-600" : profit < 0 ? "text-rose-600" : "text-slate-700"}
-              />
             </div>
           </>
         )}
@@ -667,7 +639,7 @@ export function IpoDetailBody({ ipo }: { ipo: Ipo }) {
         )}
 
         <p className="text-[10px] text-slate-400 mt-4">
-          GMP grey market ka anumaan hai, guarantee nahi. Investment se pehle khud research karein.
+          Investment se pehle khud research karein. Ye jaankari sirf information ke liye hai.
         </p>
       </div>
     </div>
@@ -711,4 +683,4 @@ export function TopRetailSection({ items }: { items: Ipo[] }) {
       </div>
     </section>
   );
-                }
+}
