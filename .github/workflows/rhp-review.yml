@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - "rhp-inbox/**"
+  schedule:
+    - cron: "40 */3 * * *" # har 3 ghante: inbox me kuch bacha ho (limit/error) to khud dobara koshish
   workflow_dispatch: {} # Actions tab se haath se bhi chala sakte ho (retry ke liye)
 
 permissions:
@@ -16,7 +18,7 @@ concurrency:
 jobs:
   review:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
