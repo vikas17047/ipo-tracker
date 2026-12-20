@@ -6,7 +6,7 @@ import { getIpoBySlug } from "@/lib/ipos";
 import { SITE_NAME, SITE_URL } from "@/lib/config";
 import { faqFor, seoDescription, seoTitle } from "@/lib/seo";
 import { getReview } from "@/lib/reviews";
-import { IpoReviewSection } from "@/components/ipo-review";
+import { IpoReviewSection, FinancialPending } from "@/components/ipo-review";
 
 export const revalidate = 60;
 
@@ -50,7 +50,7 @@ export default async function IpoPage({ params }: Props) {
   const review = await getReview(ipo.slug);
   const moreIpos = related.slice(0, 3);
   const listPath =
-    ipo.status === "Listed" ? "/listed" : ipo.status === "Closed" ? "/closed" : ipo.category === "SME" ? "/sme" : "/";
+    ipo.status === "Listed" || ipo.status === "Closed" ? "/closed" : ipo.category === "SME" ? "/sme" : "/";
   const listLabel =
     ipo.status === "Listed"
       ? "Listed IPO"
@@ -106,7 +106,17 @@ export default async function IpoPage({ params }: Props) {
 
       <IpoDetailBody ipo={ipo} />
 
-      {review && <IpoReviewSection name={ipo.name} review={review} />}
+      {review ? (
+        <IpoReviewSection name={ipo.name} review={review} />
+      ) : (
+        <section className="mt-6" aria-labelledby="review-h">
+          <h2 id="review-h" className="text-xl font-bold text-slate-900 mb-1">
+            {ipo.name} IPO Review
+          </h2>
+          <p className="text-[13px] text-slate-500">RHP review abhi add nahi hua.</p>
+          <FinancialPending />
+        </section>
+      )}
 
       {faqs.length > 0 && (
         <section className="mt-6" aria-labelledby="faq-h">
