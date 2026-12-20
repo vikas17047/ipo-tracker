@@ -52,10 +52,10 @@ export const SOURCES: Adapter[] = [
 
 type Link = { key: string; url: string };
 
-async function fetchText(url: string, ms = 7000): Promise<string> {
+async function fetchText(url: string, ms = 7000, revalidate = SOURCE_REVALIDATE_S): Promise<string> {
   const r = await fetch(url, {
     headers: { "User-Agent": UA, Accept: "text/html,application/xhtml+xml", "Accept-Language": "en-IN,en;q=0.9" },
-    next: { revalidate: SOURCE_REVALIDATE_S },
+    next: { revalidate },
     signal: AbortSignal.timeout(ms),
   });
   if (!r.ok) throw new Error(`${url} -> HTTP ${r.status}`);
@@ -118,7 +118,7 @@ export async function fetchFromSource(
 export interface ExternalResult {
   src: string;
   issueSizeCr: number;
-  lotSize: number;
+    lotSize: number;
   url?: string;
   error?: string;
 }
@@ -137,3 +137,45 @@ export async function fetchAllSources(ipoName: string): Promise<ExternalResult[]
     }),
   );
   }
+
+
+export interface LivePage {
+  src: string;
+  url?: string;
+  text?: string;
+  error?: string;
+}
+
+/**
+ * Live retail data ke liye: har source ka page (ya subscription page) ka text, 60 sec cache.
+ * Chittorgarh ka alag "ipo_subscription" page hota hai jisme category-wise bid details hoti hain.
+ */
+export async function fetchLivePages(ipoName: string, revalidate = 60): Promise<LivePage[]> {
+  const core = nameKey(ipoName);
+  return Promise.all(
+    SOURCES.map(async (a): Promise<LivePage> => {
+      try {
+        const link = (await linksFor(a)).find((l) => keyMatches(l.key, core) || keyMatches(core, l.key));
+        if (!link) return { src: a.id, error: "not found" };
+        const urls =
+          a.id === "chittorgarh" ? [link.url.replace("/ipo/", "/ipo_subscription/"), link.url] : [link.url];
+        let text = "";
+        let used = link.url;
+        for (const u of urls) {
+          try {
+            text = htmlToText(await fetchText(u, 7000, revalidate));
+            used = u;
+            if (text) break;
+          } catch {
+            /* agla url try karo */
+          }
+        }
+        if (!text) return { src: a.id, url: link.url, error: "page empty/blocked" };
+        if (!text.toLowerCase().includes(core.split(" ")[0])) return { src: a.id, error: "wrong page" };
+        return { src: a.id, url: used, text };
+      } catch (e) {
+        return { src: a.id, error: (e as Error).message };
+      }
+    }),
+  );
+}
