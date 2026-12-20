@@ -1,5 +1,6 @@
 import type { IpoReview } from "@/lib/reviews";
 import { RiskMeter } from "@/components/risk-meter";
+import { FactorScoresChart } from "@/components/factor-scores";
 import { FinancialCharts } from "@/components/financial-charts";
 
 export function IpoReviewSection({ name, review }: { name: string; review: IpoReview }) {
@@ -34,6 +35,9 @@ export function IpoReviewSection({ name, review }: { name: string; review: IpoRe
         </div>
 
         <RiskMeter score={review.riskScore} reasons={review.riskReasons} />
+
+        {/* Risk meter ke neeche: factor scores ka graph (har IPO ke liye) */}
+        <FactorScoresChart scores={review.factorScores} source={review.factorSource} />
 
         {review.financials && <FinancialCharts data={review.financials} />}
 
