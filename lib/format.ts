@@ -1,4 +1,4 @@
-import type { Ipo } from "./types";
+import type { Ipo, Status } from "./types";
 
 // Pure helpers (server aur client dono me chalte hain -- yahan "use client" nahi hai)
 
@@ -15,22 +15,15 @@ export function fmtPct(n: number): string {
 }
 
 export function getMetrics(ipo: Ipo) {
-  const listingPrice = ipo.priceHigh + ipo.gmp;
-  const gainPct = ipo.priceHigh > 0 ? (ipo.gmp / ipo.priceHigh) * 100 : 0;
-  const profitPerLot = ipo.gmp * ipo.lotSize;
   const lotAmount = ipo.priceHigh * ipo.lotSize;
-  return { listingPrice, gainPct, profitPerLot, lotAmount };
+  return { lotAmount };
 }
 
-export function gmpView(ipo: Ipo): { text: string; tone: string } {
-  const known = ipo.gmpKnown || ipo.gmp !== 0;
-  if (!known) return { text: "N/A", tone: "text-slate-500" };
-  const g = getMetrics(ipo);
-  const sign = ipo.gmp > 0 ? "+" : ipo.gmp < 0 ? "-" : "";
-  return {
-    text: `${sign}₹${fmtNum(Math.abs(ipo.gmp))} (${fmtPct(g.gainPct)})`,
-    tone: ipo.gmp > 0 ? "text-emerald-600" : ipo.gmp < 0 ? "text-rose-600" : "text-slate-600",
-  };
+/** Issue size ka text. Sirf ek source se mila ho (pakka nahi) to "~" lagta hai. */
+export function issueSizeText(ipo: Ipo): string {
+  if (!(ipo.issueSizeCr > 0)) return "—";
+  const approx = ipo.issueSizeVerified === false ? "~" : "";
+  return `${approx}₹${fmtNum(ipo.issueSizeCr)} Cr`;
 }
 
 export function overallOf(ipo: Ipo): number {
@@ -43,6 +36,21 @@ export const DAY_MS = 86400000;
 export function istToday(): number {
   const d = new Date(Date.now() + 5.5 * 3600 * 1000);
   return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+}
+
+/**
+ * Dates ke hisaab se asli status (aaj ki IST date se).
+ * Feed purani ho ya cache me ho, tab bhi band ho chuka IPO "Closed" me aur
+ * list ho chuka IPO "Listed" me chala jata hai.
+ */
+export function effectiveStatus(i: Ipo): Status {
+  if (i.status === "Listed") return "Listed";
+  const today = istToday();
+  if (i.listingTs && today >= i.listingTs) return "Listed";
+  if (i.closeTs && today > i.closeTs) return "Closed";
+  if (i.openTs && today < i.openTs) return "Upcoming";
+  if (i.openTs && i.closeTs && today >= i.openTs && today <= i.closeTs) return "Live";
+  return i.status;
 }
 
 export function closeTsOf(ipo: Ipo): number | null {
