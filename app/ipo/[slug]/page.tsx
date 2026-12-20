@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { IpoCard, IpoDetailBody } from "@/components/ipo-ui";
+import { IpoCard, LiveIpoDetail } from "@/components/ipo-ui";
 import { getIpoBySlug } from "@/lib/ipos";
 import { SITE_NAME, SITE_URL } from "@/lib/config";
 import { faqFor, seoDescription, seoTitle } from "@/lib/seo";
@@ -104,7 +104,7 @@ export default async function IpoPage({ params }: Props) {
         {ipo.category} · {ipo.exchange}. {seoDescription(ipo)}
       </p>
 
-      <IpoDetailBody ipo={ipo} />
+      <LiveIpoDetail ipo={ipo} />
 
       {review ? (
         <IpoReviewSection name={ipo.name} review={review} />
@@ -117,7 +117,6 @@ export default async function IpoPage({ params }: Props) {
           <FinancialPending />
         </section>
       )}
-
       {faqs.length > 0 && (
         <section className="mt-6" aria-labelledby="faq-h">
           <h2 id="faq-h" className="text-base font-bold text-slate-900 mb-2">
@@ -154,3 +153,5 @@ export default async function IpoPage({ params }: Props) {
     </div>
   );
 }
+
+      
