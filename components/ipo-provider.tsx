@@ -12,6 +12,7 @@ import {
 import type { Ipo } from "@/lib/types";
 import { SAMPLE_IPOS } from "@/lib/sample";
 import { AUTO_REFRESH_MS, HIDE_CLOSED } from "@/lib/config";
+import { effectiveStatus } from "@/lib/format";
 
 interface IpoCtx {
   ipos: Ipo[];
@@ -135,10 +136,14 @@ export function IpoProvider({
     };
   }, [load, initialIpos.length]);
 
-  const ipos = useMemo(
-    () => (HIDE_CLOSED ? all.filter((i) => i.status !== "Closed") : all),
-    [all],
-  );
+  // Status har baar aaj ki date se nikalte hain: band ho chuka IPO turant Closed me, list ho chuka Listed me
+  const ipos = useMemo(() => {
+    const fixed = all.map((i) => {
+      const st = effectiveStatus(i);
+      return st === i.status ? i : { ...i, status: st };
+    });
+    return HIDE_CLOSED ? fixed.filter((i) => i.status !== "Closed") : fixed;
+  }, [all]);
 
   const value = useMemo<IpoCtx>(
     () => ({ ipos, loading, refreshing, usingSample, warnings, updatedAt, refresh: load }),
