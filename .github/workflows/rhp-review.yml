@@ -36,6 +36,9 @@ jobs:
       - name: Review banao
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          # Optional: pehle ye model try hoga. Band ho chuka ho to script khud naya model dhoondh leti hai.
+          # Secret GEMINI_MODEL purana (gemini-2.0-flash) ho to bhi ab problem nahi, par hata dena behtar hai.
+          GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
         run: node scripts/make-review.mjs
 
       - name: Commit if changed
@@ -51,4 +54,5 @@ jobs:
             git pull --rebase
             git push
           fi
+
           
