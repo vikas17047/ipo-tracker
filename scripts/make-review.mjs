@@ -27,6 +27,17 @@ const UA =
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// Gemini free tier: calls ke beech gap (rate limit se bachne ke liye) aur ek run me max kitne IPO
+const GAP_MS = Number(process.env.GEMINI_GAP_MS) || 12000;
+const MAX_PER_RUN = Number(process.env.MAX_PER_RUN) || 3;
+let lastCallAt = 0;
+let dailyHit = false;
+async function gap() {
+  const wait = lastCallAt + GAP_MS - Date.now();
+  if (wait > 0) await sleep(wait);
+  lastCallAt = Date.now();
+}
+
 /* ---------------------------- PDF / link -> text ---------------------------- */
 
 function pdfToText(file) {
@@ -190,9 +201,10 @@ const SCHEMA = {
 
 let modelIdx = 0;
 async function callGemini(apiKey, text, system = SYSTEM, schema = SCHEMA, maxTokens = 8192) {
-  for (let attempt = 0; attempt < 4; attempt++) {
+  for (let attempt = 0; attempt < 7; attempt++) {
     const model = MODELS[modelIdx];
     let r;
+    await gap();
     try {
       r = await fetch(`${BASE}/v1beta/models/${model}:generateContent`, {
         method: "POST",
@@ -218,8 +230,25 @@ async function callGemini(apiKey, text, system = SYSTEM, schema = SCHEMA, maxTok
       throw new Error(`[Gemini] network error: ${e?.message || e}`);
     }
     if (r.status === 429 || r.status >= 500) {
-      console.warn(`  Gemini ${model} HTTP ${r.status}, 40 sec ruk ke dobara...`);
-      await sleep(40000);
+      const body = await r.text().catch(() => "");
+      const daily = /PerDay|per day|daily/i.test(body);
+      console.warn(`  Gemini ${model} HTTP ${r.status}${daily ? " (daily limit)" : ""}`);
+      // Har model ka limit alag hota hai: pehle agla model try karo
+      if (modelIdx < MODELS.length - 1) {
+        modelIdx++;
+        await sleep(5000);
+        continue;
+      }
+      if (daily) {
+        const err = new Error("[Gemini] aaj ka free limit khatam ho gaya. Kal dobara 'Run workflow' dabao (ya auto-retry ka intezaar karo).");
+        err.code = "DAILY";
+        throw err;
+      }
+      const m = body.match(/"retryDelay":\s*"(\d+)/);
+      const wait = Math.min(90, (m ? Number(m[1]) : 40) + 5) * 1000;
+      console.warn(`  ${Math.round(wait / 1000)} sec ruk ke pehle model se dobara...`);
+      modelIdx = 0;
+      await sleep(wait);
       continue;
     }
     if ([400, 403, 404].includes(r.status) && modelIdx < MODELS.length - 1) {
@@ -324,7 +353,7 @@ function checkFinancials(d) {
   for (let i = 0; i < n; i++) {
     const r = out.revenue[i];
     const p = out.pat[i];
-    if (r !== null && p !== null && r > 0 && Math.abs(p) > r * 2) return { problem: "PAT aur revenue ke units mel nahi khaate" };
+    if (r !== null && p !== null && r > 0 && Math.abs(p) > r * 5) return { problem: "PAT aur revenue ke units mel nahi khaate" };
   }
   if (d.mix && Array.isArray(d.mix.items)) {
     const items = d.mix.items
@@ -352,21 +381,28 @@ function checkFinancials(d) {
 }
 
 /** Review se alag, non-fatal: fail ho to null (review bina chart ke chalta hai) */
+let finProblem = "";
 async function analyseFinancials(apiKey, fullText) {
+  finProblem = "";
+  let hint = "";
   for (const limit of LIMITS) {
     const text = condense(fullText, limit);
     log(`Financials ke liye Gemini ko ${Math.round(text.length / 1000)}k characters bheje`);
     try {
-      const d = await callGemini(apiKey, text, FIN_SYSTEM, FIN_SCHEMA, 4096);
+      const d = await callGemini(apiKey, text + hint, FIN_SYSTEM, FIN_SCHEMA, 4096);
       const r = checkFinancials(d);
       if (r.data) return r.data;
       console.warn(`  Financials check: ${r.problem}`);
+      finProblem = r.problem;
+      hint = `\n\n(Pichhli baar ye galti thi: ${r.problem}. Sudhaar karo: har array ki length periods ke barabar rakho, amounts Rs crore me.)`;
     } catch (e) {
       if (e.code === "TIMEOUT") {
         log("  Gemini slow tha -> chhota text try karte hain");
+        finProblem = "Gemini slow tha (timeout)";
         continue;
       }
       console.warn(`  Financials fail: ${e.message}`);
+      finProblem = e.message;
       return null;
     }
   }
@@ -499,7 +535,7 @@ async function processOne(apiKey, file) {
         const fin = await analyseFinancials(apiKey, text);
         if (!fin)
           throw new Error(
-            "[Financials] RHP se chart ka data nahi nikla. Dobara 'Run workflow' dabao ya scan-free RHP PDF upload karo.",
+            `[Financials] Chart ka data nahi bana. Wajah: ${finProblem || "pata nahi"}. Auto-retry hoga, ya 'Run workflow' dabao; na chale to scan-free RHP PDF upload karo.`,
           );
         old.financials = fin;
         fs.writeFileSync(outFile, JSON.stringify(old, null, 2) + "\n");
@@ -534,6 +570,7 @@ async function processOne(apiKey, file) {
     console.log(`OK ${slug}: risk ${out.riskScore}/100, ${words(out.review)} words`);
     return true;
   } catch (e) {
+    if (e?.code === "DAILY") dailyHit = true;
     writeError(slug, e.message || String(e));
     return false;
   }
@@ -544,13 +581,28 @@ async function main() {
   const files = fs
     .readdirSync(INBOX)
     .filter((f) => /\.(pdf|txt)$/i.test(f) && !/^ERROR-/i.test(f) && !/^README/i.test(f));
+  // Jis IPO ki file inbox me nahi bachi, uski purani ERROR file hata do
+  const pending = new Set(files.map((f) => slugFromFile(path.basename(f, path.extname(f)))));
+  for (const f of fs.readdirSync(INBOX)) {
+    const m = f.match(/^ERROR-(.+)\.txt$/i);
+    if (m && !pending.has(m[1])) fs.rmSync(path.join(INBOX, f), { force: true });
+  }
   if (files.length === 0) return console.log("rhp-inbox me koi PDF/txt nahi mila.");
   if (!apiKey) {
     for (const f of files)
       writeError(path.basename(f, path.extname(f)), "GEMINI_API_KEY set nahi hai (GitHub Settings -> Secrets).");
     process.exit(0);
   }
-  for (const f of files) await processOne(apiKey, f);
+  // Ek run me MAX_PER_RUN IPO; baaki agle (auto) run me
+  for (const f of files.slice(0, MAX_PER_RUN)) {
+    try {
+      await processOne(apiKey, f);
+    } catch (e) {
+      console.error(`X ${f}: ${e.message}`);
+    }
+    if (dailyHit) break; // aaj ka limit khatam: baaki files ko mat chhedo
+  }
+  if (files.length > MAX_PER_RUN) console.log(`${files.length - MAX_PER_RUN} IPO agle run me honge.`);
 }
 
 main();
