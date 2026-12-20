@@ -27,7 +27,6 @@ export interface Ipo {
   issueSizeSources?: string[];
   lotSizeVerified?: boolean;
   lotSizeSources?: string[];
-  gmp: number;
   registrar: string;
   allotmentUrl: string;
   retailSub: number;
@@ -40,12 +39,12 @@ export interface Ipo {
   closeTs?: number; // issue close date (UTC midnight ms)
   openTs?: number; // issue open date (UTC midnight ms)
   listingTs?: number; // listing date (UTC midnight ms)
-  gmpKnown?: boolean; // true = GMP source se mila (0 bhi ho sakta hai)
   retailAppsReserved?: number;
   retailAppsApplied?: number;
   retailSharesOffered?: number;
   retailSharesBid?: number;
   qibSub?: number;
+  subscriptionKnown?: { qib: boolean; nii: boolean; retail: boolean; splitNii: boolean; snii: boolean; bnii: boolean };
   breakup?: BreakupRow[];
 }
 

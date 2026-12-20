@@ -27,11 +27,24 @@ export interface Financials {
   customers?: { top5?: Array<number | null>; top10?: Array<number | null> };
 }
 
+export type RiskFactorKey =
+  | "profitability"
+  | "debt"
+  | "valuation"
+  | "cashflow"
+  | "ofsAndPromoter"
+  | "litigation"
+  | "concentration"
+  | "useOfProceeds";
+
+export type RiskFactorScores = Partial<Record<RiskFactorKey, number>>;
+
 export interface IpoReview {
   rhpUrl: string;
   reviewDate: string;
   riskScore: number; // 0 (green) se 100 (red)
   riskReasons: string[];
+  factorScores: RiskFactorScores;
   review: string[]; // har item ek paragraph
   financials: Financials | null;
 }
@@ -105,6 +118,31 @@ export function cleanFinancials(raw: unknown): Financials | null {
   return out;
 }
 
+const FACTOR_KEYS: RiskFactorKey[] = [
+  "profitability",
+  "debt",
+  "valuation",
+  "cashflow",
+  "ofsAndPromoter",
+  "litigation",
+  "concentration",
+  "useOfProceeds",
+];
+
+function cleanFactorScores(raw: unknown): RiskFactorScores {
+  if (!raw || typeof raw !== "object") return {};
+  const values = raw as Record<string, unknown>;
+  const out: RiskFactorScores = {};
+  for (const key of FACTOR_KEYS) {
+    const rawValue = values[key];
+    if (rawValue === null || rawValue === undefined || rawValue === "") continue;
+    if (typeof rawValue !== "number" && typeof rawValue !== "string") continue;
+    const value = Number(rawValue);
+    if (Number.isFinite(value)) out[key] = Math.max(0, Math.min(10, Math.round(value)));
+  }
+  return out;
+}
+
 export async function getReview(slug: string): Promise<IpoReview | null> {
   if (!/^[a-z0-9-]+$/.test(slug)) return null;
   try {
@@ -120,6 +158,7 @@ export async function getReview(slug: string): Promise<IpoReview | null> {
       reviewDate: typeof d.reviewDate === "string" ? d.reviewDate : "",
       riskScore: Number.isFinite(score) ? Math.min(100, Math.max(0, Math.round(score))) : 50,
       riskReasons: clean(d.riskReasons),
+      factorScores: cleanFactorScores(d.factorScores),
       review,
       financials: cleanFinancials(d.financials),
     };

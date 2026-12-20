@@ -1,7 +1,6 @@
 {
-  "_help": "Normally sab kuch auto aata hai (NSE + ipowatch + chittorgarh + ipocentral cross-check). Kisi IPO ka data galat ya blank ho to yahan NSE symbol key banake haath se override karo: gmp, lotSize, issueSizeCr, registrar, listingDate, allotmentDate.",
+  "_help": "IPO data NSE se aata hai aur issue size/lot size cross-check hote hain. Kisi IPO ka data galat ya blank ho to NSE symbol key se lotSize, issueSizeCr, registrar, listingDate, allotmentDate override karo.",
   "EXAMPLESYMBOL": {
-    "gmp": 25,
     "lotSize": 46,
     "registrar": "KFinTech",
     "listingDate": "23 Dec",

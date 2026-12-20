@@ -30,10 +30,7 @@ export const SOURCES: Adapter[] = [
   {
     id: "ipowatch",
     base: "https://ipowatch.in",
-    listUrls: [
-      "https://ipowatch.in/ipo-grey-market-premium-latest-ipo-gmp/",
-      "https://ipowatch.in/upcoming-ipo-calendar-ipo-list/",
-    ],
+    listUrls: ["https://ipowatch.in/upcoming-ipo-calendar-ipo-list/"],
     linkRe: /^(?:https?:\/\/(?:www\.)?ipowatch\.in)?\/((?:ipo\/)?[a-z0-9-]+?-ipo-details)\/?$/i,
   },
   {
