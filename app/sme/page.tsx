@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { IpoListPage } from "@/components/ipo-list-page";
 
 export const metadata: Metadata = {
-  title: { absolute: "SME IPO Today, Subscription Status & Allotment | IPO Tracker" },
+  title: { absolute: "SME IPO Subscription Status, Allotment & Listing Date | IPO Tracker" },
   description:
     "Live aur upcoming SME IPO: subscription status, lot size, issue size, allotment aur listing date.",
   alternates: { canonical: "/sme" },
