@@ -4,7 +4,7 @@ import { IpoListPage } from "@/components/ipo-list-page";
 export const metadata: Metadata = {
   title: { absolute: "Closed IPO - Final Subscription, Allotment & Listing Date | IPO Tracker" },
   description:
-    "Band ho chuke IPO jo abhi list nahi hue: final subscription, allotment status, listing date aur GMP. Listing ke baad ye IPO Listed tab me chale jaate hain.",
+    "Band ho chuke IPO jo abhi list nahi hue: final subscription, allotment status aur listing date. Listing ke baad ye IPO Listed tab me chale jaate hain.",
   alternates: { canonical: "/closed" },
 };
 

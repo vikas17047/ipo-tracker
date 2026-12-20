@@ -2,30 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { consensus } from "../lib/consensus.ts";
 import { parseCr, parseIssueSizeCr, keyMatches, nameKey } from "../lib/text.ts";
-import { getMetrics, gmpView } from "../lib/format.ts";
-
-const ipo = (overrides = {}) => ({
-  id: "TEST-EQ",
-  slug: "test-ipo",
-  name: "Test Limited",
-  category: "Mainboard",
-  status: "Live",
-  exchange: "NSE",
-  openDate: "1 Jan",
-  closeDate: "3 Jan",
-  listingDate: "TBA",
-  priceLow: 100,
-  priceHigh: 110,
-  lotSize: 10,
-  issueSizeCr: 0,
-  gmp: 0,
-  registrar: "Registrar",
-  allotmentUrl: "https://example.com",
-  retailSub: 0,
-  sniiSub: 0,
-  bniiSub: 0,
-  ...overrides,
-});
+import { classifyFeedStatus } from "../lib/ipo-status.ts";
 
 test("consensus requires distinct sources, not merely multiple candidate values", () => {
   const result = consensus(
@@ -67,13 +44,26 @@ test("IPO name matching tolerates legal suffixes and longer source names", () =>
   assert.equal(keyMatches("tata motors", "tata"), false);
 });
 
-test("unknown GMP is distinct from a confirmed zero GMP", () => {
-  assert.equal(gmpView(ipo()).text, "N/A");
-  assert.match(gmpView(ipo({ gmpKnown: true })).text, /₹0/);
+test("closed IPO stays Closed after bidding ends until listing is confirmed", () => {
+  const today = Date.UTC(2026, 11, 20);
+  assert.equal(
+    classifyFeedStatus({ source: "past", feedStatus: "", open: null, close: today - 1, today }),
+    "Closed",
+  );
 });
 
-test("known GMP drives estimated listing price and per-lot profit", () => {
-  const metrics = getMetrics(ipo({ gmp: 15, lotSize: 20 }));
-  assert.equal(metrics.listingPrice, 125);
-  assert.equal(metrics.profitPerLot, 300);
+test("feed status and dates classify live and upcoming issues", () => {
+  const today = Date.UTC(2026, 11, 20);
+  assert.equal(
+    classifyFeedStatus({ source: "current", feedStatus: "", open: today, close: today + 2, today }),
+    "Live",
+  );
+  assert.equal(
+    classifyFeedStatus({ source: "upcoming", feedStatus: "", open: today + 2, close: today + 4, today }),
+    "Upcoming",
+  );
+  assert.equal(
+    classifyFeedStatus({ source: "bse_active", feedStatus: "Active", open: null, close: null, today }),
+    "Live",
+  );
 });

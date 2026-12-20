@@ -47,6 +47,7 @@ export function NewsFooter() {
   const [data, setData] = useState<NewsFile | null>(null);
   const [open, setOpen] = useState(false);
   const [idx, setIdx] = useState(0);
+  const [scrollLift, setScrollLift] = useState(0);
 
   useEffect(() => {
     let alive = true;
@@ -67,6 +68,15 @@ export function NewsFooter() {
     };
   }, []);
 
+  useEffect(() => {
+    const scrollRoot = document.getElementById("app-scroll");
+    if (!scrollRoot) return;
+    const onScroll = () => setScrollLift(Math.min(18, Math.max(0, scrollRoot.scrollTop * 0.025)));
+    onScroll();
+    scrollRoot.addEventListener("scroll", onScroll, { passive: true });
+    return () => scrollRoot.removeEventListener("scroll", onScroll);
+  }, []);
+
   const items = data?.items ?? [];
 
   // band footer me latest headlines ek ek karke badalti rehti hain
@@ -79,7 +89,10 @@ export function NewsFooter() {
   const current = items.length ? items[idx % Math.min(items.length, 5)] : null;
 
   return (
-    <footer className="shrink-0 z-30 bg-white border-t border-slate-200 shadow-[0_-2px_8px_rgba(0,0,0,0.05)] pb-[env(safe-area-inset-bottom)]">
+    <footer
+      className="fixed left-3 right-3 bottom-3 z-30 rounded-2xl bg-white border border-slate-200 shadow-[0_-2px_12px_rgba(0,0,0,0.12)] pb-[env(safe-area-inset-bottom)] transition-transform duration-200"
+      style={{ transform: `translateY(-${scrollLift}px)` }}
+    >
       <div className="mx-auto max-w-3xl">
         {open && (
           <div className="max-h-[50dvh] overflow-y-auto px-4 pt-3 divide-y divide-slate-100">

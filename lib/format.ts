@@ -14,23 +14,8 @@ export function fmtPct(n: number): string {
   return `${n > 0 ? "+" : ""}${n.toFixed(2)}%`;
 }
 
-export function getMetrics(ipo: Ipo) {
-  const listingPrice = ipo.priceHigh + ipo.gmp;
-  const gainPct = ipo.priceHigh > 0 ? (ipo.gmp / ipo.priceHigh) * 100 : 0;
-  const profitPerLot = ipo.gmp * ipo.lotSize;
-  const lotAmount = ipo.priceHigh * ipo.lotSize;
-  return { listingPrice, gainPct, profitPerLot, lotAmount };
-}
-
-export function gmpView(ipo: Ipo): { text: string; tone: string } {
-  const known = ipo.gmpKnown || ipo.gmp !== 0;
-  if (!known) return { text: "N/A", tone: "text-slate-500" };
-  const g = getMetrics(ipo);
-  const sign = ipo.gmp > 0 ? "+" : ipo.gmp < 0 ? "-" : "";
-  return {
-    text: `${sign}₹${fmtNum(Math.abs(ipo.gmp))} (${fmtPct(g.gainPct)})`,
-    tone: ipo.gmp > 0 ? "text-emerald-600" : ipo.gmp < 0 ? "text-rose-600" : "text-slate-600",
-  };
+export function getLotAmount(ipo: Ipo): number {
+  return ipo.priceHigh * ipo.lotSize;
 }
 
 export function overallOf(ipo: Ipo): number {

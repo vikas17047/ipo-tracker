@@ -30,7 +30,6 @@ The home page and IPO detail pages fetch live data server-side and refresh cache
 - `lib/nse.ts` maps NSE feeds into the app's IPO model, derives statuses/dates, and fetches subscription and listing information.
 - `lib/sources.ts` parses the external issue-size and lot-size sources. `lib/consensus.ts` only confirms values supported by the configured number of distinct sources.
 - `data/manual.json` contains exceptional per-symbol overrides. Use the NSE symbol as the key; avoid adding an override unless source data is missing or demonstrably wrong.
-- GMP is an indicative grey-market figure, not an exchange price or reliable forecast. Missing GMP is shown as unavailable.
 - RHP review text and financial charts are AI-extracted from prospectus text. Treat them as informational, verify important figures against the linked RHP, and do not treat the risk score as investment advice.
 
 ### Automated workflows
