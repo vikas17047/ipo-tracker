@@ -237,8 +237,9 @@ function subscriptionFromDetail(detail: unknown) {
   return {
     overallSub: overall || undefined,
     retailSub: retail,
-    sniiSub: snii || nii,
-    bniiSub: bnii || nii,
+    sniiSub: snii,
+    bniiSub: bnii,
+    niiSub: nii || undefined,
     qibSub: qib || undefined,
     breakup: breakup.length ? breakup : undefined,
     retailSharesOffered: retailSharesOffered || undefined,
@@ -517,6 +518,7 @@ function build(
     issueSizeVerified: m.issueSizeCr ? true : undefined,
     lotSizeVerified: m.lotSize ? true : undefined,
     gmp: m.gmp ?? 0,
+    gmpKnown: m.gmp !== undefined ? true : undefined,
     registrar,
     allotmentUrl: regUrl,
     // overall figure is a fallback; detailed numbers are filled in later for open IPOs

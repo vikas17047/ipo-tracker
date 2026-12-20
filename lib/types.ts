@@ -33,6 +33,7 @@ export interface Ipo {
   retailSub: number;
   sniiSub: number;
   bniiSub: number;
+  niiSub?: number; // combined NII when NSE does not split sNII and bNII
   listedAt?: number; // listing price (Rs)
   overallSub?: number; // overall subscription (x)
   allotmentDate?: string;

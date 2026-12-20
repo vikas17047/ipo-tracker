@@ -104,21 +104,25 @@ export function IpoProvider({
     } catch {
       /* ignore */
     }
+    let cacheTimer: ReturnType<typeof setTimeout> | undefined;
     try {
       const raw = initialIpos.length === 0 ? localStorage.getItem("ipo-cache-v2") : null;
       if (raw) {
         const c = JSON.parse(raw) as { ipos?: Ipo[]; updatedAt?: string | null };
         if (c.ipos && c.ipos.length > 0) {
-          hasReal.current = true;
-          setAll(c.ipos);
-          setUpdatedAt(c.updatedAt ?? null);
-          setLoading(false);
+          cacheTimer = setTimeout(() => {
+            if (hasReal.current) return;
+            hasReal.current = true;
+            setAll(c.ipos!);
+            setUpdatedAt(c.updatedAt ?? null);
+            setLoading(false);
+          }, 0);
         }
       }
     } catch {
       /* kharab cache ignore */
     }
-    load();
+    const initialLoadTimer = setTimeout(() => load(), 0);
     // Tab khula ho to har AUTO_REFRESH_MS par silent refresh
     const id = setInterval(() => {
       if (document.visibilityState === "visible") load();
@@ -130,6 +134,8 @@ export function IpoProvider({
     };
     document.addEventListener("visibilitychange", onVis);
     return () => {
+      if (cacheTimer) clearTimeout(cacheTimer);
+      clearTimeout(initialLoadTimer);
       clearInterval(id);
       document.removeEventListener("visibilitychange", onVis);
     };

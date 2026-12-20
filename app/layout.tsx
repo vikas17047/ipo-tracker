@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { IpoProvider } from "@/components/ipo-provider";
 import { Header } from "@/components/header";
@@ -9,16 +8,6 @@ import { SITE_NAME, SITE_URL } from "@/lib/config";
 
 // Server HTML har 60 sec me naya banta hai (IPO data aur SEO text dono taaza)
 export const revalidate = 60;
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -58,7 +47,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en-IN"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className="h-full antialiased"
     >
       <body className="h-dvh flex flex-col overflow-hidden bg-slate-100 text-slate-900">
         <IpoProvider initialIpos={ipos} initialUpdatedAt={updatedAt}>

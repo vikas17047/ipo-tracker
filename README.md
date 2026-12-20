@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# IPO Tracker
 
-## Getting Started
+A Next.js app that tracks Indian mainboard and SME IPOs. Live IPO data is assembled from NSE feeds and cross-checked against IPO Watch, Chittorgarh, and IPO Central; RBI/SEBI news and RHP-based reviews are maintained by GitHub Actions.
 
-First, run the development server:
+## Requirements
+
+- Node.js 22 or newer (the automated tests use Node's built-in TypeScript stripping)
+- npm
+- `pdftotext`/Poppler only when running the RHP review script locally with PDF input
+
+## Local development
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Useful checks:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm test       # unit tests for parsers and data calculations
+npm run lint   # ESLint
+npm run build  # production build
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The home page and IPO detail pages fetch live data server-side and refresh cached data periodically. The `/api/ipos` endpoint serves the current data. The `/api/news` endpoint reads the committed `data/news.json` snapshot.
 
-## Learn More
+## Data and operations
 
-To learn more about Next.js, take a look at the following resources:
+- `lib/nse.ts` maps NSE feeds into the app's IPO model, derives statuses/dates, and fetches subscription and listing information.
+- `lib/sources.ts` parses the external issue-size and lot-size sources. `lib/consensus.ts` only confirms values supported by the configured number of distinct sources.
+- `data/manual.json` contains exceptional per-symbol overrides. Use the NSE symbol as the key; avoid adding an override unless source data is missing or demonstrably wrong.
+- GMP is an indicative grey-market figure, not an exchange price or reliable forecast. Missing GMP is shown as unavailable.
+- RHP review text and financial charts are AI-extracted from prospectus text. Treat them as informational, verify important figures against the linked RHP, and do not treat the risk score as investment advice.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Automated workflows
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The repository has two scheduled/on-demand workflows:
 
-## Deploy on Vercel
+- **Update news** (`.github/workflows/news.yml`): fetches the SEBI and RBI RSS feeds and updates `data/news.json` every six hours. `GEMINI_API_KEY` is optional for this workflow; without it, items are saved without newly generated summaries.
+- **Make IPO review** (`.github/workflows/rhp-review.yml`): processes PDF or link files placed in `rhp-inbox/`, writes `data/reviews/<slug>.json`, and removes successfully processed input files. It requires the repository secret `GEMINI_API_KEY`. For local PDF processing, install Poppler so `pdftotext` is available.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Use the instructions in [`rhp-inbox/README.md`](rhp-inbox/README.md) for filenames and accepted input formats. Failed jobs write an `ERROR-*.txt` message in the inbox; check the Actions run logs for full details.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The optional `IPO_DEBUG_TOKEN` server environment variable protects `/api/ipos?debug=1`. Send it as an `Authorization: Bearer …` header; debug requests are rejected if the token is unset or invalid. Keep this value private.
+
+## Deployment
+
+Deploy as a Next.js application (for example, on Vercel). Set `NEXT_PUBLIC_SITE_URL` to the canonical public origin so metadata, robots.txt, and the sitemap use the deployed domain. Configure `GEMINI_API_KEY` as a GitHub Actions repository secret to enable AI summaries and RHP reviews. No secrets belong in `NEXT_PUBLIC_*` variables.
+
+The CI workflow runs tests, lint, and a production build on pull requests and pushes to `main`.
