@@ -1,0 +1,68 @@
+{
+  "rhpUrl": "https://drive.google.com/file/d/1GjtdlSrCQ4YHuGinh-51r_fUJDwHYJUF/view?usp=drivesdk",
+  "reviewDate": "21 Dec 2026",
+  "riskScore": 47,
+  "riskReasons": [
+    "Revenue is highly concentrated in Maharashtra, accounting for 68.26% in the five-month period ended August 31, 2026 and 74.09% in Fiscal 2026.",
+    "Suppliers are heavily concentrated, with top 10 suppliers contributing 45.92% of material purchases in five months ended August 31, 2026 and 60.89% in Fiscal 2026.",
+    "All manufacturing and finishing facilities are located in Maharashtra, exposing operations to local regional disruptions, state regulations, and natural hazards.",
+    "Total borrowings are high and grew to ₹8,277.54 lakhs as of August 31, 2026, compared to a net worth of ₹7,038.36 lakhs.",
+    "Key operating approvals for the IV - Dyeing Unit are registered in the landlord's name rather than in Harit Industries Limited's own name."
+  ],
+  "review": [
+    "Harit Industries Limited is a fully integrated textile manufacturing player in the home textile sector. Its operations run from weaving yarn to fabric processing, finishing, and dispatching ready-made curtains as well as curtain and upholstery fabrics. The company sells items in both economy and premium segments under brands such as NM Homes and The Home. Manufacturing, warehousing, and finishing activities are concentrated across several rented, owned, and long-term leased units located in Bhiwandi and Thane in Maharashtra.",
+    "The financial performance of the company has shown consistent top-line and bottom-line growth over recent periods. Revenue from operations increased from ₹11,825.69 lakhs in Fiscal 2024 to ₹12,884.24 lakhs in Fiscal 2025, and reached ₹14,010.58 lakhs in Fiscal 2026. For the five-month period ended August 31, 2026, revenue from operations stood at ₹6,562.77 lakhs. Profit after tax rose from ₹734.70 lakhs in Fiscal 2024 to ₹1,217.43 lakhs in Fiscal 2025 and ₹1,410.01 lakhs in Fiscal 2026, with profit after tax for the five months ended August 31, 2026 recorded at ₹670.66 lakhs.",
+    "Looking at the balance sheet, net worth grew from ₹2,700.26 lakhs as of March 31, 2024 to ₹3,917.69 lakhs in Fiscal 2025, ₹6,367.70 lakhs in Fiscal 2026, and stood at ₹7,038.36 lakhs as of August 31, 2026. The company relies significantly on debt to finance operations. Total borrowings stood at ₹6,566.02 lakhs in Fiscal 2024, ₹5,747.65 lakhs in Fiscal 2025, ₹7,970.96 lakhs in Fiscal 2026, and increased to ₹8,277.54 lakhs by August 31, 2026.",
+    "Key strengths include complete in-house integration across weaving, dyeing, embroidery, printing, and finishing, which enables cost control and diverse product ranges. However, the business faces substantial risks. It suffers from heavy geographic concentration, deriving 68.26% of revenue in the five months ended August 31, 2026 and 74.09% in Fiscal 2026 from Maharashtra. Its top 10 suppliers accounted for 45.92% of raw material and consumable purchases in the five-month period ended August 31, 2026 and 60.89% in Fiscal 2026. Moreover, key business approvals for one dyeing unit remain in the landlord's name, and certain promoter group entities operate in similar lines of business without non-compete agreements.",
+    "The IPO consists entirely of a fresh issue aggregating up to ₹6,999.84 lakhs, with no offer for sale component. Out of the net proceeds, the company plans to utilize ₹4,878.00 lakhs towards repayment or pre-payment of certain outstanding loans, with the balance earmarked for general corporate purposes. The price band has been fixed at ₹114.00 to ₹120.00 per share with a face value of ₹10. Basic and diluted EPS stood at ₹9.97 in Fiscal 2026 and ₹4.52 (not annualised) for the five months ended August 31, 2026. Net asset value per share was ₹47.45 as of August 31, 2026. Specific price-to-earnings multiples are not directly stated in the RHP text."
+  ],
+  "factorScores": {
+    "profitability": 2,
+    "debt": 7,
+    "valuation": 5,
+    "cashflow": 5,
+    "ofsAndPromoter": 1,
+    "litigation": 2,
+    "concentration": 8,
+    "useOfProceeds": 7
+  },
+  "financials": {
+    "kind": "standard",
+    "periods": [
+      {
+        "label": "FY24",
+        "stub": false
+      },
+      {
+        "label": "FY25",
+        "stub": false
+      },
+      {
+        "label": "FY26",
+        "stub": false
+      },
+      {
+        "label": "5M FY27",
+        "stub": true
+      }
+    ],
+    "revenue": [
+      118.26,
+      128.84,
+      140.11,
+      65.63
+    ],
+    "pat": [
+      7.35,
+      12.17,
+      14.1,
+      6.71
+    ],
+    "netWorth": [
+      27,
+      39.18,
+      63.68,
+      70.38
+    ]
+  }
+}

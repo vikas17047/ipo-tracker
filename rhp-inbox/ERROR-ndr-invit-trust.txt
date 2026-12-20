@@ -1,1 +1,0 @@
-[Gemini] API error (HTTP 404, model gemini-2.0-flash). Model ka naam galat/band ho chuka hai: GEMINI_MODEL secret me sahi model likho (jaise gemini-2.5-flash).

@@ -1,0 +1,28 @@
+{
+  "rhpUrl": "https://drive.google.com/file/d/19xukg2gNyYvwNMJ6ZSamNUihd6eW8Pv5/view?usp=drivesdk",
+  "reviewDate": "21 Dec 2026",
+  "riskScore": 42,
+  "riskReasons": [
+    "Project SPVs face multiple unquantifiable title litigations alongside direct tax claims of ₹113.44 million and indirect tax claims of ₹26.19 million.",
+    "Post-offer consolidated net debt will stand at approximately ₹12,027.29 million, leaving future growth and capex dependent on market borrowing terms.",
+    "The trust provides no assurance or guarantee regarding future distributions to unitholders, and distribution amounts may decrease or cease entirely.",
+    "The offer includes a ₹3,000.00 million secondary offer for sale by selling unitholder Investcorp India Warehousing IFSC Trust."
+  ],
+  "review": [
+    "NDR InvIT Trust is an infrastructure investment trust registered under the SEBI InvIT Regulations on June 5, 2023. Settled by its sponsor, NDR Warehousing Private Limited, it currently operates as a privately listed InvIT on the NSE. The trust holds an extensive industrial and warehousing footprint across India, comprising portfolio assets held directly and indirectly through 30 Project SPVs and 2 Target SPVs. The trust is undertaking this initial public offering to convert from a private listed infrastructure investment trust into a public infrastructure investment trust, with plans to list its units on both the NSE and BSE.",
+    "Specific historical revenue and profit figures are not disclosed in the provided excerpt of the RHP. However, operational indicators demonstrate steady performance across the asset portfolio. Occupancy rates improved from 95.27% in Fiscal 2024 to 98.00% in Fiscal 2025, 99.76% in Fiscal 2026, and stood at 99.11% for the six-month period ended September 30, 2026. Tenant retention has remained consistent, with renewal rates between 81% and 84% over Fiscal 2024 to Fiscal 2026. The trust's Net Asset Value (NAV) per Unit increased from ₹128.27 in Fiscal 2024 to ₹135.52 in Fiscal 2025, ₹142.03 in Fiscal 2026, and stood at ₹141.75 as of June 30, 2026.",
+    "On the balance sheet side, overall net worth figures are not mentioned in the provided text. Following the completion of the offer, the trust’s total outstanding consolidated net debt is expected to stand at approximately ₹12,027.29 million, representing roughly 14.88% of the total value of InvIT assets net of cash and cash equivalents. Significant capital expenditures were undertaken, with cash outflows for property, plant, equipment, investment property, and intangible assets totaling ₹12,177.73 million between Fiscal 2024 and the three-month period ended June 30, 2026. The trust maintains strong credit profiles, including AAA ratings with a stable outlook from CARE Ratings Limited and India Ratings & Research Private Limited for ₹20,000 million of non-convertible debentures.",
+    "The total IPO size is up to ₹7,500.00 million. This consists of a fresh issue of up to ₹4,500.00 million by the trust and an offer for sale (OFS) of up to ₹3,000.00 million by the selling unitholder, Investcorp India Warehousing IFSC Trust. Out of the fresh issue proceeds, the trust intends to utilize up to ₹3,818.00 million towards acquiring full equity share capital and interest in two target entities, NDR Advanced Storage Private Limited and NDR Storewell Warehousing LLP. The exact offer price, price band, P/E ratio, and related market valuation multiples are not disclosed in the text of the offer document.",
+    "Key risks include title-related litigations involving Project SPVs such as NDR Plantations, Valiant Amrut, and others, as well as outstanding tax disputes totaling ₹113.44 million in direct tax and ₹26.19 million in indirect tax across Project SPVs. Additionally, the trust does not provide any assurance or guarantee of distributions to unitholders, and its operating history as a privately listed InvIT may not be indicative of its future performance as a publicly listed entity."
+  ],
+  "factorScores": {
+    "profitability": 3,
+    "debt": 4,
+    "valuation": 5,
+    "cashflow": 4,
+    "ofsAndPromoter": 5,
+    "litigation": 5,
+    "concentration": 4,
+    "useOfProceeds": 4
+  }
+}
