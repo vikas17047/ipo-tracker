@@ -47,18 +47,3 @@ export interface Ipo {
   qibSub?: number;
   breakup?: BreakupRow[];
 }
-
-export interface NewsItem {
-  id: string;
-  source: string; // "SEBI" | "RBI" ...
-  title: string;
-  description: string; // feed ka short description (plain text)
-  link: string; // original source link
-  date: string | null; // ISO date
-  summary: string | null; // ~50 word AI summary (null = abhi nahi bani)
-}
-
-export interface NewsFile {
-  updatedAt: string | null;
-  items: NewsItem[];
-}
