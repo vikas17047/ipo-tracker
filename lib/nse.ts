@@ -56,11 +56,6 @@ const MANUAL = manual as unknown as Record<string, Manual>;
 
 /* ----------------------------- HELPERS ------------------------------ */
 
-
-
-
-
-
 const MONTHS = [
   "Jan",
   "Feb",
@@ -248,6 +243,13 @@ function subscriptionFromDetail(detail: unknown) {
   }
   const order = ["QIB", "bNII", "sNII", "NII", "Retail", "Employee", "Total"];
   const breakup = order.map((l) => rows[l]).filter((r): r is BreakupRow => !!r && (r.offered > 0 || r.bid > 0));
+  // NSE ne "Total" row na di ho to category rows ke shares jodke overall nikalo
+  if (!overall) {
+    const parts = breakup.filter((r) => r.label !== "Total");
+    const off = parts.reduce((s, r) => s + r.offered, 0);
+    const bd = parts.reduce((s, r) => s + r.bid, 0);
+    if (off > 0 && bd > 0) overall = Math.round((bd / off) * 100) / 100;
+  }
   return {
     overallSub: overall || undefined,
     retailSub: retail,
@@ -261,7 +263,6 @@ function subscriptionFromDetail(detail: unknown) {
     retailAppsReserved: retailAppsReserved || undefined,
   };
 }
-
 
 /* ------------------------- LISTED PRICE (ipowatch) ------------------------- */
 /**
@@ -308,8 +309,6 @@ function matchKey<T extends { key: string }>(rows: T[], name: string): T | undef
 }
 
 /* ------------------ issue size / lot size / allotment ------------------ */
-
-
 
 /** NSE detail se kaccha (unconfirmed) data: ye sirf "candidates" hain, final value consensus se banti hai */
 type Extra = {
@@ -358,12 +357,6 @@ function extraFromDetail(d: unknown): Extra {
   }
   return e;
 }
-
-/**
- * Naam match: ya to row ka naam NSE naam par khatam hota hai, ya NSE naam row ke
- * naam se shuru hota hai ("Mehta Hitech" vs "Mehta Hitech Industries").
- */
-
 
 /** Vercel "next build" ke dauran true: build ko 60 sec ke andar rakhne ke liye bhaari fetch skip karte hain */
 const BUILDING = process.env.NEXT_PHASE === "phase-production-build";
@@ -708,34 +701,45 @@ export async function getIpos(
   // NSE ipo-detail: subscription (Live/Closed/Listed) + issue size / lot size ke candidates
   const manualSet = (ipo: Ipo) => !!MANUAL[symOf(ipo)];
   const detailRaw = new Map<string, Extra>();
+  // Live pehle, phir Closed, phir Upcoming, sabse last Listed (sab ke liye subscription chahiye)
+  const detailPrio: Record<Status, number> = { Live: 0, Closed: 1, Upcoming: 2, Listed: 3 };
   const detailTargets = [...map.values()]
-    .sort((a, b) => Number(a.status === "Listed") - Number(b.status === "Listed"))
-    .slice(0, BUILDING ? 0 : 60);
-  await Promise.all(
-    detailTargets.map(async (ipo) => {
-      const symbol = symOf(ipo);
-      const series = ipo.id.split("-").pop();
+    .sort((a, b) => detailPrio[a.status] - detailPrio[b.status])
+    .slice(0, BUILDING ? 0 : 100);
+  const fetchDetail = async (ipo: Ipo) => {
+    const symbol = symOf(ipo);
+    const series = ipo.id.split("-").pop();
+    const path = `/api/ipo-detail?symbol=${encodeURIComponent(symbol)}&series=${series}`;
+    let d: unknown;
+    try {
+      d = await nseGet(path, cookie);
+    } catch {
+      // NSE kabhi ek baar me mana kar deta hai: thodi der baad ek baar aur
+      await new Promise((r) => setTimeout(r, 400));
       try {
-        const d = await nseGet(
-          `/api/ipo-detail?symbol=${encodeURIComponent(symbol)}&series=${series}`,
-          cookie,
-        );
-        if (ipo.status !== "Upcoming") {
-          const s = subscriptionFromDetail(d);
-          if (s.retailSub || s.sniiSub || s.bniiSub || s.qibSub || s.overallSub) {
-            // sirf asli (non-zero) values likhte hain, purani value zero se mat mitao
-            Object.assign(ipo, Object.fromEntries(Object.entries(s).filter(([, v]) => !!v)));
-          }
-        }
-        if (debug && !dbg.detailTitlesSample) dbg.detailTitlesSample = kvPairs(d).slice(0, 60).map(([t, v]) => `${t} = ${v}`);
-        const e = extraFromDetail(d);
-        detailRaw.set(ipo.id, e);
-        if (!MANUAL[symbol]?.allotmentDate && e.allotMs) ipo.allotmentDate = fmtDate(e.allotMs);
+        d = await nseGet(path, cookie);
       } catch {
-        /* subscription / extra info nahi mila */
+        return; /* subscription / extra info nahi mila */
       }
-    }),
-  );
+    }
+    if (ipo.status !== "Upcoming") {
+      const s = subscriptionFromDetail(d);
+      if (s.retailSub || s.sniiSub || s.bniiSub || s.qibSub || s.overallSub) {
+        // sirf asli (non-zero) values likhte hain, purani value zero se mat mitao
+        Object.assign(ipo, Object.fromEntries(Object.entries(s).filter(([, v]) => !!v)));
+      }
+    }
+    if (debug && !dbg.detailTitlesSample) dbg.detailTitlesSample = kvPairs(d).slice(0, 60).map(([t, v]) => `${t} = ${v}`);
+    const e = extraFromDetail(d);
+    detailRaw.set(ipo.id, e);
+    if (!MANUAL[symbol]?.allotmentDate && e.allotMs) ipo.allotmentDate = fmtDate(e.allotMs);
+  };
+  // Ek saath 10 se zyada nahi: NSE bahut saari parallel requests ko block kar deta hai
+  // Time budget: 12 sec se zyada nahi (baaki kaam aur API ka maxDuration bachna chahiye)
+  const detailDeadline = Date.now() + 12000;
+  for (let i = 0; i < detailTargets.length && Date.now() < detailDeadline; i += 10) {
+    await Promise.all(detailTargets.slice(i, i + 10).map(fetchDetail));
+  }
 
   // Issue size + lot size: pehle 2+ sources ka cross-check (pakka). Na mile to NSE ka andaza (~ ke saath).
   // Bahari sites sirf pehle 25 IPO ke liye (zyada requests se site slow na ho).
@@ -829,10 +833,14 @@ export async function getIpos(
   let extAdded = 0;
   for (const r of extRes.rows) {
     const rk = coreOf(r.name);
-    const existing = [...map.values()].find((i) => {
-      const k = coreOf(i.name);
-      return keyMatches(k, rk) || keyMatches(rk, k);
-    });
+    const sameName = (a: string, b: string) => {
+      if (!a || !b) return false;
+      if (a === b) return true;
+      const [short, long] = a.length <= b.length ? [a, b] : [b, a];
+      // chhota naam kam se kam 2 shabd ka ho, tabhi "prefix" match maano
+      return short.split(" ").length >= 2 && long.startsWith(short + " ");
+    };
+    const existing = [...map.values()].find((i) => sameName(coreOf(i.name), rk));
     if (existing) {
       if (!(existing.issueSizeCr > 0) && r.issueSizeCr > 0) {
         existing.issueSizeCr = r.issueSizeCr;
