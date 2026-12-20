@@ -37,7 +37,6 @@ async function gap() {
   if (wait > 0) await sleep(wait);
   lastCallAt = Date.now();
 }
-
 /* ---------------------------- PDF / link -> text ---------------------------- */
 
 function pdfToText(file) {
@@ -156,7 +155,6 @@ function condense(text, limit) {
   if (out.length > limit) out = out.slice(0, limit);
   return out;
 }
-
 /* --------------------------------- Gemini --------------------------------- */
 
 const FACTORS = {
@@ -263,8 +261,6 @@ async function callGemini(apiKey, text, system = SYSTEM, schema = SCHEMA, maxTok
   }
   throw new Error("[Gemini] abhi busy hai (limit). Thodi der baad Actions me 'Run workflow' dabao.");
 }
-
-
 /* ------------------------- Financial charts ka data ------------------------- */
 
 const NUM = { type: "NUMBER", nullable: true };
@@ -408,7 +404,6 @@ async function analyseFinancials(apiKey, fullText) {
   }
   return null;
 }
-
 const ADVICE =
   /target price|guaranteed|multibagger|kharid(o|ein)|bech(o|ein)|\b(you should|must|should)\s+(buy|sell|apply|subscribe|avoid)\b|(apply|subscribe|avoid)\s+(karein|karo|kijiye)|\b(buy|sell)\s+(rating|recommendation)\b/i;
 
@@ -468,7 +463,6 @@ async function analyse(apiKey, fullText) {
     throw new Error(`[Gemini] review check me pass nahi hua (${lastProblem}). Dobara 'Run workflow' dabao.`);
   throw new Error("[Gemini] teeno koshish me time par jawab nahi diya. Thodi der baad 'Run workflow' dabao.");
 }
-
 /* ---------------------------------- MAIN ---------------------------------- */
 
 // Google Drive ka share link ("/file/d/ID/view") asli PDF download link me badalta hai
