@@ -180,18 +180,19 @@ function findBidRows(j: unknown, out: Raw[] = []): Raw[] {
   return out;
 }
 
-function subscriptionFromDetail(detail: unknown) {
-  let retail = 0,
-    snii = 0,
-    bnii = 0,
-    nii = 0,
-    qib = 0,
-    overall = 0;
-  let retailSharesOffered = 0,
-    retailSharesBid = 0,
-    retailAppsApplied = 0,
-    retailAppsReserved = 0;
+export function subscriptionFromDetail(detail: unknown) {
+  // Har category ki sirf EK row rakhte hain: jisme asli (non-zero) subscription ho wahi jeetti hai.
+  // (NSE response me kabhi ek category ki 2 rows aati hain; khali row asli data ko mita deti thi.)
   const rows: Record<string, BreakupRow> = {};
+  let retailApps = { applied: 0, reserved: 0 };
+
+  const put = (label: string, r: BreakupRow, apps?: { applied: number; reserved: number }) => {
+    const old = rows[label];
+    const better = !old || (!(old.times > 0) && r.times > 0) || (!(old.offered > 0) && r.offered > 0 && !(old.times > 0));
+    if (!better) return;
+    rows[label] = r;
+    if (label === "Retail" && apps) retailApps = apps;
+  };
 
   for (const row of findBidRows(detail)) {
     const cat = String(row.category ?? "").toLowerCase();
@@ -199,26 +200,27 @@ function subscriptionFromDetail(detail: unknown) {
     const bid = num(pick(row, ["noOfsharesBid", "noOfSharesBid"]));
     const times =
       num(row.noOfTime) || (offered > 0 && bid > 0 ? Math.round((bid / offered) * 100) / 100 : 0);
-    const put = (label: string) => {
-      if (!rows[label]) rows[label] = { label, offered, bid, times };
-    };
+    const r = (label: string): [string, BreakupRow] => [label, { label, offered, bid, times }];
 
     if (/^(total|overall|grand total)/.test(cat.trim()) || cat.includes("total subscription")) {
-      if (times) overall = times;
-      put("Total");
+      put(...r("Total"));
     } else if (cat.includes("retail") || /\brii\b/.test(cat)) {
-      retail = times;
-      retailSharesOffered = offered;
-      retailSharesBid = bid;
       // Kuch NSE responses me application count bhi hota hai; ho to use karte hain.
-      retailAppsApplied = num(
+      let applied = num(
         pick(row, ["noOfApplications", "totalApplications", "applications", "noOfApplication"]),
       );
-      retailAppsReserved = num(pick(row, ["reservedApplications", "noOfApplicationsReserved"]));
-      put("Retail");
+      const reserved = num(pick(row, ["reservedApplications", "noOfApplicationsReserved"]));
+      if (!applied) {
+        for (const [k, v] of Object.entries(row)) {
+          if (typeof v !== "object" && /applic/i.test(k) && !/reserv/i.test(k) && num(v) > 0) {
+            applied = num(v);
+            break;
+          }
+        }
+      }
+      put(...r("Retail"), { applied, reserved });
     } else if (cat.includes("qualified") || /\bqibs?\b/.test(cat)) {
-      qib = times;
-      put("QIB");
+      put(...r("QIB"));
     } else if (/non[\s-]*institution|\bnii\b|\bnib\b|\bhni\b|\bsnii\b|\bbnii\b/.test(cat)) {
       const has10 = /10\s*(lakh|lac|l\b)/.test(cat);
       const isBig =
@@ -227,42 +229,47 @@ function subscriptionFromDetail(detail: unknown) {
       const isSmall =
         /\bsnii\b|small/.test(cat) ||
         (has10 && /(up\s*to|upto|below|less than|2\s*(lakh|lac)|2\s*to|2-|between)/.test(cat));
-      if (isBig) {
-        bnii = times;
-        put("bNII");
-      } else if (isSmall) {
-        snii = times;
-        put("sNII");
-      } else {
-        nii = times;
-        put("NII");
-      }
+      put(...r(isBig ? "bNII" : isSmall ? "sNII" : "NII"));
     } else if (cat.includes("employee")) {
-      put("Employee");
+      put(...r("Employee"));
     }
   }
-  const order = ["QIB", "bNII", "sNII", "NII", "Retail", "Employee", "Total"];
-  const breakup = order.map((l) => rows[l]).filter((r): r is BreakupRow => !!r && (r.offered > 0 || r.bid > 0));
-  // NSE ne "Total" row na di ho to category rows ke shares jodke overall nikalo
-  if (!overall) {
-    const parts = breakup.filter((r) => r.label !== "Total");
-    const off = parts.reduce((s, r) => s + r.offered, 0);
-    const bd = parts.reduce((s, r) => s + r.bid, 0);
-    if (off > 0 && bd > 0) overall = Math.round((bd / off) * 100) / 100;
+
+  // Total row kabhi alag unit me aati hai (jaise crore shares). Sabhi categories ke shares jodke
+  // sahi Total banate hain, taaki table ke upar-neeche ke numbers mel khayein.
+  const parts = Object.values(rows).filter((r) => r.label !== "Total");
+  const sumOff = parts.reduce((s, r) => s + r.offered, 0);
+  const sumBid = parts.reduce((s, r) => s + r.bid, 0);
+  const tot = rows.Total;
+  if (sumOff > 0 && sumBid > 0) {
+    const sameUnit = !!tot && tot.offered > 0 && Math.abs(tot.offered - sumOff) / sumOff < 0.01;
+    rows.Total = {
+      label: "Total",
+      offered: sameUnit ? tot.offered : sumOff,
+      bid: sameUnit ? tot.bid : sumBid,
+      times: tot?.times || Math.round((sumBid / sumOff) * 100) / 100,
+    };
   }
+
+  const order = ["QIB", "bNII", "sNII", "NII", "Retail", "Employee", "Total"];
+  const breakup = order.map((l) => rows[l]).filter((r): r is BreakupRow => !!r && (r.offered > 0 || r.bid > 0 || r.times > 0));
+  const t = (l: string) => rows[l]?.times || 0;
+  const nii = t("NII");
+  const retail = rows.Retail;
   return {
-    overallSub: overall || undefined,
-    retailSub: retail,
-    sniiSub: snii || nii,
-    bniiSub: bnii || nii,
-    qibSub: qib || undefined,
+    overallSub: t("Total") || undefined,
+    retailSub: t("Retail"),
+    sniiSub: t("sNII") || nii,
+    bniiSub: t("bNII") || nii,
+    qibSub: t("QIB") || undefined,
     breakup: breakup.length ? breakup : undefined,
-    retailSharesOffered: retailSharesOffered || undefined,
-    retailSharesBid: retailSharesBid || undefined,
-    retailAppsApplied: retailAppsApplied || undefined,
-    retailAppsReserved: retailAppsReserved || undefined,
+    retailSharesOffered: retail?.offered || undefined,
+    retailSharesBid: retail?.bid || undefined,
+    retailAppsApplied: retailApps.applied || undefined,
+    retailAppsReserved: retailApps.reserved || undefined,
   };
 }
+
 
 /* ------------------------- LISTED PRICE (ipowatch) ------------------------- */
 /**
@@ -505,10 +512,10 @@ function build(
     gmp: 0,
     registrar,
     allotmentUrl: regUrl,
-    // overall figure is a fallback; detailed numbers are filled in later for open IPOs
-    retailSub: overall,
-    sniiSub: overall,
-    bniiSub: overall,
+    // Category-wise subscription yahan nahi pata: overall ko sab me copy karna galat data dikhata tha
+    retailSub: 0,
+    sniiSub: 0,
+    bniiSub: 0,
     overallSub: overall || undefined,
     listedAt: m.listedAt || undefined,
   };
@@ -523,7 +530,7 @@ function build(
  */
 async function fetchListingPrice(
   symbol: string,
-  category: "Mainboard" | "SME",
+  category: "Mainboard" |"SME",
   listingMs: number,
   cookie: string,
 ): Promise<number | undefined> {
