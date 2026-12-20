@@ -29,11 +29,11 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} - Live IPO GMP, Subscription Status & Allotment`,
+    default: `${SITE_NAME} - Live IPO Subscription Status & Allotment`,
     template: `%s | ${SITE_NAME}`,
   },
   description:
-    "Aaj ke live aur upcoming IPO ka GMP, subscription status, price band, issue size, allotment aur listing date. Mainboard aur SME IPO tracker.",
+    "Aaj ke live aur upcoming IPO ka subscription status, price band, issue size, allotment aur listing date. Mainboard aur SME IPO tracker.",
   applicationName: SITE_NAME,
   alternates: { canonical: "/" },
   openGraph: {
@@ -41,9 +41,9 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     locale: "en_IN",
     url: "/",
-    title: `${SITE_NAME} - Live IPO GMP, Subscription Status & Allotment`,
+    title: `${SITE_NAME} - Live IPO Subscription Status & Allotment`,
     description:
-      "Live aur upcoming IPO ka GMP, subscription, allotment chance aur listing date ek jagah.",
+      "Live aur upcoming IPO ka subscription, allotment chance aur listing date ek jagah.",
   },
   twitter: { card: "summary" },
   robots: { index: true, follow: true },
