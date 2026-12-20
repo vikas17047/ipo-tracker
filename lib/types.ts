@@ -44,6 +44,14 @@ export interface Ipo {
   retailAppsApplied?: number;
   retailSharesOffered?: number;
   retailSharesBid?: number;
+  /** Applications ka source: kitne alag sources ne same count diya (2+ = verified) */
+  retailAppsSources?: string[];
+  retailAppsVerified?: boolean;
+  /** Retail subscription (x) kin sources se aaya, aur kya sources aapas me mel nahi khaate */
+  retailSubSources?: string[];
+  retailSubDisagree?: boolean;
+  /** Retail live data last kab fetch hua (ISO) */
+  retailLiveAt?: string;
   qibSub?: number;
   breakup?: BreakupRow[];
 }
