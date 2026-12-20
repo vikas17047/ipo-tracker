@@ -28,7 +28,7 @@ export function IpoListPage({
   intro,
 }: Props) {
   const { ipos, loading, warnings } = useIpos();
-  const isClosedPage = statuses.length === 1 && statuses[0] === "Closed";
+  const isClosedPage = statuses.includes("Closed");
   const [status, setStatus] = useState<"All" | Status>("All");
   const [cat, setCat] = useState<"All" | Category>("All");
   const [query, setQuery] = useState("");
@@ -52,7 +52,11 @@ export function IpoListPage({
     );
     // Closed page: abhi abhi band hua IPO sabse upar
     if (isClosedPage)
-      return [...rows].sort((a, b) => (b.closeTs ?? 0) - (a.closeTs ?? 0));
+      return [...rows].sort((a, b) => {
+        const ra = a.status === "Closed" ? 0 : 1; // listing ka intezaar wale pehle
+        const rb = b.status === "Closed" ? 0 : 1;
+        return ra - rb || (b.closeTs ?? 0) - (a.closeTs ?? 0);
+      });
     // Listed page par Mainboard hamesha pehle (baaki order API se aata hai)
     if (!category) {
       const rank = (c: Category) => (c === "Mainboard" ? 0 : 1);
@@ -61,8 +65,7 @@ export function IpoListPage({
     return rows;
   }, [base, status, cat, query, category, isClosedPage]);
 
-  const isListing = statuses.length === 1 && statuses[0] === "Listed";
-  const showStats = !isListing && !isClosedPage;
+  const showStats = !isClosedPage;
   const topRetail = base
     .filter((i) => i.status === "Live" && i.retailSub > 0)
     .sort((x, y) => y.retailSub - x.retailSub)
