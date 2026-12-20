@@ -1,0 +1,29 @@
+{
+  "rhpUrl": "https://drive.google.com/file/d/1DXA6815fOInEtvbEBk4dGIEcVC8AYK2z/view?usp=drivesdk",
+  "reviewDate": "20 Dec 2026",
+  "riskScore": 45,
+  "riskReasons": [
+    "Top 5 suppliers accounted for 59% of total purchases for the period ended September 30, 2024 and 60% in FY 2024.",
+    "Exclusive distribution agreement with Landi Renzo S.p.A. is terminable with one-month advance notice without cause.",
+    "Revenue dropped significantly from ₹16,471.92 lakhs in FY 2022 to ₹4,702.39 lakhs in FY 2023, reflecting top-line volatility.",
+    "Top 5 customers contributed 51% of sales in the period ended September 30, 2024 and 46% in FY 2024.",
+    "Working capital cycle is stretched, standing at 450 days for the period ended September 30, 2024 and 246 days in FY 2024."
+  ],
+  "review": [
+    "Eco Fuel Systems (India) Limited is engaged in the business of distribution, retro-fitment, kit integration, and testing of alternative fuel systems such as LPG, CNG, and LNG conversion kits for four-wheelers and heavy-duty vehicles. The company supplies conversion kits to dealers and distributors while also conducting vehicle retro-fitment. A primary driver of its operations is an exclusive distribution agreement with Italian company Landi Renzo S.p.A. to market, distribute, and service Lovato-branded conversion kits across India, which is valid through December 31, 2026.",
+    "The company's financial performance showed volatility over the tracked financial periods. Revenue from operations dropped from ₹16,471.92 lakhs in FY 2022 to ₹4,702.39 lakhs in FY 2023, before recovering to ₹7,539.08 lakhs in FY 2024. For the six-month period ended September 30, 2024, revenue stood at ₹4,647.14 lakhs. Profit after tax (PAT) followed a similar trend, falling from ₹725.92 lakhs in FY 2022 to ₹176.39 lakhs in FY 2023, and then rising to ₹759.99 lakhs in FY 2024. For the period ended September 30, 2024, PAT reached ₹648.89 lakhs. PAT margins expanded from 4.41% in FY 2022 to 10.08% in FY 2024 and 13.96% for the six-month period ended September 30, 2024.",
+    "On the balance sheet, net worth grew steadily from ₹4,959.84 lakhs in FY 2022 to ₹5,904.53 lakhs in FY 2024, and reached ₹6,552.78 lakhs as of September 30, 2024. Total borrowings stood at ₹1,328.94 lakhs in FY 2022, ₹1,876.91 lakhs in FY 2023, ₹1,912.71 lakhs in FY 2024, and reduced to ₹469.57 lakhs by September 30, 2024. Debt-to-equity ratio improved from 0.27 in FY 2022 to 0.32 in FY 2024 and 0.07 as of September 30, 2024. However, working capital requirements are high, with working capital days standing at 450 days for the period ended September 30, 2024, 246 days in FY 2024, and 363 days in FY 2023.",
+    "Key strengths include its established business model as the sole distributor of Lovato kits in India and expanding profit margins. However, significant concentration risks exist. The top five suppliers accounted for 59% of total purchases in the period ended September 30, 2024 and 60% in FY 2024. Additionally, the exclusive agreement with Landi Renzo S.p.A. can be terminated with one-month notice. Customer concentration is also notable, as top five customers generated 51% of total sales in the period ended September 30, 2024. Warehousing operations are geographically limited to Mumbai and Gujarat.",
+    "The IPO consists entirely of a fresh issue of up to 60,03,200 equity shares with no offer for sale (OFS). The company plans to use the net proceeds to fund capital expenditures of ₹1,298.58 lakhs, meet company working capital needs of ₹1,701.74 lakhs, extend a working capital loan of ₹1,050.00 lakhs to its subsidiary Ecofuel Cylinders Private Limited, and allocate funds for general corporate purposes. P/E ratio and price band details are not mentioned in the RHP text as the price band is yet to be determined."
+  ],
+  "factorScores": {
+    "profitability": 4,
+    "debt": 3,
+    "valuation": 5,
+    "cashflow": 7,
+    "ofsAndPromoter": 1,
+    "litigation": 4,
+    "concentration": 7,
+    "useOfProceeds": 4
+  }
+}
