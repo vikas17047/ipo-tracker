@@ -1,4 +1,4 @@
-import { fmtNum, getMetrics, gmpView, overallOf } from "./format";
+import { fmtNum, getMetrics, overallOf } from "./format";
 import type { Ipo } from "./types";
 
 /**
@@ -13,10 +13,10 @@ export function priceBandText(ipo: Ipo): string {
 export function seoTitle(ipo: Ipo): string {
   const tag =
     ipo.status === "Listed"
-      ? "Listing Price, GMP & Details"
+      ? "Listing Price & Details"
       : ipo.status === "Upcoming"
-        ? "Date, Price Band, GMP & Details"
-        : "GMP Today, Subscription, Allotment & Listing Date";
+        ? "Date, Price Band & Details"
+        : "Subscription, Allotment & Listing Date";
   return `${ipo.name} IPO ${tag}`;
 }
 
@@ -27,10 +27,6 @@ export function seoDescription(ipo: Ipo): string {
   if (ipo.openDate !== "TBA" && ipo.closeDate !== "TBA") parts.push(`Opens ${ipo.openDate}, closes ${ipo.closeDate}.`);
   if (band) parts.push(`Price band ${band}.`);
   if (ipo.issueSizeCr > 0) parts.push(`Issue size ₹${fmtNum(ipo.issueSizeCr)} Cr.`);
-  if (ipo.status === "Live" || ipo.status === "Upcoming") {
-    const g = gmpView(ipo);
-    if (g.text !== "N/A") parts.push(`GMP ${g.text}.`);
-  }
   parts.push("Check subscription status, allotment date and listing date.");
   return parts.join(" ");
 }
@@ -58,18 +54,8 @@ export function faqFor(ipo: Ipo): Faq[] {
   if (ipo.issueSizeCr > 0)
     out.push({
       q: `What is the issue size of ${ipo.name} IPO?`,
-      a: `The total issue size is about ₹${fmtNum(ipo.issueSizeCr)} crore, cross-checked from ${ipo.issueSizeSources?.length ?? 2}+ sources.`,
+      a: `The total issue size is about ₹${fmtNum(ipo.issueSizeCr)} crore${ipo.issueSizeVerified ? `, cross-checked from ${ipo.issueSizeSources?.length ?? 2}+ sources` : ""}.`,
     });
-  if (ipo.status !== "Listed") {
-    const g = gmpView(ipo);
-    out.push({
-      q: `What is the GMP of ${ipo.name} IPO today?`,
-      a:
-        g.text === "N/A"
-          ? `GMP for ${ipo.name} is not available right now. It is an unofficial grey market estimate and changes often.`
-          : `The latest GMP of ${ipo.name} is ${g.text}. GMP is an unofficial grey market estimate, not a guarantee of listing gain.`,
-    });
-  }
   const over = overallOf(ipo);
   if (over > 0)
     out.push({
@@ -81,4 +67,4 @@ export function faqFor(ipo: Ipo): Faq[] {
     a: `After the allotment date, check the status on the registrar${ipo.registrar && ipo.registrar !== "Registrar" ? ` (${ipo.registrar})` : ""} website or the exchange allotment page using your PAN or application number.`,
   });
   return out;
-      }
+}
