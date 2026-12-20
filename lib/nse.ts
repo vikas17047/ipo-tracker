@@ -6,6 +6,8 @@ import {
 } from "./config";
 import { consensus, nseIssueCandidates, type Candidate } from "./consensus";
 import { fetchAllSources } from "./sources";
+import { fetchExtIpos, type ExtIpo } from "./ext-list";
+import { effectiveStatus } from "./format";
 import { slugify } from "./slug";
 import type { BreakupRow, Ipo, Status } from "./types";
 import {
@@ -42,7 +44,7 @@ const REGISTRARS: Record<string, string> = {
 const DEFAULT_ALLOTMENT_URL = "https://www.bseindia.com/investors/appli_check.aspx";
 
 type Manual = {
-  gmp?: number;
+  gmp?: number; // ab use nahi hota (GMP hata diya gaya)
   lotSize?: number;
   issueSizeCr?: number;
   registrar?: string;
@@ -168,7 +170,12 @@ function toArray(j: unknown): Raw[] {
 function findBidRows(j: unknown, out: Raw[] = []): Raw[] {
   if (Array.isArray(j)) {
     for (const x of j) {
-      if (x && typeof x === "object" && "category" in x && "noOfTime" in x)
+      if (
+        x &&
+        typeof x === "object" &&
+        "category" in x &&
+        ("noOfTime" in x || "noOfSharesOffered" in x || "noOfsharesBid" in x || "noOfSharesBid" in x)
+      )
         out.push(x as Raw);
       else findBidRows(x, out);
     }
@@ -201,10 +208,10 @@ function subscriptionFromDetail(detail: unknown) {
       if (!rows[label]) rows[label] = { label, offered, bid, times };
     };
 
-    if (/^(total|overall)/.test(cat.trim()) || cat.includes("total subscription")) {
+    if (/^(total|overall|grand total)/.test(cat.trim()) || cat.includes("total subscription")) {
       if (times) overall = times;
       put("Total");
-    } else if (cat.includes("retail")) {
+    } else if (cat.includes("retail") || /\brii\b/.test(cat)) {
       retail = times;
       retailSharesOffered = offered;
       retailSharesBid = bid;
@@ -217,11 +224,18 @@ function subscriptionFromDetail(detail: unknown) {
     } else if (cat.includes("qualified") || /\bqibs?\b/.test(cat)) {
       qib = times;
       put("QIB");
-    } else if (cat.includes("non") && cat.includes("institution")) {
-      if (/above|more than|bnii|big/.test(cat)) {
+    } else if (/non[\s-]*institution|\bnii\b|\bnib\b|\bhni\b|\bsnii\b|\bbnii\b/.test(cat)) {
+      const has10 = /10\s*(lakh|lac|l\b)/.test(cat);
+      const isBig =
+        /\bbnii\b|\bbig\b/.test(cat) ||
+        (has10 && /(above|more than|over|exceed|>)/.test(cat) && !/(up\s*to|upto|below|less than)/.test(cat));
+      const isSmall =
+        /\bsnii\b|small/.test(cat) ||
+        (has10 && /(up\s*to|upto|below|less than|2\s*(lakh|lac)|2\s*to|2-|between)/.test(cat));
+      if (isBig) {
         bnii = times;
         put("bNII");
-      } else if (/small|snii|up to|upto|2\s*lakh/.test(cat)) {
+      } else if (isSmall) {
         snii = times;
         put("sNII");
       } else {
@@ -249,56 +263,14 @@ function subscriptionFromDetail(detail: unknown) {
 }
 
 
-/* ------------------------------- GMP -------------------------------- */
+/* ------------------------- LISTED PRICE (ipowatch) ------------------------- */
 /**
- * GMP (grey market premium) NSE ka data nahi hai. Yahan IPO Watch (ipowatch.in)
- * ke public GMP page se fetch karte hain. Page ka HTML text me convert karke
- * har IPO card ka "GMP ₹xx ... Price Band ₹yy" pattern padhte hain.
- * data/manual.json me GMP diya ho to wo hamesha upar rehta hai.
+ * GMP ab site par nahi dikhta (SEBI ne GMP data band kiya). Ipowatch ka page ab sirf
+ * "Listed IPO Performance" table (issue price / listing price) ke liye padhte hain.
  */
-const GMP_URL = "https://ipowatch.in/ipo-grey-market-premium-latest-ipo-gmp/";
-
-type GmpRow = { key: string; gmp: number; priceHigh: number };
-
-
-
-
-
-
-
-function parseGmp(text: string): GmpRow[] {
-  const rows: GmpRow[] = [];
-  const seen = new Set<string>();
-  const re =
-    /(\d{1,2}\s[A-Za-z]{3})\s*[-\u2013]\s*(\d{1,2}\s[A-Za-z]{3})\s*(?:Mainboard|Mainline|NSE\s?Emerge|BSE\s?SME|SME)\s*(?:Open|Closed|Upcoming|Listed)?\s*GMP\s*([+\-\u2212\u2013]?)\s*\u20B9\s*([+\-\u2212\u2013]?)\s*([\d,]+(?:\.\d+)?)\s*[\u2191\u2193\u2192]?\s*Price\s*Band\s*\u20B9\s*([\d,]+(?:\.\d+)?)/gi;
-  const updated = /Last\s*Updated\s*\d{1,2}\s+[A-Za-z]{3}\s+\d{4}/gi;
-
-  let prevEnd = 0;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(text)) !== null) {
-    const before = text.slice(prevEnd, m.index);
-    const key = nameKey(before.slice(-120));
-    const neg = /[-\u2212\u2013]/.test(m[3] + m[4]);
-    const gmpAbs = num(m[5]);
-    const gmp = neg ? -gmpAbs : gmpAbs;
-    const priceHigh = num(m[6]);
-
-    // is card ke "Last Updated ..." ke baad se agla card shuru hota hai
-    updated.lastIndex = re.lastIndex;
-    const u = updated.exec(text);
-    prevEnd = u ? u.index + u[0].length : re.lastIndex;
-
-    const dedupe = key.slice(-40) + "|" + priceHigh;
-    if (!key || seen.has(dedupe)) continue;
-    seen.add(dedupe);
-    rows.push({ key, gmp, priceHigh });
-  }
-  return rows;
-}
+const LISTED_URL = "https://ipowatch.in/ipo-grey-market-premium-latest-ipo-gmp/";
 
 type ListedRow = { key: string; listPrice: number; issuePrice: number };
-type LinkRow = { key: string; url: string };
-type GmpData = { gmp: GmpRow[]; listed: ListedRow[]; links: LinkRow[] };
 
 /** "Listed IPO Performance" table: Company | List Date | Issue Price | List Price | Gain | Returns */
 function parseListed(text: string): ListedRow[] {
@@ -320,34 +292,14 @@ function parseListed(text: string): ListedRow[] {
   return rows;
 }
 
-/** IPO details page links: /xyz-ipo-details/ ya /ipo/xyz-ipo-details/ */
-function parseLinks(html: string): LinkRow[] {
-  const out: LinkRow[] = [];
-  const seen = new Set<string>();
-  const re =
-    /href=["'](?:https?:\/\/(?:www\.)?ipowatch\.in)?\/((?:ipo\/)?[a-z0-9-]+?-ipo-details)\/?["']/gi;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(html)) !== null) {
-    const path = m[1];
-    const slug = path.replace(/^ipo\//, "").replace(/-ipo-details$/, "");
-    const key = nameKey(slug.replace(/-/g, " "));
-    if (!key || seen.has(key)) continue;
-    seen.add(key);
-    out.push({ key, url: `https://ipowatch.in/${path}/` });
-  }
-  return out;
-}
-
-async function fetchGmp(): Promise<GmpData> {
-  const r = await fetch(GMP_URL, {
+async function fetchListed(): Promise<ListedRow[]> {
+  const r = await fetch(LISTED_URL, {
     headers: { ...HEADERS, Accept: "text/html,application/xhtml+xml" },
     cache: "no-store",
     signal: AbortSignal.timeout(8000),
   });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  const html = await r.text();
-  const text = htmlToText(html);
-  return { gmp: parseGmp(text), listed: parseListed(text), links: parseLinks(html) };
+  return parseListed(htmlToText(await r.text()));
 }
 
 function matchKey<T extends { key: string }>(rows: T[], name: string): T | undefined {
@@ -413,10 +365,18 @@ function extraFromDetail(d: unknown): Extra {
  */
 
 
-function findGmp(rows: GmpRow[], name: string, priceHigh: number): GmpRow | undefined {
-  const core = nameKey(name);
-  const hits = rows.filter((g) => keyMatches(g.key, core));
-  return hits.find((g) => g.priceHigh === priceHigh) ?? hits[0];
+/** NSE ka issueSize aksar SHARES ki ginti hota hai. Cross-check na ho paye to ye andaza lagate hain (~ ke saath dikhta hai). */
+function nseIssueGuess(raws: number[], crTexts: number[], priceHigh: number): number {
+  for (const cr of crTexts) if (cr > 0) return Math.round(cr * 100) / 100;
+  for (const raw of raws) {
+    if (!(raw > 0)) continue;
+    if (raw >= 1e5 && priceHigh > 0) {
+      const cr = (raw * priceHigh) / 1e7;
+      if (cr >= 2 && cr <= 60000) return Math.round(cr * 100) / 100;
+    }
+    if (raw < 1e5 && raw >= 2) return raw; // pehle se crore me
+  }
+  return 0;
 }
 
 /* ------------------------------ MAPPING ----------------------------- */
@@ -424,13 +384,14 @@ function findGmp(rows: GmpRow[], name: string, priceHigh: number): GmpRow | unde
 function build(
   raw: Raw,
   source: "current" | "upcoming" | "past",
+  forceCat?: "Mainboard" | "SME",
 ): { ipo: Ipo; listingMs: number | null; issueRaw: number; lotRaw: number } | null {
   const symbol = str(raw, ["symbol", "Symbol"]);
   const name = str(raw, ["companyName", "company", "name", "Company Name"]);
   if (!symbol && !name) return null;
 
   const series = str(raw, ["series", "securityType", "Security Type"]);
-  const category = /sme|^sm$/i.test(series) ? "SME" : "Mainboard";
+  const category: "Mainboard" | "SME" = forceCat ?? (/sme|^sm$/i.test(series) ? "SME" : "Mainboard");
 
   const open = parseDate(
     str(raw, ["issueStartDate", "issueStartDt", "startDate", "biddingStartDate", "bidStartDate", "openDate"]),
@@ -516,7 +477,7 @@ function build(
     issueSizeCr: m.issueSizeCr ?? 0,
     issueSizeVerified: m.issueSizeCr ? true : undefined,
     lotSizeVerified: m.lotSize ? true : undefined,
-    gmp: m.gmp ?? 0,
+    gmp: 0,
     registrar,
     allotmentUrl: regUrl,
     // overall figure is a fallback; detailed numbers are filled in later for open IPOs
@@ -582,23 +543,73 @@ async function fetchListingPrice(
 
 /* ------------------------------- MAIN ------------------------------- */
 
+/** Sirf external list me mile IPO (NSE feed me nahi) ko Ipo bana deta hai; status dates se */
+function ipoFromExt(r: ExtIpo, today: number): Ipo {
+  const open = r.openMs ?? addBusinessDays(r.closeMs, -2);
+  const estListing = addBusinessDays(r.closeMs, 3);
+  const listingMs = r.listingMs ?? estListing;
+  let status: Status;
+  if (today < open) status = "Upcoming";
+  else if (today <= r.closeMs) status = "Live";
+  else if (r.listingMs !== null) status = today >= r.listingMs ? "Listed" : "Closed";
+  else status = today <= estListing ? "Closed" : "Listed";
+
+  const exLow = r.exchange.toLowerCase();
+  const exchange =
+    r.category === "SME"
+      ? /bse/.test(exLow)
+        ? "BSE SME"
+        : "NSE Emerge"
+      : /bse/.test(exLow) && !/nse/.test(exLow)
+        ? "BSE"
+        : "NSE";
+  const slug = slugify(r.name);
+  return {
+    id: `ext-${slug}`,
+    slug,
+    name: r.name,
+    category: r.category,
+    status,
+    exchange,
+    openDate: fmtDate(open),
+    closeDate: fmtDate(r.closeMs),
+    listingDate: fmtDate(listingMs),
+    allotmentDate: fmtDate(addBusinessDays(r.closeMs, 1)),
+    openTs: open,
+    closeTs: r.closeMs,
+    listingTs: r.listingMs ?? undefined,
+    priceLow: r.priceLow,
+    priceHigh: r.priceHigh,
+    lotSize: r.lotSize,
+    lotSizeVerified: r.lotSize > 0 ? false : undefined,
+    issueSizeCr: r.issueSizeCr,
+    issueSizeVerified: r.issueSizeCr > 0 ? false : undefined,
+    gmp: 0,
+    registrar: "Registrar",
+    allotmentUrl: DEFAULT_ALLOTMENT_URL,
+    retailSub: 0,
+    sniiSub: 0,
+    bniiSub: 0,
+  };
+}
+
 export async function getIpos(
   debug = false,
 ): Promise<{ ipos: Ipo[]; warnings: string[]; debug?: Record<string, unknown> }> {
   const warnings: string[] = [];
   const dbg: Record<string, unknown> = {};
-    const emptyGmp: GmpData = { gmp: [], listed: [], links: [] };
-  const gmpPromise = fetchGmp().catch((e) => {
-    warnings.push(`GMP: ${(e as Error).message}`);
-    return emptyGmp;
-  });
+
+  // Ye dono NSE ke saath-saath chalte hain; fail hone par warning nahi dikhate
+  const listedPromise = fetchListed().catch(() => [] as ListedRow[]);
+  const extPromise = fetchExtIpos().catch(() => ({ rows: [] as ExtIpo[], errors: ["ext list fail"] }));
   const cookie = await getCookie();
 
-  const settle = async (label: string, path: string) => {
+  const settle = async (label: string, path: string, quiet = false) => {
     try {
       return toArray(await nseGet(path, cookie));
     } catch (e) {
-      warnings.push(`${label}: ${(e as Error).message}`);
+      if (!quiet) warnings.push(`${label}: ${(e as Error).message}`);
+      else dbg[label + "Error"] = (e as Error).message;
       return [];
     }
   };
@@ -610,26 +621,35 @@ export async function getIpos(
     "&to_date=" +
     fmtDMY(t) +
     "&security_type=all";
-  const [current, upcoming, past] = await Promise.all([
+  const [current, upcoming, upcomingSme, past] = await Promise.all([
     settle("current", "/api/ipo-current-issue"),
     settle("upcoming", "/api/all-upcoming-issues?category=ipo"),
+    settle("upcomingSme", "/api/all-upcoming-issues?category=sme", true),
     settle("past", pastPath),
   ]);
 
-  dbg.feedRows = { current: current.length, upcoming: upcoming.length, past: past.length };
+  dbg.feedRows = {
+    current: current.length,
+    upcoming: upcoming.length,
+    upcomingSme: upcomingSme.length,
+    past: past.length,
+  };
   if (debug && upcoming[0]) dbg.upcomingSampleRow = upcoming[0];
+  if (debug && upcomingSme[0]) dbg.upcomingSmeSampleRow = upcomingSme[0];
+  if (debug && current[0]) dbg.currentSampleRow = current[0];
 
   const map = new Map<string, Ipo>();
   const listingMsById = new Map<string, number>();
   const issueRawById = new Map<string, number>();
   const lotRawById = new Map<string, number>();
-  for (const [rows, src] of [
-    [past, "past"],
-    [upcoming, "upcoming"],
-    [current, "current"],
+  for (const [rows, src, forceCat] of [
+    [past, "past", undefined],
+    [upcoming, "upcoming", undefined],
+    [upcomingSme, "upcoming", "SME"],
+    [current, "current", undefined],
   ] as const) {
     for (const r of rows) {
-      const b = build(r, src);
+      const b = build(r, src, forceCat);
       if (b) {
         map.set(b.ipo.id, b.ipo); // later sources (current) win
         issueRawById.set(b.ipo.id, b.issueRaw);
@@ -640,33 +660,22 @@ export async function getIpos(
   }
   const symOf = (ipo: Ipo) => ipo.id.replace(/-[^-]*$/, "");
 
-  // GMP + listed-performance + detail links: ipowatch se (manual.json upar rehta hai)
-  const gd = await gmpPromise;
-  if (gd.gmp.length === 0 && !warnings.some((w) => w.startsWith("GMP:")))
-    warnings.push("GMP: ipowatch page se koi GMP parse nahi hua");
-  dbg.ipowatch = { gmp: gd.gmp.length, listed: gd.listed.length, links: gd.links.length };
+  // Listed IPO ka listing price: ipowatch table se (manual.json upar rehta hai)
+  const listedRows = await listedPromise;
+  dbg.ipowatchListedRows = listedRows.length;
   for (const ipo of map.values()) {
-    if (ipo.status === "Listed") {
-      if (!ipo.listedAt) {
-        const lr = matchKey(gd.listed, ipo.name);
-        if (lr) ipo.listedAt = lr.listPrice;
-      }
-      continue;
-    }
-    if (MANUAL[symOf(ipo)]?.gmp !== undefined) continue;
-    const hit = findGmp(gd.gmp, ipo.name, ipo.priceHigh);
-    if (hit) {
-      ipo.gmp = hit.gmp;
-      ipo.gmpKnown = true;
+    if (ipo.status === "Listed" && !ipo.listedAt) {
+      const lr = matchKey(listedRows, ipo.name);
+      if (lr) ipo.listedAt = lr.listPrice;
     }
   }
 
-  // NSE ipo-detail: subscription (Live/Closed) + issue size / lot size ke candidates
+  // NSE ipo-detail: subscription (Live/Closed/Listed) + issue size / lot size ke candidates
   const manualSet = (ipo: Ipo) => !!MANUAL[symOf(ipo)];
   const detailRaw = new Map<string, Extra>();
   const detailTargets = [...map.values()]
     .sort((a, b) => Number(a.status === "Listed") - Number(b.status === "Listed"))
-    .slice(0, 30);
+    .slice(0, 60);
   await Promise.all(
     detailTargets.map(async (ipo) => {
       const symbol = symOf(ipo);
@@ -676,12 +685,11 @@ export async function getIpos(
           `/api/ipo-detail?symbol=${encodeURIComponent(symbol)}&series=${series}`,
           cookie,
         );
-        if (ipo.status === "Live" || ipo.status === "Closed") {
+        if (ipo.status !== "Upcoming") {
           const s = subscriptionFromDetail(d);
-          if (s.retailSub || s.sniiSub || s.bniiSub || s.qibSub) {
-            const keepOverall = ipo.overallSub;
-            Object.assign(ipo, s);
-            if (!s.overallSub) ipo.overallSub = keepOverall;
+          if (s.retailSub || s.sniiSub || s.bniiSub || s.qibSub || s.overallSub) {
+            // sirf asli (non-zero) values likhte hain, purani value zero se mat mitao
+            Object.assign(ipo, Object.fromEntries(Object.entries(s).filter(([, v]) => !!v)));
           }
         }
         const e = extraFromDetail(d);
@@ -693,23 +701,22 @@ export async function getIpos(
     }),
   );
 
-  // CROSS-CHECK: issue size + lot size tabhi set hote hain jab 2+ alag sources agree karein.
-  // NSE + ipowatch + chittorgarh + ipocentral. Confirm na ho to 0 rehta hai (UI me blank "—")
-  // aur agli refresh par dobara try hota hai, isliye data aate hi khud bhar jata hai.
+  // Issue size + lot size: pehle 2+ sources ka cross-check (pakka). Na mile to NSE ka andaza (~ ke saath).
+  // Bahari sites sirf pehle 25 IPO ke liye (zyada requests se site slow na ho).
   const xcheck = [...map.values()]
     .filter((i) => !manualSet(i) || !MANUAL[symOf(i)]?.issueSizeCr || !MANUAL[symOf(i)]?.lotSize)
-    .sort((a, b) => Number(a.status === "Listed") - Number(b.status === "Listed"))
-    .slice(0, 20);
+    .sort((a, b) => Number(a.status === "Listed") - Number(b.status === "Listed"));
   const xDbg: Record<string, unknown> = {};
   await Promise.all(
-    xcheck.map(async (ipo) => {
+    xcheck.map(async (ipo, idx) => {
       const man = MANUAL[symOf(ipo)] ?? {};
-      const ext = await fetchAllSources(ipo.name);
+      const ext = idx < 25 ? await fetchAllSources(ipo.name) : [];
       const det = detailRaw.get(ipo.id);
 
       if (!man.issueSizeCr) {
+        const rawList = [issueRawById.get(ipo.id) ?? 0, ...(det?.issueRaw ?? [])];
         const cands: Candidate[] = [
-          ...nseIssueCandidates([issueRawById.get(ipo.id) ?? 0, ...(det?.issueRaw ?? [])], ipo.priceHigh),
+          ...nseIssueCandidates(rawList, ipo.priceHigh),
           ...(det?.issueCr ?? []).map((v) => ({ src: "nse", value: v })),
           ...ext.map((x) => ({ src: x.src, value: x.issueSizeCr })),
         ];
@@ -718,9 +725,16 @@ export async function getIpos(
           tolerance: ISSUE_SIZE_TOLERANCE,
           preferSrc: "nse",
         });
-        ipo.issueSizeCr = r.confirmed ? Math.round(r.value * 100) / 100 : 0;
-        ipo.issueSizeVerified = r.confirmed;
-        ipo.issueSizeSources = r.confirmed ? r.sources : undefined;
+        if (r.confirmed) {
+          ipo.issueSizeCr = Math.round(r.value * 100) / 100;
+          ipo.issueSizeVerified = true;
+          ipo.issueSizeSources = r.sources;
+        } else {
+          const g = nseIssueGuess(rawList, det?.issueCr ?? [], ipo.priceHigh);
+          ipo.issueSizeCr = g;
+          ipo.issueSizeVerified = g > 0 ? false : undefined;
+          ipo.issueSizeSources = g > 0 ? ["nse"] : undefined;
+        }
         if (debug) xDbg[ipo.name + " [issueSize]"] = { cands, result: r };
       }
 
@@ -732,15 +746,61 @@ export async function getIpos(
           ...ext.map((x) => ({ src: x.src, value: x.lotSize })),
         ];
         const r = consensus(cands, { minSources: LOT_SIZE_MIN_SOURCES, tolerance: 0, preferSrc: "nse" });
-        ipo.lotSize = r.confirmed ? r.value : 0;
-        ipo.lotSizeVerified = r.confirmed;
-        ipo.lotSizeSources = r.confirmed ? r.sources : undefined;
+        if (r.confirmed) {
+          ipo.lotSize = r.value;
+          ipo.lotSizeVerified = true;
+          ipo.lotSizeSources = r.sources;
+        } else {
+          const one = nseLots.find((v) => v > 0) ?? 0;
+          ipo.lotSize = one;
+          ipo.lotSizeVerified = one > 0 ? false : undefined;
+          ipo.lotSizeSources = one > 0 ? ["nse"] : undefined;
+        }
         if (debug) xDbg[ipo.name + " [lotSize]"] = { cands, result: r };
       }
       if (debug) xDbg[ipo.name + " [external]"] = ext;
     }),
   );
   if (debug) dbg.crossCheck = xDbg;
+
+  // Extra list (BSE SME + jo IPO NSE feed me nahi): naye IPO jodte hain, purano ke khali fields bharte hain
+  const extRes = await extPromise;
+  dbg.extList = { rows: extRes.rows.length, errors: extRes.errors };
+  const coreOf = (n: string) => nameKey(n);
+  let extAdded = 0;
+  for (const r of extRes.rows) {
+    const rk = coreOf(r.name);
+    const existing = [...map.values()].find((i) => {
+      const k = coreOf(i.name);
+      return keyMatches(k, rk) || keyMatches(rk, k);
+    });
+    if (existing) {
+      if (!(existing.issueSizeCr > 0) && r.issueSizeCr > 0) {
+        existing.issueSizeCr = r.issueSizeCr;
+        existing.issueSizeVerified = false;
+      }
+      if (!(existing.lotSize > 0) && r.lotSize > 0) {
+        existing.lotSize = r.lotSize;
+        existing.lotSizeVerified = false;
+      }
+      if (!(existing.priceHigh > 0) && r.priceHigh > 0) {
+        existing.priceLow = r.priceLow;
+        existing.priceHigh = r.priceHigh;
+      }
+      if (!existing.listingTs && r.listingMs) {
+        existing.listingTs = r.listingMs;
+        existing.listingDate = fmtDate(r.listingMs);
+      }
+      continue;
+    }
+    const n = ipoFromExt(r, t);
+    // bahut purana band/listed IPO mat jodo
+    if (n.status === "Listed" && r.closeMs < t - 45 * DAY) continue;
+    if (r.closeMs < t - 120 * DAY) continue;
+    map.set(n.id, n);
+    extAdded++;
+  }
+  dbg.extAdded = extAdded;
 
   // Slug unique rakho (do IPO ka naam milta-julta ho to symbol jod do)
   const usedSlugs = new Set<string>();
@@ -763,13 +823,16 @@ export async function getIpos(
   // Listed IPO ka listing price: ipowatch se nahi mila to NSE historical/quote se
   await Promise.all(
     [...map.values()]
-      .filter((i) => i.status === "Listed" && !i.listedAt)
+      .filter((i) => i.status === "Listed" && !i.listedAt && !i.id.startsWith("ext-"))
       .map(async (ipo) => {
         const lm = listingMsById.get(ipo.id);
         if (!lm) return;
         ipo.listedAt = await fetchListingPrice(symOf(ipo), ipo.category, lm, cookie);
       }),
   );
+
+  // Dates ke hisaab se status pakka karo (band ho chuka IPO Closed me, list ho chuka Listed me)
+  for (const ipo of map.values()) ipo.status = effectiveStatus(ipo);
 
   const order: Record<Status, number> = { Live: 0, Upcoming: 1, Closed: 2, Listed: 3 };
   const BIG = Number.MAX_SAFE_INTEGER;
@@ -780,9 +843,10 @@ export async function getIpos(
       if (order[a.status] !== order[b.status]) return order[a.status] - order[b.status];
       if (a.status === "Live") return (a.closeTs ?? BIG) - (b.closeTs ?? BIG); // jo pehle band hoga
       if (a.status === "Upcoming") return (a.openTs ?? BIG) - (b.openTs ?? BIG); // jo pehle khulega
-      if (a.status === "Listed") return (b.listingTs ?? 0) - (a.listingTs ?? 0); // naya listing upar
+      if (a.status === "Closed") return (b.closeTs ?? 0) - (a.closeTs ?? 0); // abhi band hua upar
+      if (a.status === "Listed") return (b.listingTs ?? b.closeTs ?? 0) - (a.listingTs ?? a.closeTs ?? 0); // naya listing upar
       return 0;
     });
 
   return { ipos, warnings, debug: debug ? dbg : undefined };
-    }  
+}
