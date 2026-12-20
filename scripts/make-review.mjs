@@ -11,9 +11,21 @@ import { execFileSync } from "node:child_process";
 const INBOX = "rhp-inbox";
 const OUT_DIR = "data/reviews";
 const BASE = process.env.GEMINI_BASE || "https://generativelanguage.googleapis.com";
-const MODELS = process.env.GEMINI_MODEL
-  ? [process.env.GEMINI_MODEL]
-  : ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
+// Model ka naam yahan hardcode nahi rehta: Google purane models band karta rehta hai (2.0-flash June 2026 me band ho gaya).
+// Ab har run me ListModels se dekhte hain ki API key ko kaun se models mil rahe hain, aur unme se best chalta hai.
+// GEMINI_MODEL secret ho to wo SABSE PEHLE try hota hai, par band ho chuka ho to baaki auto-discover wale chalte hain.
+const STATIC_FALLBACK = [
+  "gemini-3.8-flash",
+  "gemini-3.6-flash",
+  "gemini-3.5-flash",
+  "gemini-3.5-flash-lite",
+  "gemini-3.1-flash-lite",
+  "gemini-2.5-flash",
+  "gemini-2.5-flash-lite",
+];
+let MODELS = [...new Set([process.env.GEMINI_MODEL, ...STATIC_FALLBACK].filter(Boolean))];
+const deadModels = new Set(); // jin models ne 404 diya wo is run me dobara try nahi honge
+const noThinkCfg = new Set(); // jin models ne thinkingConfig reject kiya
 const LANG =
   process.env.REVIEW_LANG ||
   "simple, clear English that a first-time retail investor can follow (short sentences, easy words; keep terms like IPO, RHP, SEBI, OFS, P/E as they are)";
@@ -106,7 +118,6 @@ async function downloadToText(url) {
     );
   return htmlToText(buf.toString("utf8"));
 }
-
 /* ------------------------- bade RHP ko chhota karna ------------------------- */
 
 // [heading pattern, kitne characters lene hain]
@@ -198,11 +209,78 @@ const SCHEMA = {
 };
 
 let modelIdx = 0;
+
+/** "gemini-3.8-flash" -> 3.8 (version), taaki naya model pehle aaye */
+function modelRank(name) {
+  const v = Number((name.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1] || 0);
+  const lite = /lite/.test(name) ? 1 : 0;
+  const preview = /preview|exp/.test(name) ? 1 : 0;
+  const pro = /pro/.test(name) ? 1 : 0;
+  // chhota score = pehle try. Stable flash > stable lite > preview flash > pro
+  return pro * 1000 + preview * 100 + lite * 50 - v;
+}
+
+/** API key ke liye abhi kaun se text models available hain (ListModels) */
+async function discoverModels(apiKey) {
+  try {
+    const r = await fetch(`${BASE}/v1beta/models?pageSize=200`, {
+      headers: { "x-goog-api-key": apiKey },
+      signal: AbortSignal.timeout(20000),
+    });
+    if (!r.ok) {
+      console.warn(`  ListModels HTTP ${r.status}: ${(await r.text().catch(() => "")).slice(0, 200)}`);
+      return [];
+    }
+    const j = await r.json();
+    return (j.models || [])
+      .filter((m) => (m.supportedGenerationMethods || []).includes("generateContent"))
+      .map((m) => String(m.name || "").replace(/^models\//, ""))
+      .filter((n) => /^gemini-\d/.test(n) && /(flash|pro)/.test(n))
+      .filter((n) => !/(image|tts|live|audio|embed|robotics|computer-use|omni|native|transcribe|veo|imagen|learnlm|thinking|translate|customtools|-latest$)/.test(n))
+            .sort((a, b) => modelRank(a) - modelRank(b) || a.localeCompare(b));
+  } catch (e) {
+    console.warn(`  ListModels fail: ${e?.message || e}`);
+    return [];
+  }
+}
+
+async function initModels(apiKey) {
+  const found = await discoverModels(apiKey);
+  const pinned = process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : [];
+  MODELS = [...new Set([...pinned, ...found, ...STATIC_FALLBACK])];
+  log(`Models (try order): ${MODELS.slice(0, 6).join(", ")}${MODELS.length > 6 ? " ..." : ""}${found.length ? "" : "  [ListModels se list nahi mili, static list use ho rahi hai]"}`);
+}
+
+function nextAlive(from) {
+  for (let i = from; i < MODELS.length; i++) if (!deadModels.has(MODELS[i])) return i;
+  return -1;
+}
+
+function thinkingCfg(model) {
+  if (noThinkCfg.has(model)) return {};
+  // Thinking tokens bhi maxOutputTokens me ginte hain: JSON beech me kat na jaye isliye thinking kam rakhte hain
+  if (/gemini-3/.test(model)) return { thinkingConfig: { thinkingLevel: "low" } };
+  if (/gemini-2\.5-(flash|flash-lite)$/.test(model)) return { thinkingConfig: { thinkingBudget: 0 } };
+  return {};
+}
+
 async function callGemini(apiKey, text, system = SYSTEM, schema = SCHEMA, maxTokens = 8192) {
-  for (let attempt = 0; attempt < 7; attempt++) {
+  let tokens = maxTokens;
+  let loops = 0;
+  const tried = [];
+  while (loops++ < 14) {
+    modelIdx = nextAlive(modelIdx);
+    if (modelIdx < 0) {
+      const err = new Error(
+        `[Gemini] koi model chala nahi (try kiye: ${tried.join(", ") || "-"}). GEMINI_API_KEY check karo (aistudio.google.com se nayi key) aur GitHub Secret GEMINI_MODEL hata do ya naya model naam likho. Ye script ab khud naye models dhoondhti hai, to key ka access dekho.`,
+      );
+      err.code = "NOMODEL";
+      throw err;
+    }
     const model = MODELS[modelIdx];
-    let r;
+    if (!tried.includes(model)) tried.push(model);
     await gap();
+    let r;
     try {
       r = await fetch(`${BASE}/v1beta/models/${model}:generateContent`, {
         method: "POST",
@@ -212,9 +290,10 @@ async function callGemini(apiKey, text, system = SYSTEM, schema = SCHEMA, maxTok
           contents: [{ role: "user", parts: [{ text: `RHP TEXT:\n\n${text}` }] }],
           generationConfig: {
             temperature: 0.2,
-            maxOutputTokens: maxTokens,
+            maxOutputTokens: tokens,
             responseMimeType: "application/json",
             responseSchema: schema,
+            ...thinkingCfg(model),
           },
         }),
         signal: AbortSignal.timeout(GEMINI_TIMEOUT),
@@ -227,13 +306,14 @@ async function callGemini(apiKey, text, system = SYSTEM, schema = SCHEMA, maxTok
       }
       throw new Error(`[Gemini] network error: ${e?.message || e}`);
     }
+
     if (r.status === 429 || r.status >= 500) {
       const body = await r.text().catch(() => "");
       const daily = /PerDay|per day|daily/i.test(body);
       console.warn(`  Gemini ${model} HTTP ${r.status}${daily ? " (daily limit)" : ""}`);
-      // Har model ka limit alag hota hai: pehle agla model try karo
-      if (modelIdx < MODELS.length - 1) {
-        modelIdx++;
+      // Har model ka limit alag hota hai: agla model try karo
+      if (nextAlive(modelIdx + 1) >= 0) {
+        modelIdx = nextAlive(modelIdx + 1);
         await sleep(5000);
         continue;
       }
@@ -249,24 +329,38 @@ async function callGemini(apiKey, text, system = SYSTEM, schema = SCHEMA, maxTok
       await sleep(wait);
       continue;
     }
-    if ([400, 403, 404].includes(r.status) && modelIdx < MODELS.length - 1) {
-      const b = await r.text().catch(() => "");
-      console.warn(`  Gemini ${model} HTTP ${r.status} -> agla model try kar rahe hain. ${b.slice(0, 200)}`);
-      modelIdx++;
-      continue;
-    }
+
     if (!r.ok) {
       const b = await r.text().catch(() => "");
       console.warn(`  Gemini ${model} HTTP ${r.status}: ${b.slice(0, 300)}`);
-      throw new Error(
-        `[Gemini] API error (HTTP ${r.status}, model ${model}). ${
-          r.status === 404 ? "Model ka naam galat/band ho chuka hai: GEMINI_MODEL secret me sahi model likho (jaise gemini-2.5-flash)." : "GEMINI_API_KEY check karo."
-        }`,
-      );
+      // thinkingConfig is model par support nahi: bina uske dobara
+      if (r.status === 400 && /think/i.test(b) && !noThinkCfg.has(model)) {
+        noThinkCfg.add(model);
+        continue;
+      }
+      // 404 = model band/naam galat; 403/400 = is model par access nahi: ise chhod ke agla
+      if ([400, 403, 404].includes(r.status)) {
+        deadModels.add(model);
+        if (r.status === 403 && nextAlive(0) < 0) {
+          throw new Error("[Gemini] API key ko access nahi mila (HTTP 403). GEMINI_API_KEY check karo.");
+        }
+        continue;
+      }
+      throw new Error(`[Gemini] API error (HTTP ${r.status}, model ${model}). GEMINI_API_KEY check karo.`);
     }
+
     const j = await r.json();
-    const out = (j?.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? "").join("");
-    return JSON.parse(out.replace(/^```json|```$/g, "").trim());
+    const cand = j?.candidates?.[0];
+    const out = (cand?.content?.parts ?? []).filter((p) => !p.thought).map((p) => p.text ?? "").join("");
+    try {
+      return JSON.parse(out.replace(/^\s*```json|```\s*$/g, "").trim());
+    } catch {
+      // Jawab beech me kat gaya (MAX_TOKENS) ya JSON kharab: zyada tokens ke saath dobara
+      console.warn(`  Gemini ${model} ka JSON adhoora (finishReason=${cand?.finishReason || "?"}), tokens badha ke dobara`);
+            if (tokens < 32768) tokens = Math.min(32768, tokens * 2);
+      else if (nextAlive(modelIdx + 1) >= 0) modelIdx = nextAlive(modelIdx + 1);
+      else throw new Error("[Gemini] jawab ka JSON baar-baar kharab aaya. Dobara 'Run workflow' dabao.");
+    }
   }
   throw new Error("[Gemini] abhi busy hai (limit). Thodi der baad Actions me 'Run workflow' dabao.");
 }
@@ -383,7 +477,7 @@ function checkFinancials(d) {
     if (c.top5 || c.top10) out.customers = c;
   }
   return { data: out };
-}
+  }
 
 /** Review se alag, non-fatal: fail ho to null (review bina chart ke chalta hai) */
 let finProblem = "";
@@ -503,7 +597,7 @@ async function processOne(apiKey, file) {
   const ext = path.extname(file).toLowerCase();
   // File ka naam khud theek kar dete hain: chhote letters, "-", aur limited/ltd hata ke (site ke slug jaisa)
   const slug = slugFromFile(path.basename(file, ext));
-  if (!slug) {
+    if (!slug) {
     const rawName = path.basename(file, ext).replace(/[^a-zA-Z0-9-]+/g, "-") || "unknown";
     writeError(
       rawName,
@@ -597,6 +691,7 @@ async function main() {
       writeError(path.basename(f, path.extname(f)), "GEMINI_API_KEY set nahi hai (GitHub Settings -> Secrets).");
     process.exit(0);
   }
+  await initModels(apiKey);
   // Ek run me MAX_PER_RUN IPO; baaki agle (auto) run me
   for (const f of files.slice(0, MAX_PER_RUN)) {
     try {
