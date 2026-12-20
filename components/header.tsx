@@ -9,7 +9,6 @@ const TABS = [
   { href: "/", label: "Mainboard" },
   { href: "/sme", label: "SME" },
   { href: "/closed", label: "Closed" },
-  { href: "/listed", label: "Listed" },
 ] as const;
 
 export function Header() {
@@ -23,8 +22,7 @@ export function Header() {
     "/sme": ipos.filter(
       (i) => i.category === "SME" && (i.status === "Live" || i.status === "Upcoming"),
     ).length,
-    "/closed": ipos.filter((i) => i.status === "Closed").length,
-    "/listed": ipos.filter((i) => i.status === "Listed").length,
+    "/closed": ipos.filter((i) => i.status === "Closed" || i.status === "Listed").length,
   };
 
   return (
@@ -55,7 +53,7 @@ export function Header() {
           </button>
         </div>
 
-        <nav className="grid grid-cols-4 gap-1.5 mt-3 p-1 rounded-xl bg-black/15" aria-label="Sections">
+        <nav className="grid grid-cols-3 gap-1.5 mt-3 p-1 rounded-xl bg-black/15" aria-label="Sections">
           {TABS.map((t) => {
             const active = pathname === t.href;
             return (
