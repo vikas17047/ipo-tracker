@@ -1,0 +1,29 @@
+{
+  "rhpUrl": "https://drive.google.com/file/d/18GADepdgozk5t89BgNANHqSaD4izik08/view?usp=drivesdk",
+  "reviewDate": "21 Dec 2026",
+  "riskScore": 36,
+  "riskReasons": [
+    "The company's three manufacturing facilities and warehouses are all located in Vapi, Gujarat, concentrating geographic risk.",
+    "The top 10 customers contributed 45.29%, 55.53%, 56.25%, and 54.06% of revenue from operations for the June 2026 period, Fiscal 2026, Fiscal 2025, and Fiscal 2024 respectively.",
+    "The top 10 suppliers accounted for 46.91%, 59.35%, 64.79%, and 49.43% of the raw material cost for the June 2026 period, Fiscal 2026, Fiscal 2025, and Fiscal 2024 respectively.",
+    "A fire incident on September 16, 2022, at Manufacturing Facility 3 caused three employee fatalities and significant property damage.",
+    "Orders have not yet been placed for 88.34% (₹2,523.39 million) of the plant, machinery, and equipment cost proposed to be funded from net proceeds for the greenfield project."
+  ],
+  "review": [
+    "Supreet Chemicals Limited, originally incorporated in 1992, is engaged in the manufacturing of specialty chemicals, dyes and pigment intermediates, and active pharmaceutical ingredient (API) intermediates. The company operates through its three manufacturing facilities located in Vapi, Gujarat, and serves diverse end-use industries including textiles, pharmaceuticals, performance chemicals, personal care, and agro-chemicals.",
+    "The financial performance of the company shows growth across the reported periods. For the three months period ended June 30, 2026, revenue from operations stood at ₹1,062.60 million. For Fiscal 2026, Fiscal 2025, and Fiscal 2024, the revenue from operations was ₹4,072.90 million, ₹3,625.47 million, and ₹2,397.56 million respectively. The profit after tax (PAT) followed an upward trend, recorded at ₹305.80 million for the three months period ended June 30, 2026, and ₹1,122.50 million, ₹880.40 million, and ₹520.10 million for Fiscal 2026, Fiscal 2025, and Fiscal 2024 respectively.",
+    "Regarding the balance sheet and debt position, the net worth of the company stood at ₹5,042.80 million as of June 30, 2026. Total borrowings (non-current and current borrowings) were ₹1,210.50 million as of June 30, 2026. The company has utilized term loans from banks, a portion of which is proposed to be repaid from the net proceeds of the IPO.",
+    "The initial public offering comprises a fresh issue of equity shares aggregating up to ₹4,000.00 million, which includes a pre-IPO placement of ₹990.00 million. There is no offer for sale (OFS) component by the promoters in this issue. The net proceeds from the fresh issue are primarily proposed to be utilized for funding the capital expenditure requirements for setting up a new greenfield manufacturing facility in Vapi, Gujarat, and for general corporate purposes.",
+    "Key positives for the company include established manufacturing operations in a prominent industrial cluster, a expanding product portfolio supported by in-house research and development, and a diversified customer base across multiple end-use industries. However, the business is exposed to certain risks, including geographic concentration of manufacturing facilities in Vapi, Gujarat, heavy reliance on top customers and suppliers for a significant portion of revenues and raw material costs, and inherent hazards associated with chemical manufacturing and handling hazardous substances."
+  ],
+  "factorScores": {
+    "profitability": 2,
+    "debt": 4,
+    "valuation": 5,
+    "cashflow": 3,
+    "ofsAndPromoter": 1,
+    "litigation": 3,
+    "concentration": 7,
+    "useOfProceeds": 4
+  }
+}
