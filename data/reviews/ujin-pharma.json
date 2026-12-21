@@ -1,0 +1,29 @@
+{
+  "rhpUrl": "https://drive.google.com/file/d/1HuHHAlCeMCbiyYjfi-zv945Ha2xJxSKi/view?usp=drivesdk",
+  "reviewDate": "21 Dec 2026",
+  "riskScore": 57,
+  "riskReasons": [
+    "Negative cash flows from operations occurred in Fiscal 2024 (Rs. 428.91 million), Fiscal 2026 (Rs. 251.53 million), and three months ended June 30, 2026 (Rs. 1.77 million).",
+    "High geographical concentration as customers located in Maharashtra and Gujarat together accounted for 86.56% of sales in the three months ended June 30, 2026.",
+    "Substantial product concentration with Methanol and Toluene contributing 46.75% of sales during the three-month period ended June 30, 2026.",
+    "Top 10 suppliers accounted for 45.35% of total procurement during the three-month period ended June 30, 2026, indicating supplier concentration risk.",
+    "The company plans to invest Rs. 617.23 million into associate Altra Agro, which has accumulated negative reserves and borrowings of Rs. 861.34 million."
+  ],
+  "review": [
+    "Ujin Pharma Limited was originally established as a partnership firm named Ujin Pharma Chem in 2005, later converted into a private limited entity in May 2024, and subsequently into a public company in May 2025. The company is primarily engaged in the distribution and supply of a diversified chemical portfolio comprising solvents, specialty chemicals, acids, monomers, pharmaceutical raw materials, and nutraceuticals. It services clients across industries such as pharmaceuticals, agrochemicals, paints, coatings, and packaging. Through its subsidiary, Shiv Shakti Oxalate Private Limited (SSOPL), it has expanded into solvent recycling and recovery as well as printing chemicals.",
+    "For the financial years ended March 31, 2024, 2025, and 2026, and the three-month period ended June 30, 2026, the company reported consolidated sales of products of Rs. 14,787.89 million, Rs. 16,248.92 million, Rs. 21,916.36 million, and Rs. 11,810.69 million, respectively. The distribution segment contributed 100.00% of sales in Fiscal 2024, 99.82% in Fiscal 2025, 95.92% in Fiscal 2026, and 97.91% in the three-month period ended June 30, 2026. Profit before tax for the three months ended June 30, 2026, stood at Rs. 357.35 million. Revenue shows high product concentration, with Methanol and Toluene jointly accounting for 29.24% of sales in Fiscal 2024, 29.30% in Fiscal 2025, 37.44% in Fiscal 2026, and 46.75% in the three months ended June 30, 2026.",
+    "On the balance sheet side, the company relies heavily on short-term bank borrowings to fund its working capital cycles. As of June 30, 2026, short-term borrowings including current maturities stood at Rs. 2,822.89 million. Finance costs were Rs. 162.03 million in Fiscal 2024, Rs. 244.49 million in Fiscal 2025, Rs. 322.04 million in Fiscal 2026, and Rs. 94.37 million for the three months ended June 30, 2026. Operating cash flows have exhibited high volatility due to working capital swings; net cash outflows from operating activities were Rs. 428.91 million in Fiscal 2024, Rs. 251.53 million in Fiscal 2026, and Rs. 1.77 million in the three months ended June 30, 2026, offset by positive operating cash flow of Rs. 367.78 million in Fiscal 2025.",
+    "A key operational positive is the company's diversified distribution network spanning over 3,116 customers and 1,363 suppliers across the reported periods. However, significant geographic concentration persists, with customers in Gujarat and Maharashtra generating 82.36% of sales in Fiscal 2024, 85.45% in Fiscal 2025, 84.66% in Fiscal 2026, and 86.56% in the three months ended June 30, 2026. Sourcing is also partly exposed to cross-border risks, as international imports contributed 30.14%, 26.84%, 29.64%, and 44.18% of total purchases across Fiscals 2024, 2025, 2026, and the three months ended June 30, 2026, respectively.",
+    "The initial public offering comprises a fresh issue of up to 11,869,100 equity shares and an offer for sale (OFS) of up to 7,282,300 equity shares by promoters Jinesh Rasiklal Sheth and Umang Ketan Mehta, whose weighted average cost of acquisition is Rs. 0.77 per share. Out of the fresh issue proceeds, the company plans to deploy Rs. 617.23 million in associate Altra Agro-Chem Private Limited and Rs. 216.43 million in associate Altra Pharma-Chem Private Limited to acquire majority control and fund their machinery and working capital requirements, alongside Rs. 320.00 million earmarked for debt prepayment. The issue price band and P/E valuation ratios are not disclosed in the text of the RHP."
+  ],
+  "factorScores": {
+    "profitability": 3,
+    "debt": 7,
+    "valuation": 5,
+    "cashflow": 8,
+    "ofsAndPromoter": 6,
+    "litigation": 2,
+    "concentration": 8,
+    "useOfProceeds": 7
+  }
+}
