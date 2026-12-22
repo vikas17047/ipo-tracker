@@ -1,0 +1,133 @@
+{
+  "rhpUrl": "https://drive.google.com/file/d/1F7GbRSE8WCN3pcFN5KScrtV3JDj9_QIx/view?usp=drivesdk",
+  "reviewDate": "22 Dec 2026",
+  "riskScore": 50,
+  "riskReasons": [
+    "Government customers contributed 66.03% of revenue in Fiscal 2025 and 27.47% in Fiscal 2026.",
+    "The company reported negative cash flows from operating activities of ₹802.17 million in Fiscal 2025 and ₹75.64 million in Fiscal 2026.",
+    "The top 10 suppliers accounted for 66.40% of purchases and direct expenses in Fiscal 2026.",
+    "The top 10 customers contributed 80.97% of revenue from operations in Fiscal 2025 and 71.19% in Fiscal 2026.",
+    "Net working capital cycle was 165 days in Fiscal 2025 and 175 days in Fiscal 2026."
+  ],
+  "review": [
+    "Transline Technologies Limited was incorporated in 2001 and provides video surveillance solutions, biometrics solutions, IT infrastructure, and related support services. The company specializes in deploying electronic security systems, smart city IoT projects, and e-surveillance solutions for various government and private sector clients.",
+    "For the financial years, revenue from operations was ₹2,258.93 million in Fiscal 2024, ₹3,710.78 million in Fiscal 2025, and ₹4,884.59 million in Fiscal 2026. For the three-month period ended June 30, 2026, revenue from operations stood at ₹469.31 million. Profit after tax was reported at ₹474.70 million in Fiscal 2024, ₹685.72 million in Fiscal 2025, and ₹939.36 million in Fiscal 2026, while a loss of ₹23.83 million was recorded for the three-month period ended June 30, 2026.",
+    "The balance sheet shows a net working capital of ₹724.08 million in Fiscal 2024, ₹1,677.00 million in Fiscal 2025, and ₹2,340.74 million in Fiscal 2026, reaching ₹2,325.16 million as of June 30, 2026. The company experienced negative cash flows from operating activities amounting to ₹377.35 million in Fiscal 2024, ₹802.17 million in Fiscal 2025, and ₹75.64 million in Fiscal 2026, before generating ₹1.65 million in the three-month period ended June 30, 2026.",
+    "Key positives include a diversified service portfolio spanning high-growth sectors like smart city infrastructure, video surveillance, and biometric identification solutions. The company also maintains a substantial order book, standing at ₹1,400.23 million as of September 30, 2026, providing near-term revenue visibility across its key business verticals.",
+    "Key risks include significant dependence on government contracts, which contributed 64.31% of revenue in Fiscal 2024, 66.03% in Fiscal 2025, 27.47% in Fiscal 2026, and 13.77% in the three-month period ended June 30, 2026. The business is working capital intensive, relies heavily on third-party suppliers for hardware and software components, and has faced negative operating cash flows in past fiscal years.",
+    "The IPO comprises entirely an offer for sale of up to 16,191,500 equity shares by existing selling shareholders, meaning the company will not receive any fresh proceeds from the issue. Valuation details such as P/E ratio multiples are not explicitly finalized or stated in the RHP text since the price band is yet to be announced."
+  ],
+  "factorScores": {
+    "profitability": 4,
+    "debt": 5,
+    "valuation": 5,
+    "cashflow": 8,
+    "ofsAndPromoter": 7,
+    "litigation": 3,
+    "concentration": 7,
+    "useOfProceeds": 0
+  },
+  "financials": {
+    "kind": "standard",
+    "periods": [
+      {
+        "label": "FY24",
+        "stub": false
+      },
+      {
+        "label": "FY25",
+        "stub": false
+      },
+      {
+        "label": "FY26",
+        "stub": false
+      },
+      {
+        "label": "3M FY27",
+        "stub": true
+      }
+    ],
+    "revenue": [
+      2258.93,
+      3710.78,
+      4884.59,
+      469.31
+    ],
+    "pat": [
+      348.66,
+      513.78,
+      698.11,
+      -18.17
+    ],
+    "ebitda": [
+      503.44,
+      756.28,
+      1048.86,
+      12.3
+    ],
+    "cfo": [
+      -377.35,
+      -802.17,
+      -75.64,
+      1.65
+    ],
+    "mix": {
+      "basis": "business verticals",
+      "items": [
+        {
+          "label": "Video surveillance",
+          "shares": [
+            32.86,
+            36.22,
+            30.85,
+            35.98
+          ]
+        },
+        {
+          "label": "Biometric solutions",
+          "shares": [
+            26.68,
+            17.71,
+            20.75,
+            37.6
+          ]
+        },
+        {
+          "label": "IT Infra",
+          "shares": [
+            18.18,
+            26.43,
+            25.74,
+            7.94
+          ]
+        },
+        {
+          "label": "SaaS",
+          "shares": [
+            0,
+            0.68,
+            0.04,
+            0.19
+          ]
+        },
+        {
+          "label": "Services",
+          "shares": [
+            22.28,
+            18.96,
+            22.62,
+            18.29
+          ]
+        }
+      ]
+    },
+    "customers": {
+      "top10": [
+        87.45,
+        80.97,
+        71.19,
+        94.35
+      ]
+    }
+  }
+}
