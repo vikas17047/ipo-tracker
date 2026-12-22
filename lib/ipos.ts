@@ -1,5 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { getIpos } from "./nse";
+import { withSnapshot } from "./snapshot";
 import { SAMPLE_IPOS } from "./sample";
 import type { Ipo } from "./types";
 
@@ -12,7 +13,7 @@ const cached = unstable_cache(
   async () => {
     const { ipos, warnings } = await getIpos(false);
     if (ipos.length === 0) throw new Error(warnings[0] ?? "no IPO data");
-    return { ipos, updatedAt: new Date().toISOString() };
+    return { ipos: withSnapshot(ipos), updatedAt: new Date().toISOString() };
   },
   ["ipos-v2"],
   { revalidate: 60 },
