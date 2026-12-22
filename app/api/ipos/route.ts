@@ -1,4 +1,5 @@
 import { getIpos } from "@/lib/nse";
+import { withSnapshot } from "@/lib/snapshot";
 
 export const dynamic = "force-dynamic";
 export const preferredRegion = "bom1";
@@ -7,7 +8,8 @@ export const maxDuration = 30;
 export async function GET(req: Request) {
   const debug = new URL(req.url).searchParams.get("debug") === "1";
   try {
-    const { ipos, warnings, debug: dbg } = await getIpos(debug);
+    const { ipos: live, warnings, debug: dbg } = await getIpos(debug);
+    const ipos = withSnapshot(live);
     const ok = ipos.length > 0;
     return Response.json(
       { ipos, warnings, updatedAt: new Date().toISOString(), ...(debug ? { debug: dbg } : {}) },
