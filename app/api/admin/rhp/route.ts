@@ -6,15 +6,15 @@ export const maxDuration = 30;
 const API = "https://api.github.com";
 
 function cfg() {
-  const token = process.env.GITHUB_TOKEN;
-  const repo = process.env.GITHUB_REPO;
-  const pass = process.env.ADMIN_PASSWORD;
+  const token = process.env.GITHUB_TOKEN?.trim();
+  const repo = process.env.GITHUB_REPO?.trim();
+  const pass = process.env.ADMIN_PASSWORD?.trim();
   if (!token || !repo || !pass) return null;
   return { token, repo, pass, branch: process.env.GITHUB_BRANCH || "main" };
 }
 
 function passOk(given: string, real: string) {
-  const a = Buffer.from(given);
+  const a = Buffer.from(given.trim());
   const b = Buffer.from(real);
   return a.length === b.length && timingSafeEqual(a, b);
 }
@@ -33,6 +33,14 @@ async function gh(c: NonNullable<ReturnType<typeof cfg>>, path: string, init?: R
   });
 }
 
+/** Password sahi hai, dikkat GitHub ki taraf hai: saaf batao kya karna hai */
+function ghError(status: number) {
+  if (status === 401) return "Password sahi hai, par GITHUB_TOKEN expire ya galat hai. Naya token Vercel me daalo aur Redeploy karo.";
+  if (status === 403) return "GitHub token ko Contents: Read and write permission do.";
+  if (status === 404) return "GITHUB_REPO ya GITHUB_BRANCH galat hai, ya token ko is repo ka access nahi.";
+  return `GitHub error (HTTP ${status}).`;
+}
+
 const cleanSlug = (s: string) =>
   s.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
 
@@ -42,7 +50,7 @@ export async function GET(req: Request) {
   if (!passOk(req.headers.get("x-admin-password") ?? "", c.pass)) return Response.json({ error: "Password galat." }, { status: 401 });
 
   const r = await gh(c, `/contents/rhp-inbox?ref=${c.branch}`);
-  if (!r.ok) return Response.json({ error: `GitHub: HTTP ${r.status}` }, { status: 502 });
+  if (!r.ok) return Response.json({ error: ghError(r.status) }, { status: 502 });
   const files = (await r.json()) as { name: string; download_url: string }[];
   const pending = files.filter((f) => /\.(pdf|txt)$/i.test(f.name) && !/^ERROR-|^README/i.test(f.name)).map((f) => f.name);
   const errors: { slug: string; message: string }[] = [];
@@ -92,7 +100,7 @@ export async function POST(req: Request) {
   });
   if (!put.ok) {
     const t = await put.text().catch(() => "");
-    return Response.json({ error: `GitHub commit fail (HTTP ${put.status}). Token ki permission check karo. ${t.slice(0, 160)}` }, { status: 502 });
+    return Response.json({ error: `${ghError(put.status)} ${t.slice(0, 160)}` }, { status: 502 });
   }
 
   await gh(c, `/actions/workflows/rhp-review.yml/dispatches`, {
