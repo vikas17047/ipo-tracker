@@ -23,7 +23,8 @@
   "allotmentUrl": "https://www.bseindia.com/investors/appli_check.aspx",
   "retailSub": 0,
   "sniiSub": 0,
-  "bniiSub": 0
+  "bniiSub": 0,
+  "listedAt": 200
  },
  {
   "id": "9AEL29-DEBT",
@@ -81,7 +82,8 @@
   ],
   "lotSizeSources": [
    "nse"
-  ]
+  ],
+  "listedAt": 105.9
  },
  {
   "id": "AIRPRO-SME",
@@ -106,7 +108,8 @@
   "allotmentUrl": "https://www.bseindia.com/investors/appli_check.aspx",
   "retailSub": 0,
   "sniiSub": 0,
-  "bniiSub": 0
+  "bniiSub": 0,
+  "listedAt": 99.9
  },
  {
   "id": "ADD-SME",
@@ -165,39 +168,39 @@
   "gmp": 0,
   "registrar": "Registrar",
   "allotmentUrl": "https://www.bseindia.com/investors/appli_check.aspx",
-  "retailSub": 14.006595757102405,
-  "sniiSub": 81.10841368113755,
-  "bniiSub": 81.10841368113755,
-  "overallSub": 102.13534913281161,
-  "qibSub": 129.2742877090909,
+  "retailSub": 14.403581553158036,
+  "sniiSub": 81.55940286521428,
+  "bniiSub": 81.55940286521428,
+  "overallSub": 102.73790140635101,
+  "qibSub": 129.27568267636363,
   "breakup": [
    {
     "label": "QIB",
     "offered": 4296875,
-    "bid": 555475455,
-    "times": 129.2742877090909
+    "bid": 555481449,
+    "times": 129.27568267636363
    },
    {
     "label": "NII",
     "offered": 3222656,
-    "bid": 261384516,
-    "times": 81.10841368113755
+    "bid": 262837899,
+    "times": 81.55940286521428
    },
    {
     "label": "Retail",
     "offered": 7519531,
-    "bid": 105323031,
-    "times": 14.006595757102405
+    "bid": 108308178,
+    "times": 14.403581553158036
    },
    {
     "label": "Total",
     "offered": 15039062,
-    "bid": 922183002,
-    "times": 61.31918347035207
+    "bid": 926627526,
+    "times": 61.6147154656321
    }
   ],
   "retailSharesOffered": 7519531,
-  "retailSharesBid": 105323031,
+  "retailSharesBid": 108308178,
   "lotSizeSources": [
    "chittorgarh",
    "nse"
@@ -366,7 +369,8 @@
   "lotSizeSources": [
    "nse"
   ],
-  "retailAppsReserved": 88439
+  "retailAppsReserved": 88439,
+  "listedAt": 166
  },
  {
   "id": "CARLINDIA-Equity",
@@ -507,7 +511,8 @@
   "allotmentUrl": "https://www.bseindia.com/investors/appli_check.aspx",
   "retailSub": 0,
   "sniiSub": 0,
-  "bniiSub": 0
+  "bniiSub": 0,
+  "listedAt": 278
  },
  {
   "id": "DASRA-SME",
@@ -570,7 +575,7 @@
   "retailSub": 0,
   "sniiSub": 0,
   "bniiSub": 0,
-  "overallSub": 0.92,
+  "overallSub": 0.95,
   "issueSizeSources": [
    "nse"
   ],
@@ -602,7 +607,8 @@
   "allotmentUrl": "https://www.bseindia.com/investors/appli_check.aspx",
   "retailSub": 0,
   "sniiSub": 0,
-  "bniiSub": 0
+  "bniiSub": 0,
+  "listedAt": 945
  },
  {
   "id": "FOODLINK-Equity",
@@ -627,7 +633,8 @@
   "allotmentUrl": "https://www.bseindia.com/investors/appli_check.aspx",
   "retailSub": 0,
   "sniiSub": 0,
-  "bniiSub": 0
+  "bniiSub": 0,
+  "listedAt": 192
  },
  {
   "id": "ext-govindah-nutrition",
@@ -713,7 +720,8 @@
   "lotSizeSources": [
    "nse"
   ],
-  "retailAppsReserved": 66071
+  "retailAppsReserved": 66071,
+  "listedAt": 152
  },
  {
   "id": "HARITIND-SME",
@@ -884,7 +892,8 @@
   "lotSizeSources": [
    "nse"
   ],
-  "retailAppsReserved": 357295
+  "retailAppsReserved": 357295,
+  "listedAt": 129.8
  },
  {
   "id": "INTEGRIS-Equity",
@@ -910,7 +919,8 @@
   "allotmentUrl": "https://www.bseindia.com/investors/appli_check.aspx",
   "retailSub": 0,
   "sniiSub": 0,
-  "bniiSub": 0
+  "bniiSub": 0,
+  "listedAt": 480
  },
  {
   "id": "KBUILD-EQ",
@@ -935,10 +945,10 @@
   "gmp": 0,
   "registrar": "Registrar",
   "allotmentUrl": "https://www.bseindia.com/investors/appli_check.aspx",
-  "retailSub": 0.24292063492063493,
+  "retailSub": 0.2748253968253968,
   "sniiSub": 0.102,
   "bniiSub": 0.102,
-  "overallSub": 0.46204761904761904,
+  "overallSub": 0.4826984126984127,
   "qibSub": 0.27855555555555556,
   "breakup": [
    {
@@ -956,18 +966,18 @@
    {
     "label": "Retail",
     "offered": 3465000,
-    "bid": 841720,
-    "times": 0.24292063492063493
+    "bid": 952270,
+    "times": 0.2748253968253968
    },
    {
     "label": "Total",
     "offered": 6930000,
-    "bid": 1544730,
-    "times": 0.2229047619047619
+    "bid": 1655280,
+    "times": 0.23885714285714285
    }
   ],
   "retailSharesOffered": 3465000,
-  "retailSharesBid": 841720,
+  "retailSharesBid": 952270,
   "issueSizeSources": [
    "chittorgarh"
   ],
@@ -1043,7 +1053,8 @@
   "lotSizeSources": [
    "nse"
   ],
-  "retailAppsReserved": 241750
+  "retailAppsReserved": 241750,
+  "listedAt": 530.05
  },
  {
   "id": "MAHACOAL-Equity",
@@ -1068,7 +1079,8 @@
   "allotmentUrl": "https://www.bseindia.com/investors/appli_check.aspx",
   "retailSub": 0,
   "sniiSub": 0,
-  "bniiSub": 0
+  "bniiSub": 0,
+  "listedAt": 134
  },
  {
   "id": "ext-maharaja-polyfab",
@@ -1120,7 +1132,8 @@
   "allotmentUrl": "https://www.bseindia.com/investors/appli_check.aspx",
   "retailSub": 0,
   "sniiSub": 0,
-  "bniiSub": 0
+  "bniiSub": 0,
+  "listedAt": 172
  },
  {
   "id": "MEHTAHITEC-Equity",
@@ -1186,7 +1199,8 @@
   "lotSizeSources": [
    "nse"
   ],
-  "retailAppsReserved": 36610
+  "retailAppsReserved": 36610,
+  "listedAt": 270
  },
  {
   "id": "ext-meta-tech-ventures",
@@ -1276,7 +1290,8 @@
   "lotSizeSources": [
    "nse"
   ],
-  "retailAppsReserved": 241387
+  "retailAppsReserved": 241387,
+  "listedAt": 227
  },
  {
   "id": "MONOMARK-Equity",
@@ -1302,7 +1317,8 @@
   "allotmentUrl": "https://www.bseindia.com/investors/appli_check.aspx",
   "retailSub": 0,
   "sniiSub": 0,
-  "bniiSub": 0
+  "bniiSub": 0,
+  "listedAt": 77
  },
  {
   "id": "ext-mother-agri-food",
@@ -1361,8 +1377,8 @@
    {
     "label": "Total",
     "offered": 2.86458457,
-    "bid": 1.55039727,
-    "times": 0.5412293475720475
+    "bid": 1.55852397,
+    "times": 0.5440663035075418
    }
   ],
   "issueSizeSources": [
@@ -1467,7 +1483,8 @@
   "lotSizeSources": [
    "nse"
   ],
-  "retailAppsReserved": 242049
+  "retailAppsReserved": 242049,
+  "listedAt": 13.5
  },
  {
   "id": "ext-oswal-cables",
@@ -1545,9 +1562,9 @@
   "registrar": "Registrar",
   "allotmentUrl": "https://www.bseindia.com/investors/appli_check.aspx",
   "retailSub": 0.24,
-  "sniiSub": 0.043166904625244765,
-  "bniiSub": 0.043166904625244765,
-  "overallSub": 0.08703447661085366,
+  "sniiSub": 0.04783021099398291,
+  "bniiSub": 0.04783021099398291,
+  "overallSub": 0.09120559419301895,
   "breakup": [
    {
     "label": "QIB",
@@ -1558,8 +1575,8 @@
    {
     "label": "NII",
     "offered": 54955643,
-    "bid": 2372265,
-    "times": 0.043166904625244765
+    "bid": 2628540,
+    "times": 0.04783021099398291
    },
    {
     "label": "Retail",
@@ -1570,14 +1587,14 @@
    {
     "label": "Employee",
     "offered": 267857,
-    "bid": 192168,
-    "times": 0.7174275826280441
+    "bid": 192780,
+    "times": 0.7197123838466047
    },
    {
     "label": "Total",
     "offered": 204458873,
-    "bid": 10265994,
-    "times": 0.05021055750414901
+    "bid": 10747332,
+    "times": 0.05256476200961941
    }
   ],
   "retailSharesOffered": 36637095,
@@ -1619,7 +1636,8 @@
   "allotmentUrl": "https://www.bseindia.com/investors/appli_check.aspx",
   "retailSub": 0,
   "sniiSub": 0,
-  "bniiSub": 0
+  "bniiSub": 0,
+  "listedAt": 114
  },
  {
   "id": "SHREESIDHI-SME",
@@ -1644,7 +1662,8 @@
   "allotmentUrl": "https://www.bseindia.com/investors/appli_check.aspx",
   "retailSub": 0,
   "sniiSub": 0,
-  "bniiSub": 0
+  "bniiSub": 0,
+  "listedAt": 141
  },
  {
   "id": "SFABTECH-SME",
@@ -1677,7 +1696,8 @@
   ],
   "lotSizeSources": [
    "nse"
-  ]
+  ],
+  "listedAt": 79.95
  },
  {
   "id": "ext-shriram-food-industry",
@@ -1867,7 +1887,8 @@
   "lotSizeSources": [
    "nse"
   ],
-  "retailAppsReserved": 342505
+  "retailAppsReserved": 342505,
+  "listedAt": 177.95
  },
  {
   "id": "SUPREET-EQ",
@@ -1892,10 +1913,10 @@
   "gmp": 0,
   "registrar": "Registrar",
   "allotmentUrl": "https://www.bseindia.com/investors/appli_check.aspx",
-  "retailSub": 0.21187408365542784,
-  "sniiSub": 0.3323802955682627,
-  "bniiSub": 0.3323802955682627,
-  "overallSub": 0.6872541548732711,
+  "retailSub": 0.23149168214207025,
+  "sniiSub": 0.3520548453059354,
+  "bniiSub": 0.3520548453059354,
+  "overallSub": 0.7079169542681464,
   "qibSub": 0.6404840147205706,
   "breakup": [
    {
@@ -1907,24 +1928,24 @@
    {
     "label": "NII",
     "offered": 4477612,
-    "bid": 1488270,
-    "times": 0.3323802955682627
+    "bid": 1576365,
+    "times": 0.3520548453059354
    },
    {
     "label": "Retail",
     "offered": 10447762,
-    "bid": 2213610,
-    "times": 0.21187408365542784
+    "bid": 2418570,
+    "times": 0.23149168214207025
    },
    {
     "label": "Total",
     "offered": 20895523,
-    "bid": 7525665,
-    "times": 0.36015681445255043
+    "bid": 7818720,
+    "times": 0.3741815890418249
    }
   ],
   "retailSharesOffered": 10447762,
-  "retailSharesBid": 2213610,
+  "retailSharesBid": 2418570,
   "issueSizeSources": [
    "chittorgarh",
    "nse"
@@ -2033,7 +2054,8 @@
   "allotmentUrl": "https://www.bseindia.com/investors/appli_check.aspx",
   "retailSub": 0,
   "sniiSub": 0,
-  "bniiSub": 0
+  "bniiSub": 0,
+  "listedAt": 112.1
  },
  {
   "id": "TMCINDIA-Equity",
@@ -2059,7 +2081,8 @@
   "allotmentUrl": "https://www.bseindia.com/investors/appli_check.aspx",
   "retailSub": 0,
   "sniiSub": 0,
-  "bniiSub": 0
+  "bniiSub": 0,
+  "listedAt": 700
  },
  {
   "id": "TRANSLINE-Equity",
@@ -2160,7 +2183,8 @@
   "lotSizeSources": [
    "nse"
   ],
-  "retailAppsReserved": 44548
+  "retailAppsReserved": 44548,
+  "listedAt": 173.9
  },
  {
   "id": "UJINPHARMA-Equity",
@@ -2288,7 +2312,8 @@
   "lotSizeSources": [
    "nse"
   ],
-  "retailAppsReserved": 292549
+  "retailAppsReserved": 292549,
+  "listedAt": 325
  },
  {
   "id": "ext-vishwas-refoils-and-consumer",
@@ -2339,7 +2364,8 @@
   "allotmentUrl": "https://www.bseindia.com/investors/appli_check.aspx",
   "retailSub": 0,
   "sniiSub": 0,
-  "bniiSub": 0
+  "bniiSub": 0,
+  "listedAt": 243
  },
  {
   "id": "YOGIRAJ-SME",
@@ -2372,6 +2398,7 @@
   ],
   "lotSizeSources": [
    "nse"
-  ]
+  ],
+  "listedAt": 81
  }
 ]
