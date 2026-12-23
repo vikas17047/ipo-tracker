@@ -129,7 +129,7 @@
   "lotSize": 1200,
   "issueSizeCr": 56.75,
   "issueSizeVerified": false,
-  "lotSizeVerified": false,
+  "lotSizeVerified": true,
   "gmp": 0,
   "registrar": "Registrar",
   "allotmentUrl": "https://www.bseindia.com/investors/appli_check.aspx",
@@ -138,9 +138,10 @@
   "bniiSub": 0,
   "listedAt": 118,
   "issueSizeSources": [
-   "chittorgarh"
+   "ipowatch"
   ],
   "lotSizeSources": [
+   "ipowatch",
    "nse"
   ]
  },
@@ -316,9 +317,9 @@
   "priceLow": 120,
   "priceHigh": 127,
   "lotSize": 118,
-  "issueSizeCr": 425,
+  "issueSizeCr": 1329.26,
   "issueSizeVerified": false,
-  "lotSizeVerified": false,
+  "lotSizeVerified": true,
   "gmp": 0,
   "registrar": "Registrar",
   "allotmentUrl": "https://www.bseindia.com/investors/appli_check.aspx",
@@ -363,9 +364,10 @@
   "retailSharesOffered": 10435892,
   "retailSharesBid": 533902918,
   "issueSizeSources": [
-   "nse"
+   "ipowatch"
   ],
   "lotSizeSources": [
+   "ipowatch",
    "nse"
   ],
   "retailAppsReserved": 88439
@@ -542,7 +544,7 @@
   "lotSize": 600,
   "issueSizeCr": 72.75,
   "issueSizeVerified": true,
-  "lotSizeVerified": false,
+  "lotSizeVerified": true,
   "gmp": 0,
   "registrar": "Registrar",
   "allotmentUrl": "https://www.bseindia.com/investors/appli_check.aspx",
@@ -551,10 +553,11 @@
   "bniiSub": 0,
   "listedAt": 180,
   "issueSizeSources": [
-   "chittorgarh",
+   "ipowatch",
    "nse"
   ],
   "lotSizeSources": [
+   "ipowatch",
    "nse"
   ]
  },
@@ -584,7 +587,7 @@
   "retailSub": 0,
   "sniiSub": 0,
   "bniiSub": 0,
-  "overallSub": 3.69,
+  "overallSub": 3.75,
   "issueSizeSources": [
    "nse"
   ],
@@ -954,10 +957,10 @@
   "gmp": 0,
   "registrar": "Registrar",
   "allotmentUrl": "https://www.bseindia.com/investors/appli_check.aspx",
-  "retailSub": 0.7077142857142857,
-  "sniiSub": 0.31466666666666665,
-  "bniiSub": 0.31466666666666665,
-  "overallSub": 0.9779365079365079,
+  "retailSub": 1.18,
+  "sniiSub": 0.33340740740740743,
+  "bniiSub": 0.33340740740740743,
+  "overallSub": 1.0075555555555555,
   "qibSub": 0.5396666666666666,
   "breakup": [
    {
@@ -969,24 +972,24 @@
    {
     "label": "NII",
     "offered": 1485000,
-    "bid": 467280,
-    "times": 0.31466666666666665
+    "bid": 495110,
+    "times": 0.33340740740740743
    },
    {
     "label": "Retail",
     "offered": 3465000,
-    "bid": 2452230,
-    "times": 0.7077142857142857
+    "bid": 4088700,
+    "times": 1.18
    },
    {
     "label": "Total",
     "offered": 6930000,
-    "bid": 3988050,
-    "times": 0.5754761904761905
+    "bid": 4127640,
+    "times": 0.5956190476190476
    }
   ],
   "retailSharesOffered": 3465000,
-  "retailSharesBid": 2452230,
+  "retailSharesBid": 4088700,
   "issueSizeSources": [
    "chittorgarh"
   ],
@@ -995,7 +998,7 @@
    "nse"
   ],
   "retailSubSources": [
-   "nse"
+   "chittorgarh"
   ],
   "retailSubDisagree": true,
   "retailAppsReserved": 31500
@@ -1453,8 +1456,8 @@
   "priceHigh": 13,
   "lotSize": 1153,
   "issueSizeCr": 3350,
-  "issueSizeVerified": false,
-  "lotSizeVerified": false,
+  "issueSizeVerified": true,
+  "lotSizeVerified": true,
   "gmp": 0,
   "registrar": "Registrar",
   "allotmentUrl": "https://www.bseindia.com/investors/appli_check.aspx",
@@ -1499,38 +1502,50 @@
   "retailSharesOffered": 279083333,
   "retailSharesBid": 390570679,
   "issueSizeSources": [
+   "ipowatch",
    "nse"
   ],
   "lotSizeSources": [
+   "ipowatch",
    "nse"
   ],
   "retailAppsReserved": 242049
  },
  {
-  "id": "ext-oswal-cables",
+  "id": "OSWALCABLE-Equity",
   "slug": "oswal-cables",
-  "name": "Oswal Cables",
+  "name": "Oswal Cables Limited",
   "category": "Mainboard",
   "status": "Upcoming",
   "exchange": "NSE",
   "openDate": "28 Dec",
   "closeDate": "30 Dec",
+  "closeTs": 1798588800000,
+  "openTs": 1798416000000,
+  "listingTs": 1799020800000,
   "listingDate": "4 Jan",
   "allotmentDate": "31 Dec",
-  "openTs": 1798416000000,
-  "closeTs": 1798588800000,
-  "listingTs": 1799020800000,
   "priceLow": 100,
   "priceHigh": 106,
-  "lotSize": 312026,
-  "lotSizeVerified": false,
-  "issueSizeCr": 0,
+  "lotSize": 141,
+  "issueSizeCr": 435,
+  "issueSizeVerified": true,
+  "lotSizeVerified": true,
   "gmp": 0,
   "registrar": "Registrar",
   "allotmentUrl": "https://www.bseindia.com/investors/appli_check.aspx",
   "retailSub": 0,
   "sniiSub": 0,
-  "bniiSub": 0
+  "bniiSub": 0,
+  "issueSizeSources": [
+   "chittorgarh",
+   "ipowatch"
+  ],
+  "lotSizeSources": [
+   "chittorgarh",
+   "ipowatch",
+   "nse"
+  ]
  },
  {
   "id": "ext-paptech-corp",
@@ -1581,45 +1596,45 @@
   "gmp": 0,
   "registrar": "Registrar",
   "allotmentUrl": "https://www.bseindia.com/investors/appli_check.aspx",
-  "retailSub": 0.5368161695134399,
-  "sniiSub": 0.1865322547495259,
-  "bniiSub": 0.1865322547495259,
-  "overallSub": 0.24617525892358802,
-  "qibSub": 2.309982040755543,
+  "retailSub": 1.01,
+  "sniiSub": 0.19127351489636832,
+  "bniiSub": 0.19127351489636832,
+  "overallSub": 0.2516454543892551,
+  "qibSub": 2.500215855876588,
   "breakup": [
    {
     "label": "QIB",
     "offered": 112598278,
-    "bid": 26010,
-    "times": 2.309982040755543
+    "bid": 28152,
+    "times": 2.500215855876588
    },
    {
     "label": "NII",
     "offered": 54955643,
-    "bid": 10251000,
-    "times": 0.1865322547495259
+    "bid": 10511559,
+    "times": 0.19127351489636832
    },
    {
     "label": "Retail",
     "offered": 36637095,
-    "bid": 19667385,
-    "times": 0.5368161695134399
+    "bid": 37003466,
+    "times": 1.01
    },
    {
     "label": "Employee",
     "offered": 267857,
-    "bid": 281826,
-    "times": 1.0521509611471793
+    "bid": 283356,
+    "times": 1.0578629641935808
    },
    {
     "label": "Total",
     "offered": 204458873,
-    "bid": 30226221,
-    "times": 0.14783521280585363
+    "bid": 30873717,
+    "times": 0.15100208930526582
    }
   ],
   "retailSharesOffered": 36637095,
-  "retailSharesBid": 19667385,
+  "retailSharesBid": 37003466,
   "issueSizeSources": [
    "chittorgarh"
   ],
@@ -1628,7 +1643,7 @@
    "nse"
   ],
   "retailSubSources": [
-   "nse"
+   "chittorgarh"
   ],
   "retailSubDisagree": true,
   "retailAppsReserved": 239458
@@ -1702,9 +1717,8 @@
   "allotmentDate": "10 Dec",
   "priceLow": 66,
   "priceHigh": 70,
-  "lotSize": 2000,
-  "issueSizeCr": 28.94,
-  "issueSizeVerified": false,
+  "lotSize": 102026,
+  "issueSizeCr": 0,
   "lotSizeVerified": false,
   "gmp": 0,
   "registrar": "Registrar",
@@ -1712,13 +1726,7 @@
   "retailSub": 0,
   "sniiSub": 0,
   "bniiSub": 0,
-  "listedAt": 79.95,
-  "issueSizeSources": [
-   "nse"
-  ],
-  "lotSizeSources": [
-   "nse"
-  ]
+  "listedAt": 79.95
  },
  {
   "id": "SFIL-Equity",
@@ -1775,7 +1783,7 @@
   "priceHigh": 72,
   "lotSize": 208,
   "issueSizeCr": 425,
-  "issueSizeVerified": false,
+  "issueSizeVerified": true,
   "lotSizeVerified": true,
   "gmp": 0,
   "registrar": "Registrar",
@@ -1815,10 +1823,12 @@
   "retailSharesOffered": 21391177,
   "retailSharesBid": 75315344,
   "issueSizeSources": [
-   "chittorgarh"
+   "chittorgarh",
+   "ipowatch"
   ],
   "lotSizeSources": [
    "chittorgarh",
+   "ipowatch",
    "nse"
   ],
   "retailAppsReserved": 102842
@@ -1866,9 +1876,9 @@
   "priceLow": 170,
   "priceHigh": 179,
   "lotSize": 83,
-  "issueSizeCr": 750,
+  "issueSizeCr": 1418.39,
   "issueSizeVerified": false,
-  "lotSizeVerified": false,
+  "lotSizeVerified": true,
   "gmp": 0,
   "registrar": "Registrar",
   "allotmentUrl": "https://www.bseindia.com/investors/appli_check.aspx",
@@ -1913,9 +1923,10 @@
   "retailSharesOffered": 28427964,
   "retailSharesBid": 13785719,
   "issueSizeSources": [
-   "nse"
+   "ipowatch"
   ],
   "lotSizeSources": [
+   "ipowatch",
    "nse"
   ],
   "retailAppsReserved": 342505
@@ -1943,10 +1954,10 @@
   "gmp": 0,
   "registrar": "Registrar",
   "allotmentUrl": "https://www.bseindia.com/investors/appli_check.aspx",
-  "retailSub": 0.9604281759098264,
-  "sniiSub": 2.8435469620860405,
-  "bniiSub": 2.8435469620860405,
-  "overallSub": 2.3338863066504723,
+  "retailSub": 2.03,
+  "sniiSub": 3.0425436594327513,
+  "bniiSub": 3.0425436594327513,
+  "overallSub": 2.4421248034806307,
   "qibSub": 0.9973519923874596,
   "breakup": [
    {
@@ -1958,24 +1969,24 @@
    {
     "label": "NII",
     "offered": 4477612,
-    "bid": 12732300,
-    "times": 2.8435469620860405
+    "bid": 13623330,
+    "times": 3.0425436594327513
    },
    {
     "label": "Retail",
     "offered": 10447762,
-    "bid": 10034325,
-    "times": 0.9604281759098264
+    "bid": 21208957,
+    "times": 2.03
    },
    {
     "label": "Total",
     "offered": 20895523,
-    "bid": 28720965,
-    "times": 1.3745032847466896
+    "bid": 29974455,
+    "times": 1.434491732989885
    }
   ],
   "retailSharesOffered": 10447762,
-  "retailSharesBid": 10034325,
+  "retailSharesBid": 21208957,
   "issueSizeSources": [
    "chittorgarh",
    "nse"
@@ -1985,7 +1996,7 @@
    "nse"
   ],
   "retailSubSources": [
-   "nse"
+   "chittorgarh"
   ],
   "retailSubDisagree": true,
   "retailAppsReserved": 99502
@@ -2007,8 +2018,8 @@
   "priceLow": 104,
   "priceHigh": 110,
   "lotSize": 136,
-  "issueSizeCr": 2115,
-  "issueSizeVerified": false,
+  "issueSizeCr": 2116.21,
+  "issueSizeVerified": true,
   "lotSizeVerified": true,
   "gmp": 0,
   "registrar": "Registrar",
@@ -2054,10 +2065,12 @@
   "retailSharesOffered": 70770672,
   "retailSharesBid": 49805104,
   "issueSizeSources": [
-   "chittorgarh"
+   "chittorgarh",
+   "ipowatch"
   ],
   "lotSizeSources": [
    "chittorgarh",
+   "ipowatch",
    "nse"
   ],
   "retailAppsReserved": 520372
