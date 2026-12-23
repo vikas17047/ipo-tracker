@@ -1,0 +1,99 @@
+{
+  "rhpUrl": "https://drive.google.com/file/d/1iEeeiTShMk4QHBH9GbQt9wl8TQHCYhL3/view?usp=drivesdk",
+  "reviewDate": "23 Dec 2026",
+  "riskScore": 39,
+  "riskReasons": [
+    "Revenues are heavily concentrated in Karnataka, accounting for 96.37% of revenue from operations in fiscal 2026.",
+    "The company does not own its registered office and operational premises, relying on lease and leave arrangements.",
+    "The company and its promoters are party to 8 outstanding legal proceedings, including 7 direct and indirect tax proceedings involving ₹ 1,077.01 lakhs.",
+    "Operating cash flow was negative at ₹ 186.91 lakhs for the financial year ended March 31, 2025.",
+    "The top 5 customers contributed 38.52% of total revenue from operations during fiscal 2026."
+  ],
+  "review": [
+    "Conceptia Technologies Limited, incorporated in 2004, is an engineering technology company providing engineering, technology, and digital solutions across diverse industries such as marine, aerospace and defence, engineering, energy, shipbuilding, and manufacturing. The company operates through four principal divisions namely C-Marine, C-Konnect, C-MPower, and CM Techno. It offers naval architecture, marine engineering, value-added software distribution and implementation for Dassault Systèmes applications, skilled manpower supply, and mechanical engineering consultancy services. Additionally, the company has introduced C-Soft for engineering software development and its upcoming proprietary software VeriSure for digitised field-inspection workflows.",
+    "Looking at the financial performance from the restated consolidated financial statements, the company reported revenue from operations of ₹ 9,178.14 lakhs for the financial year ended March 31, 2026, compared to ₹ 6,219.53 lakhs for the financial year ended March 31, 2025, and ₹ 6,819.25 lakhs for the financial year ended March 31, 2024. The EBITDA stood at ₹ 1,018.88 lakhs in fiscal 2026, ₹ 424.70 lakhs in fiscal 2025, and ₹ 596.26 lakhs in fiscal 2024. The profit after tax was reported at ₹ 603.41 lakhs for fiscal 2026, ₹ 179.57 lakhs for fiscal 2025, and ₹ 313.76 lakhs for fiscal 2024. Basic earnings per share stood at ₹ 8.57 for fiscal 2026, ₹ 2.55 for fiscal 2025, and ₹ 4.46 for fiscal 2024.",
+    "The balance sheet reflects a net worth of ₹ 2,127.34 lakhs as of March 31, 2026, growing from ₹ 1,544.68 lakhs as of March 31, 2025, and ₹ 1,362.46 lakhs as of March 31, 2024. The total borrowings include secured and unsecured loans, with a debt-equity ratio of 0.31 times as of March 31, 2026, improving from 0.61 times as of March 31, 2025, and 0.34 times as of March 31, 2024. Operating cash flow was ₹ 362.77 lakhs for fiscal 2026, negative at ₹ 186.91 lakhs for fiscal 2025, and ₹ 399.98 lakhs for fiscal 2024. Return on equity was reported at 32.87% for fiscal 2026, 12.35% for fiscal 2025, and 25.97% for fiscal 2024.",
+    "The initial public offering consists entirely of a fresh issue of up to 26,05,000 equity shares of face value ₹ 10 each, with no offer for sale component mentioned. The company proposes to utilize the net proceeds towards funding working capital requirements up to ₹ 990.00 lakhs, paying or repaying certain outstanding secured borrowings up to ₹ 650.00 lakhs, and general corporate purposes. The pre-issue promoter and promoter group shareholding aggregates to 55.00%, which will change post-issue depending on the final allotment and issue price determined through the book building process.",
+    "The company highlights several business strengths including a strong project delivery record, pan-India presence with growing exports, a diversified order book, wide industry reach, and an experienced leadership team. However, the RHP outlines multiple internal and external risk factors for investors to consider carefully. Key concerns include a high geographic concentration of revenues in Karnataka, reliance on a limited number of industry verticals, leased premises for operations, and potential challenges in protecting intellectual property and software codes. Furthermore, the company and its promoters are subject to certain legal proceedings, including direct and indirect tax litigation cases involving financial amounts."
+  ],
+  "factorScores": {
+    "profitability": 3,
+    "debt": 3,
+    "valuation": 5,
+    "cashflow": 4,
+    "ofsAndPromoter": 2,
+    "litigation": 4,
+    "concentration": 7,
+    "useOfProceeds": 3
+  },
+  "financials": {
+    "kind": "standard",
+    "periods": [
+      {
+        "label": "FY24",
+        "stub": false
+      },
+      {
+        "label": "FY25",
+        "stub": false
+      },
+      {
+        "label": "FY26",
+        "stub": false
+      }
+    ],
+    "revenue": [
+      6819.25,
+      6219.53,
+      9178.14
+    ],
+    "pat": [
+      313.76,
+      179.57,
+      603.41
+    ],
+    "ebitda": [
+      596.26,
+      424.7,
+      1018.88
+    ],
+    "cfo": [
+      399.98,
+      -186.91,
+      362.77
+    ],
+    "netWorth": [
+      1362.46,
+      1544.68,
+      2127.34
+    ],
+    "mix": {
+      "basis": "geography",
+      "items": [
+        {
+          "label": "Domestic",
+          "shares": [
+            96.83,
+            96.62,
+            96.37
+          ]
+        },
+        {
+          "label": "Exports",
+          "shares": [
+            3.17,
+            3.38,
+            3.63
+          ]
+        }
+      ]
+    },
+    "customers": {
+      "top5": [
+        31.49,
+        30.35,
+        38.52
+      ]
+    }
+  }
+}
